@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+.wrangler/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs & local recordings
+logs/
+*.log
+test-recordings/
+*.wav
+*.mp3
+
+# OS / Editor
+.DS_Store
+Thumbs.db

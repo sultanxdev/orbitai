@@ -1,0 +1,16 @@
+{
+  "name": "@real-estate-voice-ai/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@real-estate-voice-ai/integrations": "workspace:*",
+    "@real-estate-voice-ai/observability": "workspace:*"
+  }
+}

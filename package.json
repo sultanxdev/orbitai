@@ -1,0 +1,30 @@
+{
+  "name": "real-estate-voice-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "India-first managed inbound real-estate AI receptionist built with TypeScript, Node.js, LiveKit, Sarvam, PostgreSQL, and Redis.",
+  "packageManager": "pnpm@10.13.1",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "dev:web": "pnpm --filter @real-estate-voice-ai/web dev",
+    "dev:api": "pnpm --filter @real-estate-voice-ai/api dev",
+    "dev:agent": "pnpm --filter @real-estate-voice-ai/voice-agent dev",
+    "dev:worker": "pnpm --filter @real-estate-voice-ai/worker dev"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.16.0",
+    "@types/node": "^22.10.1",
+    "eslint": "^9.16.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^2.1.8"
+  }
+}

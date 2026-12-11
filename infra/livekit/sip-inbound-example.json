@@ -1,0 +1,16 @@
+{
+  "inboundTrunk": {
+    "name": "india-pstn-pilot-trunk",
+    "numbers": ["+911240000001"],
+    "allowedAddresses": ["<SIP_PROVIDER_INGRESS_CIDR>"]
+  },
+  "dispatchRule": {
+    "name": "tenant-did-room-dispatch",
+    "rule": {
+      "dispatchRuleIndividual": {
+        "roomPrefix": "call-"
+      }
+    },
+    "notes": "Do not proxy SIP signaling (5060) or RTP media (10000-20000) through Cloudflare HTTP proxy."
+  }
+}

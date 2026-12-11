@@ -1,0 +1,20 @@
+{
+  "name": "@real-estate-voice-ai/voice-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@real-estate-voice-ai/agent-config": "workspace:*",
+    "@real-estate-voice-ai/contracts": "workspace:*",
+    "@real-estate-voice-ai/database": "workspace:*",
+    "@real-estate-voice-ai/observability": "workspace:*",
+    "@real-estate-voice-ai/telephony": "workspace:*",
+    "@real-estate-voice-ai/tool-runtime": "workspace:*"
+  }
+}
