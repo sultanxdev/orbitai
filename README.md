@@ -86,3 +86,4 @@ pnpm dev:api
 - Live SIP trunking and Sarvam audio streaming require active provider credentials (`LIVEKIT_*`, `SARVAM_API_KEY`) and a real Indian telephony route before production calls.
 - Public edge sandbox (`/api/v1/demo/properties`) uses synthetic Gurgaon listings (`synthetic: true`).
 - Benchmark metrics will be published in `docs/benchmark-report.md` only after real SIP + STT + LLM + TTS test runs are recorded.
+# Real-Estate-Voice-AI
