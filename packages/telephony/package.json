@@ -1,5 +1,5 @@
 {
-  "name": "@real-estate-voice-ai/telephony",
+  "name": "@orbitai/telephony",
   "version": "0.1.0",
   "private": true,
   "type": "module",

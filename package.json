@@ -1,5 +1,5 @@
 {
-  "name": "real-estate-voice-ai",
+  "name": "orbitai",
   "version": "0.1.0",
   "private": true,
   "description": "India-first managed inbound real-estate AI receptionist built with TypeScript, Node.js, LiveKit, Sarvam, PostgreSQL, and Redis.",
@@ -13,10 +13,10 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint .",
     "test": "vitest run",
-    "dev:web": "pnpm --filter @real-estate-voice-ai/web dev",
-    "dev:api": "pnpm --filter @real-estate-voice-ai/api dev",
-    "dev:agent": "pnpm --filter @real-estate-voice-ai/voice-agent dev",
-    "dev:worker": "pnpm --filter @real-estate-voice-ai/worker dev"
+    "dev:web": "pnpm --filter @orbitai/web dev",
+    "dev:api": "pnpm --filter @orbitai/api dev",
+    "dev:agent": "pnpm --filter @orbitai/voice-agent dev",
+    "dev:worker": "pnpm --filter @orbitai/worker dev"
   },
   "devDependencies": {
     "@eslint/js": "^9.16.0",

@@ -1,10 +1,10 @@
-# Real Estate Voice AI
+# OrbitAI
 
-An AI receptionist that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits.
+An AI receptionist for real-estate businesses that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits.
 
-- **Public Demo / Landing URL:** <https://realestate.sultanx.dev>
-- **Portfolio Case Study:** <https://sultanx.dev/projects/real-estate-voice-ai>
-- **Repository:** <https://github.com/sultanxdev/real-estate-voice-ai>
+- **Public Demo / Landing URL:** <https://orbitai.sultanx.dev>
+- **Portfolio Case Study:** <https://sultanx.dev/projects/orbitai>
+- **Repository:** <https://github.com/sultanxdev/orbitai>
 
 > **Project Status (`v0.1.0` — Phase 0 Prototype):** The monorepo architecture, Zod API/tool contracts, Drizzle PostgreSQL schema, tenant-scoped property search, idempotent booking guard, bounded workflow validator, Express control-plane API, and Cloudflare Workers edge sandbox are implemented and unit-tested. Live PSTN/SIP telephony, Sarvam realtime audio transport, and dedicated customer VM provisioning require configured provider credentials and pilot validation.
 
@@ -19,13 +19,13 @@ flowchart TB
     Agent --> Tools[packages/tool-runtime - TenantToolGateway]
     Tools --> DB[(PostgreSQL + Drizzle)]
     Agent --> Worker[apps/worker - Post-call Outbox]
-    Web[apps/web - realestate.sultanx.dev] --> API[apps/api - Control Plane API]
+    Web[apps/web - orbitai.sultanx.dev] --> API[apps/api - Control Plane API]
     API --> Tools
 ```
 
 ## Monorepo Structure
 
-- `apps/web` — Cloudflare Worker serving `https://realestate.sultanx.dev`, `/health`, `/ready`, `/robots.txt`, `/sitemap.xml`, and `/api/v1/demo/properties` (synthetic Gurgaon dataset).
+- `apps/web` — Cloudflare Worker serving `https://orbitai.sultanx.dev`, `/health`, `/ready`, `/robots.txt`, `/sitemap.xml`, and `/api/v1/demo/properties` (synthetic Gurgaon dataset).
 - `apps/api` — Express.js control-plane API with RBAC, tenant scoping, OpenAPI catalog, workflow publishing, and HMAC-verified CRM webhooks.
 - `apps/voice-agent` — Voice call controller, Sarvam speech adapter boundary, disclosure, and human handoff fallback logic.
 - `apps/worker` — Asynchronous outbox/post-call job processor with bounded exponential backoff.

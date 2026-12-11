@@ -118,12 +118,12 @@ function renderLandingHtml(): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Real Estate Voice AI — Inbound AI Receptionist for Property Enquiries</title>
-  <meta name="description" content="An AI receptionist that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits." />
-  <link rel="canonical" href="https://realestate.sultanx.dev/" />
-  <meta property="og:title" content="Real Estate Voice AI — Inbound AI Receptionist" />
+  <title>OrbitAI — AI Receptionist for Real Estate Enquiries</title>
+  <meta name="description" content="OrbitAI is an AI receptionist that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits." />
+  <link rel="canonical" href="https://orbitai.sultanx.dev/" />
+  <meta property="og:title" content="OrbitAI — AI Receptionist for Real Estate" />
   <meta property="og:description" content="India-first inbound real-estate voice receptionist built with TypeScript, LiveKit, Sarvam, PostgreSQL, and Redis." />
-  <meta property="og:url" content="https://realestate.sultanx.dev/" />
+  <meta property="og:url" content="https://orbitai.sultanx.dev/" />
   <meta property="og:type" content="website" />
   <style>
     :root { color-scheme: light dark; --bg: #0b0f17; --surface: #121826; --border: #253047; --text: #eef2f7; --muted: #9aa7bd; --accent: #38bdf8; }
@@ -153,10 +153,10 @@ function renderLandingHtml(): string {
 <body>
   <main>
     <header>
-      <span class="badge">Phase 0 Prototype · v${APP_VERSION} · Synthetic Demo Data</span>
-      <h1>Real Estate Voice AI</h1>
-      <p>An AI receptionist that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits.</p>
-      <p><a href="https://github.com/sultanxdev/real-estate-voice-ai">GitHub Repository</a> · <a href="https://sultanx.dev/projects/real-estate-voice-ai">Engineering Case Study</a> · <a href="/health">Health Check</a></p>
+      <span class="badge">OrbitAI · Phase 0 Prototype · v${APP_VERSION} · Synthetic Demo Data</span>
+      <h1>OrbitAI</h1>
+      <p>An AI receptionist for real-estate businesses that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits.</p>
+      <p><a href="https://github.com/sultanxdev/orbitai">GitHub Repository</a> · <a href="https://sultanx.dev/projects/orbitai">Engineering Case Study</a> · <a href="/health">Health Check</a></p>
     </header>
     <section class="notice" aria-label="Demo status and limitations">
       <strong>Status &amp; Limitations:</strong> This public endpoint hosts the Phase 0 architecture overview and synthetic property-lookup sandbox. Properties, prices and verification timestamps shown here are <strong>synthetic demo records</strong>. Live PSTN/SIP telephony, Sarvam speech runtime, and multi-tenant production pilot deployment live in the repository packages and require configured provider credentials.
@@ -188,7 +188,7 @@ function renderLandingHtml(): string {
         <article class="card"><h3>Requires Provider Credentials</h3><p>LiveKit Cloud / self-hosted SIP trunking, Sarvam Saaras STT / Bulbul TTS live audio tests, PostgreSQL + Redis runtime, and Cashfree billing webhooks.</p></article>
       </div>
     </section>
-    <footer><p>Built by Sultan Alam (<code>sultanxdev</code>). Canonical host: <code>https://realestate.sultanx.dev</code>.</p></footer>
+    <footer><p>Built by Sultan Alam (<code>sultanxdev</code>). Canonical host: <code>https://orbitai.sultanx.dev</code>.</p></footer>
   </main>
   <script>
     async function runSearch() {
@@ -240,7 +240,7 @@ export default {
     if (pathname === "/health") {
       return jsonResponse({
         status: "ok",
-        service: "realestate-voice-ai-web",
+        service: "orbitai-web",
         version: APP_VERSION,
         timestamp: new Date().toISOString()
       });
@@ -249,14 +249,14 @@ export default {
     if (pathname === "/ready") {
       return jsonResponse({
         status: "ready",
-        service: "realestate-voice-ai-web",
+        service: "orbitai-web",
         checks: { edge: "ok" }
       });
     }
 
     if (pathname === "/robots.txt") {
       return new Response(
-        "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://realestate.sultanx.dev/sitemap.xml\n",
+        "User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://orbitai.sultanx.dev/sitemap.xml\n",
         { status: 200, headers: securityHeaders("text/plain; charset=utf-8") }
       );
     }
@@ -265,7 +265,7 @@ export default {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://realestate.sultanx.dev/</loc>
+    <loc>https://orbitai.sultanx.dev/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

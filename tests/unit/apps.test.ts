@@ -9,27 +9,27 @@ import { createInMemoryToolStore, TenantToolGateway } from "../../packages/tool-
 
 describe("Applications integration checks", () => {
   it("serves edge landing page, health, SEO files, and synthetic properties", async () => {
-    const homeRes = await webWorker.fetch(new Request("https://realestate.sultanx.dev/"));
+    const homeRes = await webWorker.fetch(new Request("https://orbitai.sultanx.dev/"));
     expect(homeRes.status).toBe(200);
     expect(homeRes.headers.get("x-frame-options")).toBe("DENY");
-    expect(await homeRes.text()).toContain("Real Estate Voice AI");
+    expect(await homeRes.text()).toContain("OrbitAI");
 
-    const healthRes = await webWorker.fetch(new Request("https://realestate.sultanx.dev/health"));
+    const healthRes = await webWorker.fetch(new Request("https://orbitai.sultanx.dev/health"));
     expect(healthRes.status).toBe(200);
     const healthJson = (await healthRes.json()) as { status: string };
     expect(healthJson.status).toBe("ok");
 
     const propsRes = await webWorker.fetch(
-      new Request("https://realestate.sultanx.dev/api/v1/demo/properties?intent=buy&bhk=3")
+      new Request("https://orbitai.sultanx.dev/api/v1/demo/properties?intent=buy&bhk=3")
     );
     expect(propsRes.status).toBe(200);
     const propsJson = (await propsRes.json()) as { synthetic: boolean; items: unknown[] };
     expect(propsJson.synthetic).toBe(true);
     expect(propsJson.items.length).toBeGreaterThan(0);
 
-    const robotsRes = await webWorker.fetch(new Request("https://realestate.sultanx.dev/robots.txt"));
+    const robotsRes = await webWorker.fetch(new Request("https://orbitai.sultanx.dev/robots.txt"));
     expect(robotsRes.status).toBe(200);
-    expect(await robotsRes.text()).toContain("Sitemap: https://realestate.sultanx.dev/sitemap.xml");
+    expect(await robotsRes.text()).toContain("Sitemap: https://orbitai.sultanx.dev/sitemap.xml");
   });
 
   it("handles voice call turns and human handoff fallback", () => {

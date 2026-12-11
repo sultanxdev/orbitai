@@ -1,5 +1,5 @@
 {
-  "name": "@real-estate-voice-ai/property-retrieval",
+  "name": "@orbitai/property-retrieval",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,6 +16,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@real-estate-voice-ai/contracts": "workspace:*"
+    "@orbitai/contracts": "workspace:*"
   }
 }

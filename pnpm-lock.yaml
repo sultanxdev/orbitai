@@ -32,25 +32,25 @@ importers:
 
   apps/api:
     dependencies:
-      '@real-estate-voice-ai/agent-config':
+      '@orbitai/agent-config':
         specifier: workspace:*
         version: link:../../packages/agent-config
-      '@real-estate-voice-ai/auth':
+      '@orbitai/auth':
         specifier: workspace:*
         version: link:../../packages/auth
-      '@real-estate-voice-ai/contracts':
+      '@orbitai/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@real-estate-voice-ai/database':
+      '@orbitai/database':
         specifier: workspace:*
         version: link:../../packages/database
-      '@real-estate-voice-ai/integrations':
+      '@orbitai/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
-      '@real-estate-voice-ai/observability':
+      '@orbitai/observability':
         specifier: workspace:*
         version: link:../../packages/observability
-      '@real-estate-voice-ai/tool-runtime':
+      '@orbitai/tool-runtime':
         specifier: workspace:*
         version: link:../../packages/tool-runtime
       express:
@@ -63,22 +63,22 @@ importers:
 
   apps/voice-agent:
     dependencies:
-      '@real-estate-voice-ai/agent-config':
+      '@orbitai/agent-config':
         specifier: workspace:*
         version: link:../../packages/agent-config
-      '@real-estate-voice-ai/contracts':
+      '@orbitai/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@real-estate-voice-ai/database':
+      '@orbitai/database':
         specifier: workspace:*
         version: link:../../packages/database
-      '@real-estate-voice-ai/observability':
+      '@orbitai/observability':
         specifier: workspace:*
         version: link:../../packages/observability
-      '@real-estate-voice-ai/telephony':
+      '@orbitai/telephony':
         specifier: workspace:*
         version: link:../../packages/telephony
-      '@real-estate-voice-ai/tool-runtime':
+      '@orbitai/tool-runtime':
         specifier: workspace:*
         version: link:../../packages/tool-runtime
 
@@ -90,10 +90,10 @@ importers:
 
   apps/worker:
     dependencies:
-      '@real-estate-voice-ai/integrations':
+      '@orbitai/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
-      '@real-estate-voice-ai/observability':
+      '@orbitai/observability':
         specifier: workspace:*
         version: link:../../packages/observability
 
@@ -113,7 +113,7 @@ importers:
 
   packages/database:
     dependencies:
-      '@real-estate-voice-ai/contracts':
+      '@orbitai/contracts':
         specifier: workspace:*
         version: link:../contracts
       drizzle-orm:
@@ -126,7 +126,7 @@ importers:
 
   packages/property-retrieval:
     dependencies:
-      '@real-estate-voice-ai/contracts':
+      '@orbitai/contracts':
         specifier: workspace:*
         version: link:../contracts
 
@@ -134,10 +134,10 @@ importers:
 
   packages/tool-runtime:
     dependencies:
-      '@real-estate-voice-ai/contracts':
+      '@orbitai/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@real-estate-voice-ai/property-retrieval':
+      '@orbitai/property-retrieval':
         specifier: workspace:*
         version: link:../property-retrieval
       zod:

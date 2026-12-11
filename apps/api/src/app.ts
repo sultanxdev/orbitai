@@ -1,16 +1,16 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
-import { validateWorkflowDefinition } from "@real-estate-voice-ai/agent-config";
-import { assertTenantAccess, AuthorizationError, type AuthActor, type UserRole } from "@real-estate-voice-ai/auth";
-import { getApiContractCatalog } from "@real-estate-voice-ai/contracts";
-import { SYNTHETIC_DEMO_PROPERTIES } from "@real-estate-voice-ai/database";
-import { verifyWebhookSignature, WebhookDeduplicator } from "@real-estate-voice-ai/integrations";
-import { createLogger } from "@real-estate-voice-ai/observability";
+import { validateWorkflowDefinition } from "@orbitai/agent-config";
+import { assertTenantAccess, AuthorizationError, type AuthActor, type UserRole } from "@orbitai/auth";
+import { getApiContractCatalog } from "@orbitai/contracts";
+import { SYNTHETIC_DEMO_PROPERTIES } from "@orbitai/database";
+import { verifyWebhookSignature, WebhookDeduplicator } from "@orbitai/integrations";
+import { createLogger } from "@orbitai/observability";
 import {
   createInMemoryToolStore,
   TenantToolGateway,
   ToolRuntimeError,
   type TenantToolStore
-} from "@real-estate-voice-ai/tool-runtime";
+} from "@orbitai/tool-runtime";
 
 export interface ApiAppOptions {
   store?: TenantToolStore;

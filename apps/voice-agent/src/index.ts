@@ -1,7 +1,7 @@
-import { SYNTHETIC_DEMO_PROPERTIES } from "@real-estate-voice-ai/database";
-import { createLogger } from "@real-estate-voice-ai/observability";
-import { resolveDidToTenant } from "@real-estate-voice-ai/telephony";
-import { createInMemoryToolStore, TenantToolGateway } from "@real-estate-voice-ai/tool-runtime";
+import { SYNTHETIC_DEMO_PROPERTIES } from "@orbitai/database";
+import { createLogger } from "@orbitai/observability";
+import { resolveDidToTenant } from "@orbitai/telephony";
+import { createInMemoryToolStore, TenantToolGateway } from "@orbitai/tool-runtime";
 import { VoiceCallController } from "./agent-session.js";
 
 export * from "./agent-session.js";

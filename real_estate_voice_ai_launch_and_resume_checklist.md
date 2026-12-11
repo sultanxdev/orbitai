@@ -1,4 +1,4 @@
-# Real Estate Voice AI — Engineering, Launch, SEO/GEO & Career-Readiness Checklist
+# OrbitAI (Real Estate Voice AI) — Engineering, Launch, SEO/GEO & Career-Readiness Checklist
 
 > **Purpose:** Turn the Real Estate Voice AI project into a credible, demonstrable engineering project for a portfolio, startup opportunities, and remote software-engineering roles.
 >
@@ -18,19 +18,19 @@ Recommended setup:
 
 | Purpose | Recommended URL | Indexing |
 |---|---|---|
-| Portfolio case study | `https://sultanx.dev/projects/real-estate-voice-ai` | Indexable |
-| Public project/demo landing page | `https://realestate.sultanx.dev` | Indexable only if it contains useful, original public content |
-| Authenticated client dashboard | `https://app.realestate.sultanx.dev` | Noindex and authentication required |
-| API | `https://api.realestate.sultanx.dev` | Not a public content destination; restrict access as appropriate |
-| Staging environment | `https://staging.realestate.sultanx.dev` | Noindex; access-controlled where possible |
+| Portfolio case study | `https://sultanx.dev/projects/orbitai` | Indexable |
+| Public project/demo landing page | `https://orbitai.sultanx.dev` | Indexable only if it contains useful, original public content |
+| Authenticated client dashboard | `https://app.orbitai.sultanx.dev` | Noindex and authentication required |
+| API | `https://api.orbitai.sultanx.dev` | Not a public content destination; restrict access as appropriate |
+| Staging environment | `https://staging.orbitai.sultanx.dev` | Noindex; access-controlled where possible |
 
-**Best practical choice:** Put the detailed engineering case study on your existing portfolio domain at `/projects/real-estate-voice-ai`. Use `realestate.sultanx.dev` for the live product experience or demo. This keeps your hiring story on your main portfolio while giving the running project a clean URL.
+**Best practical choice:** Put the detailed engineering case study on your existing portfolio domain at `/projects/orbitai`. Use `orbitai.sultanx.dev` for the live product experience or demo. This keeps your hiring story on your main portfolio while giving the running project a clean URL.
 
 If the product later receives its own brand and domain, keep the portfolio case study URL and update its live-demo link. Do not create several near-identical public sites just to target more keywords.
 
 ### DNS and domain checklist
 
-- [ ] Decide the canonical hostname: `realestate.sultanx.dev`.
+- [x] Decide the canonical hostname: `orbitai.sultanx.dev`.
 - [ ] Create the required DNS record in the authoritative DNS provider. Use the exact CNAME/A target supplied by the deployment platform; do not guess the target.
 - [ ] Add the custom domain inside the hosting platform (Cloudflare Workers, Vercel, or the selected host).
 - [ ] Confirm the hostname resolves to the intended deployment.
@@ -49,7 +49,7 @@ If the product later receives its own brand and domain, keep the portfolio case 
 
 ## 1. Product positioning and scope lock
 
-- [ ] Give the project a stable working name: **Real Estate Voice AI**. Do not spend days choosing a brand name before validating the workflow.
+- [x] Give the project a stable working name: **OrbitAI**. Do not spend days choosing a brand name before validating the workflow.
 - [ ] Write a one-sentence value proposition: **An AI receptionist that turns inbound property enquiries into verified property matches, qualified leads and confirmed site visits.**
 - [ ] Define the first customer profile: one real-estate brokerage, agency, builder or developer.
 - [ ] Choose one initial geography/city for the demo inventory.
@@ -349,7 +349,7 @@ SEO work should focus on the **public case study and public product page**, not 
 
 ### Page structure and content
 
-- [ ] Publish a unique page at `sultanx.dev/projects/real-estate-voice-ai`.
+- [ ] Publish a unique page at `sultanx.dev/projects/orbitai`.
 - [ ] Include a descriptive title tag and one clear H1.
 - [ ] Explain the business problem, target user and outcome.
 - [ ] Explain the exact call workflow from phone call to lead/booking/handoff.
@@ -385,7 +385,7 @@ SEO work should focus on the **public case study and public product page**, not 
 - [ ] Add the **Domain property** `sultanx.dev` in Google Search Console.
 - [ ] Verify ownership with the DNS TXT record Google provides.
 - [ ] Keep the verification record in DNS.
-- [ ] Optionally add a URL-prefix property for `https://realestate.sultanx.dev/` if separate reporting is useful.
+- [ ] Optionally add a URL-prefix property for `https://orbitai.sultanx.dev/` if separate reporting is useful.
 - [ ] Submit the sitemap URL from the canonical host.
 - [ ] Inspect the project case-study URL.
 - [ ] Request indexing once the page is complete and publicly accessible.
@@ -394,7 +394,7 @@ SEO work should focus on the **public case study and public product page**, not 
 - [ ] Review Core Web Vitals once enough real-user data exists.
 - [ ] Do not assume that submission or a request for indexing guarantees indexing or ranking.
 
-A verified Search Console Domain property covers the root domain and its subdomains across protocols, so `sultanx.dev` can cover the `realestate` subdomain as well. You can add narrower URL-prefix properties if you want separate reporting.
+A verified Search Console Domain property covers the root domain and its subdomains across protocols, so `sultanx.dev` can cover the `orbitai` subdomain as well. You can add narrower URL-prefix properties if you want separate reporting.
 
 ### Other search engines
 
@@ -515,7 +515,7 @@ The aim is not to make the project look large. The aim is to prove that you can 
 
 Use only facts you can demonstrate. Replace bracketed fields with measured results:
 
-**Real Estate Voice AI — TypeScript, Node.js, LiveKit, Sarvam, PostgreSQL, Redis**
+**OrbitAI — TypeScript, Node.js, LiveKit, Sarvam, PostgreSQL, Redis**
 
 - Built an inbound voice AI receptionist that [verified implemented workflow], using LiveKit for real-time call handling and Sarvam speech/model services.
 - Designed a tenant-scoped business tool layer for property search, lead capture and [site-visit booking / human handoff — include only completed features], with server-side validation and idempotent side effects.
@@ -550,7 +550,7 @@ Be prepared to whiteboard and defend:
 Recommended repository content:
 
 ```text
-real-estate-voice-ai/
+orbitai/
 ├── apps/
 │   ├── api/
 │   ├── voice-agent/

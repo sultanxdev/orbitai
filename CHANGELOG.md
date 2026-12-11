@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - Initial Phase 0 monorepo scaffold (`apps/web`, `apps/api`, `apps/voice-agent`, `apps/worker`, and 9 shared `packages/*`).
-- Public edge landing & synthetic inventory lookup sandbox deployed to Cloudflare Workers at `https://realestate.sultanx.dev`.
+- Public edge landing & synthetic inventory lookup sandbox deployed to Cloudflare Workers at `https://orbitai.sultanx.dev` (OrbitAI).
 - Drizzle PostgreSQL schema with tenant isolation and double-booking uniqueness constraints.
 - Zod-validated voice tool gateway (`TenantToolGateway`) with idempotent lead capture and site-visit booking.
 - Bounded workflow JSON validator rejecting missing edges and unsafe script patterns.

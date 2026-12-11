@@ -1,5 +1,5 @@
 {
-  "name": "@real-estate-voice-ai/api",
+  "name": "@orbitai/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,13 +10,13 @@
     "dev": "tsx watch src/server.ts"
   },
   "dependencies": {
-    "@real-estate-voice-ai/agent-config": "workspace:*",
-    "@real-estate-voice-ai/auth": "workspace:*",
-    "@real-estate-voice-ai/contracts": "workspace:*",
-    "@real-estate-voice-ai/database": "workspace:*",
-    "@real-estate-voice-ai/integrations": "workspace:*",
-    "@real-estate-voice-ai/observability": "workspace:*",
-    "@real-estate-voice-ai/tool-runtime": "workspace:*",
+    "@orbitai/agent-config": "workspace:*",
+    "@orbitai/auth": "workspace:*",
+    "@orbitai/contracts": "workspace:*",
+    "@orbitai/database": "workspace:*",
+    "@orbitai/integrations": "workspace:*",
+    "@orbitai/observability": "workspace:*",
+    "@orbitai/tool-runtime": "workspace:*",
     "express": "^4.21.2"
   },
   "devDependencies": {

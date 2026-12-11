@@ -1,5 +1,5 @@
-import { dispatchOutboxJob, type OutboxJob } from "@real-estate-voice-ai/integrations";
-import { createLogger } from "@real-estate-voice-ai/observability";
+import { dispatchOutboxJob, type OutboxJob } from "@orbitai/integrations";
+import { createLogger } from "@orbitai/observability";
 
 export async function processOutboxBatch(
   jobs: readonly OutboxJob[],

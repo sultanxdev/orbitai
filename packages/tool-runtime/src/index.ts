@@ -9,8 +9,8 @@ import {
   type AppointmentStatus,
   type LeadStatus,
   type PropertyRecord
-} from "@real-estate-voice-ai/contracts";
-import { searchVerifiedProperties } from "@real-estate-voice-ai/property-retrieval";
+} from "@orbitai/contracts";
+import { searchVerifiedProperties } from "@orbitai/property-retrieval";
 
 export interface StoredLead {
   id: string;

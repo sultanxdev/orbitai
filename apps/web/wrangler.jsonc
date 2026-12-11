@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "realestate-voice-ai",
+  "name": "orbitai",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-11",
   "compatibility_flags": ["nodejs_compat"],
@@ -21,7 +21,7 @@
   },
   "routes": [
     {
-      "pattern": "realestate.sultanx.dev",
+      "pattern": "orbitai.sultanx.dev",
       "custom_domain": true
     }
   ]

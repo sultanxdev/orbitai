@@ -183,7 +183,7 @@ export function getApiContractCatalog() {
   return {
     openapi: "3.1.0",
     info: {
-      title: "Real Estate Voice AI Control Plane API",
+      title: "OrbitAI Control Plane API",
       version: "0.1.0"
     },
     paths: {

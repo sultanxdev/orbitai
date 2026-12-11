@@ -1,5 +1,5 @@
 ---
-title: "Managed Real Estate Voice AI Agent"
+title: "OrbitAI — Managed Real Estate Voice AI Agent"
 subtitle: "Product Requirements Document"
 author: "Product & Engineering"
 version: "1.0-draft"
@@ -7,13 +7,13 @@ date: "11 December 2026"
 status: "Draft for implementation planning and pilot validation"
 ---
 
-# Managed Real Estate Voice AI Agent — Product Requirements Document
+# OrbitAI — Managed Real Estate Voice AI Agent — Product Requirements Document
 
 ## Document control
 
 | Field | Value |
 |---|---|
-| Product name | Managed Real Estate Voice AI Agent (working title) |
+| Product name | OrbitAI (Managed Real Estate Voice AI Agent) |
 | Document | Product Requirements Document (PRD) |
 | Version | 1.0-draft |
 | Date | 11 December 2026 |

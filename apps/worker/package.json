@@ -1,5 +1,5 @@
 {
-  "name": "@real-estate-voice-ai/worker",
+  "name": "@orbitai/worker",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "dev": "tsx src/index.ts"
   },
   "dependencies": {
-    "@real-estate-voice-ai/integrations": "workspace:*",
-    "@real-estate-voice-ai/observability": "workspace:*"
+    "@orbitai/integrations": "workspace:*",
+    "@orbitai/observability": "workspace:*"
   }
 }

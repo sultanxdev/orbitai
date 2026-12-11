@@ -2,7 +2,7 @@ import {
   PropertySearchCriteriaSchema,
   type PropertyRecord,
   type PropertySearchCriteria
-} from "@real-estate-voice-ai/contracts";
+} from "@orbitai/contracts";
 
 export interface GroundedPropertyMatch extends PropertyRecord {
   staleWarning: boolean;

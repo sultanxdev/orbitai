@@ -1,5 +1,5 @@
 {
-  "name": "@real-estate-voice-ai/database",
+  "name": "@orbitai/database",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,7 +16,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@real-estate-voice-ai/contracts": "workspace:*",
+    "@orbitai/contracts": "workspace:*",
     "drizzle-orm": "^0.38.3"
   }
 }

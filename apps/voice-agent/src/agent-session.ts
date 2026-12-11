@@ -1,7 +1,7 @@
-import { DEFAULT_REAL_ESTATE_WORKFLOW_V1, type WorkflowDefinition } from "@real-estate-voice-ai/agent-config";
-import type { CallIntent, PropertySearchCriteria } from "@real-estate-voice-ai/contracts";
-import { createLogger } from "@real-estate-voice-ai/observability";
-import { TenantToolGateway } from "@real-estate-voice-ai/tool-runtime";
+import { DEFAULT_REAL_ESTATE_WORKFLOW_V1, type WorkflowDefinition } from "@orbitai/agent-config";
+import type { CallIntent, PropertySearchCriteria } from "@orbitai/contracts";
+import { createLogger } from "@orbitai/observability";
+import { TenantToolGateway } from "@orbitai/tool-runtime";
 
 export interface CallSessionState {
   callId: string;

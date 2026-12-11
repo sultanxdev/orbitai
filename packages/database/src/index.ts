@@ -1,4 +1,4 @@
-import type { PropertyRecord } from "@real-estate-voice-ai/contracts";
+import type { PropertyRecord } from "@orbitai/contracts";
 
 export * from "./schema.js";
 
