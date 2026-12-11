@@ -1,0 +1,34 @@
+# Dedicated Single-Tenant Customer Runtime (Phase 3 Baseline: 8 vCPU / 16 GB RAM)
+# Note: Do not proxy SIP signaling (5060) or RTP media (10000-20000) through Cloudflare HTTP proxy.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - tenant_pgdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  livekit:
+    image: livekit/livekit-server:v1.8
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    command: --config /etc/livekit.yaml
+
+  livekit-sip:
+    image: livekit/sip:v1.7
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      SIP_CONFIG_BODY: ${LIVEKIT_SIP_CONFIG}
+
+volumes:
+  tenant_pgdata:

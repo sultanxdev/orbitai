@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- PostgreSQL Drizzle migration (`packages/database/migrations/0000_initial.sql`), `PostgresToolRepository` with transactional slot locking, and seed script (`db:seed`).
+- Sarvam STT/TTS/LLM fetch adapters (`SarvamSpeechAdapter`) with `AbortSignal` barge-in cancellation, `buildLatencySnapshot`, silence bounds, and `dispatchInboundCallSession`.
+- Control-plane CSV import (`POST /api/v1/properties/import`), workflow rollback, `/api/v1/callbacks`, and `/api/v1/usage` routes.
+- Authenticated client & operator dashboard app (`apps/dashboard`) enforcing `noindex` and RBAC.
+- Golden evaluation scenarios (`benchmarks/datasets/golden-scenarios.json`) and usage rating (`rateCallUsage`).
+- Dedicated single-tenant VM Docker Compose recipe (`infra/deployment/docker-compose.prod.yml`).
+
 ## [0.1.0] - 2026-12-11
 
 ### Added

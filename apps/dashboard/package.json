@@ -1,0 +1,20 @@
+{
+  "name": "@orbitai/dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "@orbitai/auth": "workspace:*",
+    "@orbitai/database": "workspace:*",
+    "@orbitai/tool-runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250214.0"
+  }
+}

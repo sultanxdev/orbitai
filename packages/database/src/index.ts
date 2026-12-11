@@ -1,6 +1,8 @@
 import type { PropertyRecord } from "@orbitai/contracts";
 
 export * from "./schema.js";
+export * from "./client.js";
+export * from "./repository.js";
 
 /**
  * Synthetic Gurgaon residential inventory used only for local development and automated tests.

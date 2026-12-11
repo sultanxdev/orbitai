@@ -6,6 +6,7 @@ import { VoiceCallController } from "./agent-session.js";
 
 export * from "./agent-session.js";
 export * from "./sarvam-adapter.js";
+export * from "./livekit-worker.js";
 
 function runLocalSimulation() {
   const logger = createLogger("voice-agent-cli");

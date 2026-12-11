@@ -26,9 +26,10 @@ flowchart TB
 ## Monorepo Structure
 
 - `apps/web` — Cloudflare Worker serving `https://orbitai.sultanx.dev`, `/health`, `/ready`, `/robots.txt`, `/sitemap.xml`, and `/api/v1/demo/properties` (synthetic Gurgaon dataset).
-- `apps/api` — Express.js control-plane API with RBAC, tenant scoping, OpenAPI catalog, workflow publishing, and HMAC-verified CRM webhooks.
-- `apps/voice-agent` — Voice call controller, Sarvam speech adapter boundary, disclosure, and human handoff fallback logic.
-- `apps/worker` — Asynchronous outbox/post-call job processor with bounded exponential backoff.
+- `apps/dashboard` — Authenticated client workspace & internal operator console (`noindex`, RBAC-enforced) prepared for `app.orbitai.sultanx.dev`.
+- `apps/api` — Express.js control-plane API with RBAC, tenant scoping, CSV import, workflow publish/rollback, OpenAPI catalog, and HMAC-verified CRM webhooks.
+- `apps/voice-agent` — LiveKit dispatch boundary, `VoiceCallController`, Sarvam STT/TTS/LLM adapter with barge-in `AbortSignal` & stage latency snapshots.
+- `apps/worker` — Asynchronous outbox/post-call job processor and plan usage/overage rating (`rateCallUsage`).
 - `packages/contracts` — Shared Zod schemas, call lifecycle events, and OpenAPI path catalog.
 - `packages/database` — Drizzle ORM PostgreSQL schema with tenant scoping and double-booking unique constraints.
 - `packages/auth` — Role permissions and `assertTenantAccess` cross-tenant boundary enforcement.

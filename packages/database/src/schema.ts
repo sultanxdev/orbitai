@@ -201,3 +201,89 @@ export const auditEvents = pgTable(
   },
   (table) => [index("audit_events_tenant_idx").on(table.tenantId, table.createdAt)]
 );
+
+export const callbackTasks = pgTable(
+  "callback_tasks",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    callId: text("call_id").notNull(),
+    leadId: text("lead_id"),
+    preferredTime: text("preferred_time"),
+    reason: text("reason").notNull(),
+    status: text("status").notNull().default("open"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [index("callback_tasks_tenant_idx").on(table.tenantId, table.status)]
+);
+
+export const toolExecutions = pgTable(
+  "tool_executions",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    callId: text("call_id").notNull(),
+    toolName: text("tool_name").notNull(),
+    invocationId: text("invocation_id").notNull(),
+    idempotencyKey: text("idempotency_key"),
+    status: text("status").notNull(),
+    latencyMs: integer("latency_ms").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [index("tool_executions_call_idx").on(table.tenantId, table.callId)]
+);
+
+export const handoffEvents = pgTable(
+  "handoff_events",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    callId: text("call_id").notNull(),
+    reason: text("reason").notNull(),
+    targetNumber: text("target_number"),
+    status: text("status").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [index("handoff_events_tenant_idx").on(table.tenantId, table.callId)]
+);
+
+export const usageRecords = pgTable(
+  "usage_records",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    callId: text("call_id").notNull(),
+    connectedSeconds: integer("connected_seconds").notNull(),
+    billableMinutes: integer("billable_minutes").notNull(),
+    estimatedCostInr: integer("estimated_cost_inr_paise").notNull(),
+    ratingSource: text("rating_source").notNull().default("platform_meter"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [
+    uniqueIndex("usage_records_tenant_call_uidx").on(table.tenantId, table.callId)
+  ]
+);
+
+export const knowledgeDocuments = pgTable(
+  "knowledge_documents",
+  {
+    id: text("id").primaryKey(),
+    tenantId: text("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    source: text("source").notNull(),
+    contentText: text("content_text").notNull(),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
+  },
+  (table) => [index("knowledge_documents_tenant_idx").on(table.tenantId, table.status)]
+);
