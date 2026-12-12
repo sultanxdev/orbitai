@@ -4,7 +4,7 @@
 
 - **Custom domain:** `orbitai.sultanx.dev` (attached via Cloudflare Workers Domains, zone `sultanx.dev`, DNS-only/Worker-managed TLS).
 - **Important SIP note:** Never route SIP signaling (port 5060) or RTP media (UDP 10000–20000) through the Cloudflare HTTP proxy.
-- **Manual Deploy (Workers + Static Assets):** `pnpm deploy:web` (runs `vite build`, `tsc -p tsconfig.worker.json`, and `wrangler deploy` from `apps/web`).
+- **Manual Deploy (Workers + Static Assets):** `pnpm deploy:web` or `pnpm --filter @orbitai/web run deploy` (runs `vite build`, `tsc -p tsconfig.worker.json`, and `wrangler deploy` from `apps/web`).
 - **Manual Deploy (Cloudflare Pages fallback):** `pnpm --filter @orbitai/web build && pnpm --filter @orbitai/web exec wrangler pages deploy dist/client --project-name=<your-pages-project>`.
 - **Automatic GitHub CI/CD (`.github/workflows/ci.yml`):**
   - Runs `lint`, `typecheck`, `test`, `build`, and `wrangler deploy --dry-run` on PRs and pushes to `main`.
