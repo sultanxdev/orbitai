@@ -1,9 +1,3 @@
 {
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist",
-    "types": ["@cloudflare/workers-types"]
-  },
-  "include": ["src/**/*.ts"]
+  "extends": "./tsconfig.app.json"
 }

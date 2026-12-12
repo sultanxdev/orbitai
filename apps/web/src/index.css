@@ -1,0 +1,260 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-sans: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* OrbitAI Swiss-Editorial Brand Tokens */
+  --color-bg: #f2f2f2;
+  --color-ink: #282914;
+  --color-muted: rgba(40, 41, 20, 0.72);
+  --color-surface: #ffffff;
+  --color-surface-tint: #f8f8f6;
+  --color-line: rgba(40, 41, 20, 0.14);
+  --color-line-strong: rgba(40, 41, 20, 0.24);
+  --color-tag: #c9c8a9;
+  --color-pill: rgba(40, 41, 20, 0.055);
+  --color-on-ink: #f2f2f2;
+  --color-signal: #ff5a1f;
+  --color-signal-soft: rgba(255, 90, 31, 0.12);
+  --color-ok: #2d7a46;
+  --color-ok-soft: rgba(45, 122, 70, 0.08);
+  --color-err: #ff6b4a;
+
+  /* Shadcn Semantic Aliases */
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-ink);
+  --color-card: var(--color-surface);
+  --color-card-foreground: var(--color-ink);
+  --color-popover: var(--color-surface);
+  --color-popover-foreground: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-primary-foreground: var(--color-on-ink);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-ink);
+  --color-accent: var(--color-signal);
+  --color-accent-foreground: #ffffff;
+  --color-muted-foreground: var(--color-muted);
+  --color-destructive: var(--color-err);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-signal);
+
+  /* Custom Easing */
+  --ease-swiss: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --bg: #f2f2f2;
+  --ink: #282914;
+  --muted: rgba(40, 41, 20, 0.72);
+  --surface: #ffffff;
+  --surface-tint: #f8f8f6;
+  --line: rgba(40, 41, 20, 0.14);
+  --line-strong: rgba(40, 41, 20, 0.24);
+  --tag: #c9c8a9;
+  --pill: rgba(40, 41, 20, 0.055);
+  --on-ink: #f2f2f2;
+  --or: #ff5a1f;
+  --or-soft: rgba(255, 90, 31, 0.12);
+  --ok-green: #2d7a46;
+  --ok-soft: rgba(45, 122, 70, 0.08);
+  --err: #ff6b4a;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: 24px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --gutter: 12px;
+  }
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+    overflow-x: clip;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--on-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--or);
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   Swiss Architectural 1224px Frame & Corner-Anchored Dividers
+   ========================================================================== */
+.swiss-frame {
+  width: min(1224px, calc(100% - (var(--gutter) * 2)));
+  margin-inline: auto;
+  border-inline: 1px solid var(--line);
+}
+
+.swiss-dark {
+  background-color: #242512;
+  background-image: radial-gradient(rgba(242, 242, 242, 0.075) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--on-ink);
+  --line: rgba(242, 242, 242, 0.14);
+  --muted: rgba(242, 242, 242, 0.72);
+  --pill: rgba(242, 242, 242, 0.08);
+  --surface: rgba(242, 242, 242, 0.04);
+  --ink: #f2f2f2;
+}
+
+.swiss-dark-cta {
+  background-color: #1e1f10;
+  background-image:
+    radial-gradient(ellipse 46% 52% at 88% 12%, rgba(255, 90, 31, 0.1), transparent 70%),
+    radial-gradient(rgba(242, 242, 242, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+}
+
+.swiss-divider {
+  position: relative;
+  height: 1px;
+  background: var(--line);
+}
+
+.swiss-divider::before,
+.swiss-divider::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--ink);
+  z-index: 2;
+}
+
+.swiss-divider::before {
+  left: max(var(--gutter), calc(50% - 612px));
+  transform: translate(-50%, -50%);
+}
+
+.swiss-divider::after {
+  right: max(var(--gutter), calc(50% - 612px));
+  transform: translate(50%, -50%);
+}
+
+.swiss-divider-light {
+  background: rgba(242, 242, 242, 0.18);
+}
+
+.swiss-divider-light::before,
+.swiss-divider-light::after {
+  background: #f2f2f2;
+}
+
+/* ==========================================================================
+   Keyframes & Micro-Animations
+   ========================================================================== */
+@keyframes pulseDot {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.55);
+  }
+  60% {
+    box-shadow: 0 0 0 5px rgba(255, 90, 31, 0);
+  }
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--or);
+  flex-shrink: 0;
+  animation: pulseDot 2.2s ease-out infinite;
+}
+
+@keyframes dotTwinkle {
+  0%,
+  100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.36;
+  }
+}
+
+.hero-dots .tw {
+  animation: dotTwinkle 3.8s ease-in-out infinite;
+}
+
+.hero-dots .tw2 {
+  animation: dotTwinkle 4.8s ease-in-out infinite 1.2s;
+}
+
+.hero-dots {
+  -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 48%, #000 32%, transparent 82%);
+  mask-image: radial-gradient(ellipse 68% 66% at 50% 48%, #000 32%, transparent 82%);
+}
+
+@keyframes waveBar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.wave-bar {
+  animation: waveBar 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Scroll Reveal */
+.reveal-target {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+}
+
+.reveal-target.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-target {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
