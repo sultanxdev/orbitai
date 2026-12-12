@@ -2,6 +2,7 @@ const APP_VERSION = "0.1.0";
 
 interface WorkerEnv {
   ASSETS?: Fetcher;
+  GOOGLE_SITE_VERIFICATION?: string;
 }
 
 interface DemoProperty {
@@ -119,14 +120,34 @@ function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
-function renderFallbackHtml(): string {
+function escapeHtmlAttr(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+function renderFallbackHtml(gscToken?: string): string {
+  const verificationMeta = gscToken?.trim()
+    ? `\n  <meta name="google-site-verification" content="${escapeHtmlAttr(gscToken.trim())}" />`
+    : "";
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Voice Agent for Real Estate in India | OrbitAI</title>
-  <meta name="description" content="OrbitAI is an AI voice receptionist being built for real estate teams in India." />
+  <meta name="description" content="OrbitAI is an AI voice receptionist built for residential real estate teams in India." />
+  <link rel="canonical" href="https://orbitai.sultanx.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="AI Voice Agent for Real Estate in India | OrbitAI" />
+  <meta property="og:description" content="A smarter first response to every property enquiry. AI voice receptionist for residential real estate teams in India." />
+  <meta property="og:url" content="https://orbitai.sultanx.dev/" />
+  <meta property="og:image" content="https://orbitai.sultanx.dev/meta/twitter-card.jpg" />
+  <meta property="og:image:width" content="1024" />
+  <meta property="og:image:height" content="536" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@sultanxdev" />
+  <meta name="twitter:title" content="AI Voice Agent for Real Estate in India | OrbitAI" />
+  <meta name="twitter:description" content="A smarter first response to every property enquiry. AI voice receptionist for residential real estate teams in India." />
+  <meta name="twitter:image" content="https://orbitai.sultanx.dev/meta/twitter-card.jpg" />${verificationMeta}
 </head>
 <body>
   <div id="root">OrbitAI — AI Voice Agent for Real Estate in India</div>
@@ -175,16 +196,30 @@ export default {
 
     if (pathname === "/sitemap.xml") {
       const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://orbitai.sultanx.dev/</loc>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://orbitai.sultanx.dev/meta/twitter-card.jpg</image:loc>
+      <image:title>OrbitAI — AI Voice Agent for Real Estate in India</image:title>
+    </image:image>
   </url>
 </urlset>`;
       return new Response(xml, {
         status: 200,
         headers: securityHeaders("application/xml; charset=utf-8")
+      });
+    }
+
+    const gscToken = env?.GOOGLE_SITE_VERIFICATION?.trim();
+    if (gscToken && pathname === `/google${gscToken}.html`) {
+      return new Response(`google-site-verification: google${gscToken}.html`, {
+        status: 200,
+        headers: securityHeaders("text/html; charset=utf-8")
       });
     }
 
@@ -219,6 +254,40 @@ export default {
       for (const [k, v] of Object.entries(securityHeaders())) {
         mergedHeaders.set(k, v);
       }
+
+      const contentType = mergedHeaders.get("content-type") ?? "";
+      if (contentType.includes("text/html")) {
+        mergedHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
+      } else if (pathname.startsWith("/assets/")) {
+        mergedHeaders.set("Cache-Control", "public, max-age=31536000, immutable");
+      } else if (pathname.startsWith("/meta/")) {
+        mergedHeaders.set("Cache-Control", "public, max-age=86400");
+      }
+
+      if (
+        gscToken &&
+        contentType.includes("text/html") &&
+        typeof HTMLRewriter !== "undefined"
+      ) {
+        const rewritten = new HTMLRewriter()
+          .on("head", {
+            element(el) {
+              el.append(
+                `<meta name="google-site-verification" content="${escapeHtmlAttr(gscToken)}" />`,
+                { html: true }
+              );
+            }
+          })
+          .transform(
+            new Response(assetRes.body, {
+              status: assetRes.status,
+              statusText: assetRes.statusText,
+              headers: mergedHeaders
+            })
+          );
+        return rewritten;
+      }
+
       return new Response(assetRes.body, {
         status: assetRes.status,
         statusText: assetRes.statusText,
@@ -227,7 +296,7 @@ export default {
     }
 
     if (pathname === "/") {
-      return new Response(renderFallbackHtml(), {
+      return new Response(renderFallbackHtml(gscToken), {
         status: 200,
         headers: {
           ...securityHeaders("text/html; charset=utf-8"),

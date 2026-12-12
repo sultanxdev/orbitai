@@ -14,6 +14,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "dev:web": "pnpm --filter @orbitai/web dev",
+    "deploy:web": "pnpm --filter @orbitai/web deploy",
     "dev:api": "pnpm --filter @orbitai/api dev",
     "dev:agent": "pnpm --filter @orbitai/voice-agent dev",
     "dev:worker": "pnpm --filter @orbitai/worker dev"

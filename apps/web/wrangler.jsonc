@@ -30,5 +30,8 @@
       "pattern": "orbitai.sultanx.dev",
       "custom_domain": true
     }
-  ]
+  ],
+  "vars": {
+    "GOOGLE_SITE_VERIFICATION": ""
+  }
 }
