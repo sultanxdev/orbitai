@@ -25,9 +25,9 @@ export function SiteFooter({
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
   return (
-    <footer className="relative overflow-hidden bg-[#121208] text-[#f2f2f2]">
+    <footer className="relative overflow-hidden bg-[#121208] text-[#f2f2f2] [--line:rgba(242,242,242,0.14)]">
       <SectionDivider light />
-      <div className="swiss-frame border-inline-[rgba(242,242,242,0.12)] px-10 pt-[72px] pb-0 max-sm:px-5 max-sm:pt-12">
+      <div className="swiss-frame px-10 pt-[72px] pb-0 max-sm:px-5 max-sm:pt-12">
         <div className="grid grid-cols-[1.65fr_1fr_1fr_1fr] gap-10 max-[960px]:grid-cols-2 max-sm:grid-cols-1 max-sm:gap-[30px]">
           <div>
             <OrbitLogo dark />

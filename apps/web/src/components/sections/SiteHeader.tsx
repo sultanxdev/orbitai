@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { HEADER_CTA, NAV_ITEMS } from "@/data/landing-content";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { OrbitLogo } from "./SectionFrame";
+import { OrbitLogo, SectionDivider } from "./SectionFrame";
 
 interface SiteHeaderProps {
   scrolled: boolean;
@@ -39,12 +39,12 @@ export function SiteHeader({ scrolled, activeSection }: SiteHeaderProps) {
       ref={headerRef}
       id="site-header"
       className={cn(
-        "sticky top-0 z-50 border-b border-transparent bg-[rgba(242,242,242,0.88)] backdrop-blur-[12px] transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "sticky top-0 z-50 w-full bg-[rgba(242,242,242,0.84)] backdrop-blur-md transition-all duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
         scrolled &&
-          "border-b-[var(--line)] bg-[rgba(242,242,242,0.94)] shadow-[0_10px_30px_-24px_rgba(40,41,20,0.32)]"
+          "bg-[rgba(242,242,242,0.94)] shadow-[0_10px_30px_-24px_rgba(40,41,20,0.32)]"
       )}
     >
-      <div className="mx-auto grid h-[70px] w-[min(1224px,calc(100%-(var(--gutter)*2)))] grid-cols-[1fr_auto_1fr] items-center gap-4 px-7 max-[960px]:grid-cols-[1fr_auto_auto] max-[960px]:px-5 max-sm:h-16 max-sm:grid-cols-[1fr_auto] max-sm:px-3.5">
+      <div className="swiss-frame grid h-[70px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-7 max-[960px]:grid-cols-[1fr_auto_auto] max-[960px]:px-5 max-sm:h-16 max-sm:grid-cols-[1fr_auto] max-sm:px-3.5">
         <OrbitLogo />
 
         <nav
@@ -148,6 +148,8 @@ export function SiteHeader({ scrolled, activeSection }: SiteHeaderProps) {
           </Button>
         </div>
       </div>
+
+      <SectionDivider />
     </header>
   );
 }

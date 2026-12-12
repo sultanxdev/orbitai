@@ -5,9 +5,27 @@ import { useReveal } from "@/hooks/use-reveal";
 export function SectionDivider({ light = false }: { light?: boolean }) {
   return (
     <div
-      className={cn("swiss-divider", light && "swiss-divider-light")}
       aria-hidden="true"
-    />
+      className={cn(
+        "relative w-full border-t",
+        light ? "border-[rgba(242,242,242,0.18)]" : "border-[var(--line)]"
+      )}
+    >
+      <div className="relative mx-auto w-[min(1224px,calc(100%-(var(--gutter)*2)))]">
+        <span
+          className={cn(
+            "absolute -top-[3.5px] -left-[2.5px] block size-[6px]",
+            light ? "bg-[#f2f2f2]" : "bg-[var(--ink)]"
+          )}
+        />
+        <span
+          className={cn(
+            "absolute -top-[3.5px] -right-[2.5px] block size-[6px]",
+            light ? "bg-[#f2f2f2]" : "bg-[var(--ink)]"
+          )}
+        />
+      </div>
+    </div>
   );
 }
 

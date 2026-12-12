@@ -137,42 +137,6 @@
   background-size: 100% 100%, 22px 22px;
 }
 
-.swiss-divider {
-  position: relative;
-  height: 1px;
-  background: var(--line);
-}
-
-.swiss-divider::before,
-.swiss-divider::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  background: var(--ink);
-  z-index: 2;
-}
-
-.swiss-divider::before {
-  left: max(var(--gutter), calc(50% - 612px));
-  transform: translate(-50%, -50%);
-}
-
-.swiss-divider::after {
-  right: max(var(--gutter), calc(50% - 612px));
-  transform: translate(50%, -50%);
-}
-
-.swiss-divider-light {
-  background: rgba(242, 242, 242, 0.18);
-}
-
-.swiss-divider-light::before,
-.swiss-divider-light::after {
-  background: #f2f2f2;
-}
-
 /* ==========================================================================
    Keyframes & Micro-Animations
    ========================================================================== */
