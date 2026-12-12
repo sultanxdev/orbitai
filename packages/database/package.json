@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@orbitai/contracts": "workspace:*",
-    "drizzle-orm": "^0.38.3",
+    "drizzle-orm": "^0.45.4",
     "pg": "^8.13.1"
   },
   "devDependencies": {
