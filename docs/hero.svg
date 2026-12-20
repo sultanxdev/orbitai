@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="Orbit AI product overview: Meta Lead Ad triggers LiveKit and Sarvam Hinglish Voice AI call, extracting BHK, budget, and site visit slot with Hot Lead scoring, WhatsApp brochure delivery, and Dodo Payments metered usage">
+<defs>
+  <pattern id="hero-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1" fill="#e9ecf1"/>
+  </pattern>
+  <filter id="hero-sh" x="-10%" y="-15%" width="120%" height="140%">
+    <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#101828" flood-opacity=".08"/>
+  </filter>
+  <filter id="hero-sh-sm" x="-10%" y="-20%" width="120%" height="150%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#101828" flood-opacity=".07"/>
+  </filter>
+  <linearGradient id="hero-dark" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#111827"/>
+    <stop offset="100%" stop-color="#182230"/>
+  </linearGradient>
+  <marker id="hero-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1,1 L9,5 L1,9" fill="none" stroke="#98a2b3" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <style>
+    text{font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+    .zone{fill:#f8f9fb;stroke:#e4e7ec;stroke-width:1}
+    .zl{font-size:10px;letter-spacing:1.6px;fill:#667085;font-weight:800}
+    .card{fill:#fff;stroke:#e4e7ec;stroke-width:1.2}
+    .t{font-size:14px;fill:#111111;font-weight:800;letter-spacing:-.2px}
+    .s{font-size:11px;fill:#667085}
+    .pill-txt{font-size:10.5px;font-weight:700}
+    .flow-g{fill:none;stroke:#2fd17c;stroke-width:2;stroke-linecap:round;stroke-dasharray:4 10;animation:hdash 1s linear infinite}
+    .flow-b{fill:none;stroke:#3b82f6;stroke-width:2;stroke-linecap:round;stroke-dasharray:4 10;animation:hdash 1.2s linear infinite}
+    @keyframes hdash{to{stroke-dashoffset:-14}}
+    .live{animation:hpulse 1.6s ease-in-out infinite}
+    @keyframes hpulse{0%,100%{opacity:1}50%{opacity:.25}}
+    .wave1{animation:wb1 .9s ease-in-out infinite alternate;transform-origin:center}
+    .wave2{animation:wb2 .75s ease-in-out infinite alternate;transform-origin:center}
+    .wave3{animation:wb3 1.05s ease-in-out infinite alternate;transform-origin:center}
+    @keyframes wb1{0%{transform:scaleY(.35)}100%{transform:scaleY(1)}}
+    @keyframes wb2{0%{transform:scaleY(1)}100%{transform:scaleY(.3)}}
+    @keyframes wb3{0%{transform:scaleY(.5)}100%{transform:scaleY(1)}}
+    .big{font-size:22px;font-weight:800;fill:#111111;letter-spacing:-.5px}
+  </style>
+</defs>
+
+<!-- Outer canvas -->
+<rect x=".5" y=".5" width="1279" height="639" rx="22" fill="#fff" stroke="#e4e7ec"/>
+<rect x="1" y="1" width="1278" height="638" rx="21" fill="url(#hero-dots)"/>
+
+<!-- Top header bar -->
+<rect x="34" y="22" width="28" height="28" rx="8" fill="#111111"/>
+<circle cx="48" cy="36" r="6" fill="none" stroke="#2fd17c" stroke-width="2"/>
+<circle cx="48" cy="36" r="2.2" fill="#A7E46A"/>
+<text x="72" y="42" style="font-size:18px;font-weight:800;fill:#111111;letter-spacing:-.3px">Orbit AI</text>
+<text x="150" y="42" style="font-size:13px;fill:#667085">/ hinglish real estate voice ai</text>
+
+<rect x="976" y="22" width="270" height="28" rx="14" fill="#2fd17c" stroke="#111111" stroke-width="1.2"/>
+<circle class="live" cx="994" cy="36" r="4" fill="#111111"/>
+<text x="1006" y="40" style="font-size:11.5px;font-weight:700;fill:#111111">LiveKit · Sarvam · ₹4/min default</text>
+
+<!-- Hero title strip -->
+<text x="640" y="96" text-anchor="middle" style="font-size:30px;font-weight:800;fill:#111111;letter-spacing:-.7px">Instant Hinglish Lead Calls. Scored &amp; Sent to WhatsApp.</text>
+<text x="640" y="122" text-anchor="middle" style="font-size:14px;fill:#475467;font-weight:500">Single-repo Voice AI agent for real estate enquiries — TRAI-guarded calling, Hot/Warm/Cold scoring, and metered billing.</text>
+
+<!-- Main Flow Backdrop Zone -->
+<rect class="zone" x="34" y="148" width="1212" height="332" rx="18"/>
+
+<!-- Connectors between 3 main panels -->
+<path d="M372,314 H422" fill="none" stroke="#d0d5dd" stroke-width="2" marker-end="url(#hero-ar)"/>
+<path class="flow-g" d="M372,314 H422"/>
+<path d="M846,314 H896" fill="none" stroke="#d0d5dd" stroke-width="2" marker-end="url(#hero-ar)"/>
+<path class="flow-b" d="M846,314 H896"/>
+
+<!-- LEFT PANEL: Lead Trigger -->
+<g filter="url(#hero-sh)">
+  <rect class="card" x="62" y="182" width="310" height="264" rx="16"/>
+</g>
+<rect x="82" y="200" width="32" height="32" rx="9" fill="#ecfdf3" stroke="#111111" stroke-width="1.3"/>
+<g transform="translate(89,207) scale(0.75)" fill="none" stroke="#14a35c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+</g>
+<text class="zl" x="124" y="213">1 · TRIGGER &amp; GUARD</text>
+<text class="t" x="124" y="230">Meta Lead Ad Webhook</text>
+
+<!-- Simulated incoming lead card -->
+<rect x="82" y="250" width="270" height="90" rx="12" fill="#f8f9fb" stroke="#e4e7ec"/>
+<text x="96" y="272" style="font-size:11px;font-weight:700;fill:#667085">POST /api/webhooks/meta</text>
+<text x="96" y="294" style="font-size:13px;font-weight:800;fill:#111111">New Enquiry · Rahul Verma</text>
+<text x="96" y="313" style="font-size:11.5px;fill:#475467">+91 98•••• ••10  ·  meta_lead_ad</text>
+<text x="96" y="329" style="font-size:10px;fill:#14a35c;font-weight:700">✓ HMAC-SHA256 / x-api-key · Deduplicated</text>
+
+<!-- Guard chips -->
+<rect x="82" y="356" width="132" height="28" rx="8" fill="#fff7e6" stroke="#f5c969"/>
+<text x="148" y="374" text-anchor="middle" class="pill-txt" fill="#8a5a00">09:00–20:45 IST</text>
+<rect x="222" y="356" width="130" height="28" rx="8" fill="#fff7e6" stroke="#f5c969"/>
+<text x="287" y="374" text-anchor="middle" class="pill-txt" fill="#8a5a00">&lt;= 7d Enquiry Age</text>
+
+<rect x="82" y="396" width="270" height="32" rx="9" fill="#f2f4f7"/>
+<text x="217" y="416" text-anchor="middle" style="font-size:10.5px;font-weight:700;fill:#344054">Valid Indian E.164 (+91) → Dispatch SIP</text>
+
+<!-- CENTER PANEL: Voice AI Agent (Dark Focal Card) -->
+<g filter="url(#hero-sh)">
+  <rect x="424" y="170" width="422" height="288" rx="18" fill="url(#hero-dark)" stroke="#111111" stroke-width="1.5"/>
+</g>
+<circle class="live" cx="452" cy="200" r="5" fill="#2fd17c"/>
+<text x="466" y="204" style="font-size:10.5px;letter-spacing:1.4px;font-weight:800;fill:#2fd17c">2 · LIVEKIT VOICE WORKER</text>
+<rect x="720" y="186" width="102" height="24" rx="12" fill="#233043" stroke="#3b4c63"/>
+<text x="771" y="202" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#d0d5dd">180s max cap</text>
+
+<text x="448" y="236" style="font-size:18px;font-weight:800;fill:#ffffff;letter-spacing:-.2px">Riya · Hinglish Property Advisor</text>
+<text x="448" y="256" style="font-size:11.5px;fill:#98a2b3">orbitai-hinglish-qualifier · Node 22 worker (src/agent/)</text>
+
+<!-- Audio waveform strip -->
+<rect x="448" y="274" width="374" height="62" rx="12" fill="#1f2937" stroke="#344054"/>
+<g transform="translate(474,305)">
+  <rect class="wave1" x="0" y="-12" width="4.5" height="24" rx="2.2" fill="#2fd17c"/>
+  <rect class="wave2" x="11" y="-18" width="4.5" height="36" rx="2.2" fill="#2fd17c"/>
+  <rect class="wave3" x="22" y="-10" width="4.5" height="20" rx="2.2" fill="#A7E46A"/>
+  <rect class="wave2" x="33" y="-20" width="4.5" height="40" rx="2.2" fill="#2fd17c"/>
+  <rect class="wave1" x="44" y="-14" width="4.5" height="28" rx="2.2" fill="#8db8ff"/>
+  <rect class="wave3" x="55" y="-19" width="4.5" height="38" rx="2.2" fill="#2fd17c"/>
+  <rect class="wave2" x="66" y="-9" width="4.5" height="18" rx="2.2" fill="#A7E46A"/>
+  <rect class="wave1" x="77" y="-16" width="4.5" height="32" rx="2.2" fill="#2fd17c"/>
+  <rect class="wave3" x="88" y="-12" width="4.5" height="24" rx="2.2" fill="#8db8ff"/>
+</g>
+<text x="588" y="299" style="font-size:11.5px;font-weight:700;fill:#ffffff">"3 BHK under 1.2 Cr hai — Saturday</text>
+<text x="588" y="317" style="font-size:11.5px;font-weight:700;fill:#2fd17c">4 PM site visit book kar du?"</text>
+
+<!-- Pipeline step chips -->
+<rect x="448" y="352" width="84" height="34" rx="9" fill="#1f2937" stroke="#344054"/>
+<text x="490" y="367" text-anchor="middle" style="font-size:9px;fill:#98a2b3;font-weight:700">VAD</text>
+<text x="490" y="380" text-anchor="middle" style="font-size:10px;fill:#fff;font-weight:700">Silero</text>
+
+<rect x="540" y="352" width="88" height="34" rx="9" fill="#1f2937" stroke="#344054"/>
+<text x="584" y="367" text-anchor="middle" style="font-size:9px;fill:#98a2b3;font-weight:700">STT codemix</text>
+<text x="584" y="380" text-anchor="middle" style="font-size:10px;fill:#2fd17c;font-weight:700">saaras:v3</text>
+
+<rect x="636" y="352" width="96" height="34" rx="9" fill="#1f2937" stroke="#344054"/>
+<text x="684" y="367" text-anchor="middle" style="font-size:9px;fill:#98a2b3;font-weight:700">LLM + fallback</text>
+<text x="684" y="380" text-anchor="middle" style="font-size:10px;fill:#8db8ff;font-weight:700">4o-mini / 105b</text>
+
+<rect x="740" y="352" width="82" height="34" rx="9" fill="#1f2937" stroke="#344054"/>
+<text x="781" y="367" text-anchor="middle" style="font-size:9px;fill:#98a2b3;font-weight:700">TTS priya</text>
+<text x="781" y="380" text-anchor="middle" style="font-size:10px;fill:#b9a8ff;font-weight:700">bulbul:v3</text>
+
+<!-- Tool call row -->
+<rect x="448" y="400" width="118" height="30" rx="8" fill="#112a22" stroke="#2fd17c" stroke-opacity=".5"/>
+<text x="507" y="419" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#A7E46A">save_lead()</text>
+<rect x="576" y="400" width="130" height="30" rx="8" fill="#17243a" stroke="#8db8ff" stroke-opacity=".5"/>
+<text x="641" y="419" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#b6d2ff">send_brochure()</text>
+<rect x="716" y="400" width="106" height="30" rx="8" fill="#2d1f1c" stroke="#ff9376" stroke-opacity=".5"/>
+<text x="769" y="419" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#ffb9a6">end_call()</text>
+
+<!-- RIGHT PANEL: Extraction & Actions -->
+<g filter="url(#hero-sh)">
+  <rect class="card" x="898" y="182" width="320" height="264" rx="16"/>
+</g>
+<rect x="918" y="200" width="32" height="32" rx="9" fill="#eff6ff" stroke="#111111" stroke-width="1.3"/>
+<g transform="translate(925,207) scale(0.75)" fill="none" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+</g>
+<text class="zl" x="960" y="213">3 · OUTCOME &amp; BILLING</text>
+<text class="t" x="960" y="230">Scored Lead &amp; Handoff</text>
+
+<!-- Score bar card -->
+<rect x="918" y="250" width="280" height="106" rx="12" fill="#f8f9fb" stroke="#e4e7ec"/>
+<text x="932" y="272" style="font-size:12px;font-weight:800;fill:#111111">VISIT_BOOKED</text>
+<rect x="1102" y="258" width="82" height="22" rx="11" fill="#ffece8" stroke="#ff9376"/>
+<text x="1143" y="273" text-anchor="middle" style="font-size:10.5px;font-weight:800;fill:#c43c1a">HOT · 98</text>
+
+<text x="932" y="298" style="font-size:11px;fill:#475467">BHK: <tspan font-weight="700" fill="#111111">3 BHK</tspan></text>
+<text x="1044" y="298" style="font-size:11px;fill:#475467">Budget: <tspan font-weight="700" fill="#111111">1.2 Cr</tspan></text>
+<text x="932" y="317" style="font-size:11px;fill:#475467">Purpose: <tspan font-weight="700" fill="#111111">self_use</tspan></text>
+<text x="1044" y="317" style="font-size:11px;fill:#475467">Slot: <tspan font-weight="700" fill="#111111">Sat 4 PM</tspan></text>
+
+<!-- Progress bar -->
+<rect x="932" y="330" width="252" height="8" rx="4" fill="#e4e7ec"/>
+<rect x="932" y="330" width="247" height="8" rx="4" fill="#2fd17c"/>
+
+<!-- Action chips -->
+<rect x="918" y="368" width="136" height="30" rx="8" fill="#ecfdf3" stroke="#8de4b3"/>
+<text x="986" y="387" text-anchor="middle" class="pill-txt" fill="#0f7a44">WhatsApp PDF + Map</text>
+<rect x="1062" y="368" width="136" height="30" rx="8" fill="#f4f3ff" stroke="#c4b5fd"/>
+<text x="1130" y="387" text-anchor="middle" class="pill-txt" fill="#5b21b6">Resend Hot Alert</text>
+
+<rect x="918" y="406" width="280" height="24" rx="7" fill="#eff6ff" stroke="#bfdbfe"/>
+<text x="1058" y="422" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#1d4ed8">Dodo Payments usageEvents · 0.5 min pulse</text>
+
+<!-- Bottom Metric Strip -->
+<g filter="url(#hero-sh-sm)">
+  <rect class="card" x="34" y="502" width="286" height="74" rx="14"/>
+</g>
+<circle cx="58" cy="539" r="6" fill="#2fd17c"/>
+<text class="big" x="76" y="536">180 sec</text>
+<text class="s" x="76" y="555">hard max call duration cap</text>
+
+<g filter="url(#hero-sh-sm)">
+  <rect class="card" x="342" y="502" width="286" height="74" rx="14"/>
+</g>
+<circle cx="366" cy="539" r="6" fill="#ffd980" stroke="#c98a00" stroke-width="1"/>
+<text class="big" x="384" y="536">09:00–20:45</text>
+<text class="s" x="384" y="555">IST calling window · &lt;= 7d age</text>
+
+<g filter="url(#hero-sh-sm)">
+  <rect class="card" x="650" y="502" width="286" height="74" rx="14"/>
+</g>
+<circle cx="674" cy="539" r="6" fill="#ff9376"/>
+<text class="big" x="692" y="536">0–100 pts</text>
+<text class="s" x="692" y="555">HOT &gt;= 75 · WARM &gt;= 40 · COLD</text>
+
+<g filter="url(#hero-sh-sm)">
+  <rect class="card" x="958" y="502" width="288" height="74" rx="14"/>
+</g>
+<circle cx="982" cy="539" r="6" fill="#b9a8ff"/>
+<text class="big" x="1000" y="536">30s pulse</text>
+<text class="s" x="1000" y="555">billing round-up · ₹4/min default</text>
+
+<!-- Footer caption -->
+<text x="640" y="610" text-anchor="middle" style="font-size:11px;fill:#667085">orbitai.sultanx.dev  ·  Next.js 16.5 (Cloudflare OpenNext)  ·  LiveKit Node 22 Agent  ·  Neon PostgreSQL  ·  Better Auth  ·  Resend  ·  Dodo Payments</text>
+
+<!-- Animated traveling dots -->
+<path id="hp-l" d="M372,314 H422" fill="none" stroke="none"/>
+<g>
+  <circle r="9" fill="#2fd17c" opacity=".18"/>
+  <circle r="4.5" fill="#2fd17c" stroke="#fff" stroke-width="1.4"/>
+  <animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#hp-l"/></animateMotion>
+</g>
+<path id="hp-r" d="M846,314 H896" fill="none" stroke="none"/>
+<g>
+  <circle r="9" fill="#3b82f6" opacity=".18"/>
+  <circle r="4.5" fill="#3b82f6" stroke="#fff" stroke-width="1.4"/>
+  <animateMotion dur="1.8s" begin="0.9s" repeatCount="indefinite"><mpath href="#hp-r"/></animateMotion>
+</g>
+</svg>

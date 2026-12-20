@@ -1,0 +1,344 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1392 816" width="1392" height="816" role="img" aria-label="Orbit AI system architecture: Meta Lead Ad webhook to Next.js API on Cloudflare Workers with TRAI guard, LiveKit SIP dispatch to Node 22 Hinglish voice agent worker with Sarvam STT/TTS and LLM, Neon PostgreSQL, Dodo Payments, Resend, WhatsApp Cloud API, and Owner Dashboard">
+<defs>
+  <pattern id="arch-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="12" cy="12" r="1" fill="#e9ecf1"/>
+  </pattern>
+  <filter id="arch-sh" x="-10%" y="-20%" width="120%" height="150%">
+    <feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#101828" flood-opacity=".08"/>
+  </filter>
+  <marker id="arch-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1,1 L9,5 L1,9" fill="none" stroke="#98a2b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <marker id="arch-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1,1 L9,5 L1,9" fill="none" stroke="#ff9376" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+  <style>
+    text{font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif}
+    .zone{fill:#f8f9fb;stroke:#e4e7ec;stroke-width:1}
+    .zl{font-size:10px;letter-spacing:1.6px;fill:#667085;font-weight:800}
+    .node{fill:#fff;stroke:#e4e7ec;stroke-width:1}
+    .t{font-size:12.2px;fill:#111111;font-weight:800;letter-spacing:-.1px}
+    .s{font-size:9.8px;fill:#667085}
+    .base{fill:none;stroke:#d0d5dd;stroke-width:1.5}
+    .flow{fill:none;stroke:#2fd17c;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:3 11;animation:adash 1s linear infinite}
+    .flowr{fill:none;stroke:#ff9376;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:3 11;animation:adash 1.4s linear infinite}
+    @keyframes adash{to{stroke-dashoffset:-14}}
+    .live{animation:apulse 1.6s ease-in-out infinite}
+    @keyframes apulse{0%,100%{opacity:1}50%{opacity:.25}}
+    .big{font-size:21px;font-weight:700;fill:#111111;letter-spacing:-.5px}
+  </style>
+</defs>
+<g transform="scale(1.2)">
+  <!-- Canvas -->
+  <rect x=".5" y=".5" width="1159" height="679" rx="20" fill="#fff" stroke="#e4e7ec"/>
+  <rect x="1" y="1" width="1158" height="678" rx="19" fill="url(#arch-dots)"/>
+
+  <!-- Header -->
+  <rect x="30" y="18" width="22" height="22" rx="7" fill="#111111"/>
+  <circle cx="41" cy="29" r="5" fill="none" stroke="#2fd17c" stroke-width="1.8"/>
+  <circle cx="41" cy="29" r="1.8" fill="#A7E46A"/>
+  <text x="62" y="34" style="font-size:15px;font-weight:800;fill:#111111;letter-spacing:-.2px">Orbit AI</text>
+  <text x="124" y="34" style="font-size:12px;fill:#667085">/ live call &amp; billing architecture</text>
+  <rect x="900" y="18" width="230" height="24" rx="12" fill="#2fd17c" stroke="#111" stroke-width="1.2"/>
+  <circle class="live" cx="916" cy="30" r="3.5" fill="#111"/>
+  <text x="926" y="34" style="font-size:11px;font-weight:700;fill:#111">180s cap · 09:00–20:45 IST</text>
+
+  <!-- Zones -->
+  <rect class="zone" x="30" y="60" width="440" height="110" rx="14"/>
+  <text class="zl" x="44" y="80">LEAD INTAKE</text>
+
+  <rect class="zone" x="480" y="60" width="430" height="110" rx="14"/>
+  <text class="zl" x="494" y="80">EDGE &amp; AUTH · CLOUDFLARE WORKER</text>
+
+  <rect class="zone" x="920" y="60" width="210" height="110" rx="14"/>
+  <text class="zl" x="934" y="80">MEDIA &amp; TELEPHONY</text>
+
+  <rect class="zone" x="30" y="195" width="1100" height="130" rx="14"/>
+  <text class="zl" x="44" y="215">REAL-TIME VOICE ENGINE · NODE 22 WORKER (src/agent/ — NOT CF WORKER)</text>
+
+  <rect class="zone" x="250" y="370" width="440" height="110" rx="14"/>
+  <text class="zl" x="264" y="390">DATA &amp; BILLING LAYER</text>
+
+  <rect class="zone" x="400" y="490" width="230" height="150" rx="14"/>
+  <text class="zl" x="616" y="510" text-anchor="end">APP API ROUTES</text>
+
+  <rect class="zone" x="680" y="490" width="450" height="150" rx="14"/>
+  <text class="zl" x="694" y="510">OWNER DASHBOARD</text>
+
+  <!-- Connectors -->
+  <path class="base" d="M230,122 H270" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M230,122 H270"/>
+  <path class="base" d="M450,122 H490" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M450,122 H490"/>
+  <path class="base" d="M670,122 H710" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M670,122 H710"/>
+  <path class="base" d="M890,122 H930" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M890,122 H930"/>
+
+  <path class="base" d="M1020,149 V248" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M1020,149 V248"/>
+
+  <path class="base" d="M930,275 H890" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M930,275 H890"/>
+  <path class="base" d="M710,275 H670" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M710,275 H670"/>
+  <path class="base" d="M490,275 H450" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M490,275 H450"/>
+
+  <!-- Post-call to Neon PG & Dodo -->
+  <path class="base" d="M360,302 V405" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M360,302 V405"/>
+  <path class="base" d="M410,302 V350 H580 V405" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M410,302 V350 H580 V405"/>
+
+  <!-- External side-effects / guard skip -->
+  <path class="base" d="M270,275 H140 V405" marker-end="url(#arch-arr)"/>
+  <path class="flowr" d="M270,275 H140 V405"/>
+
+  <!-- Data to API Routes -->
+  <path class="base" d="M360,459 V500 H490 V538" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M360,459 V500 H490 V538"/>
+  <path class="base" d="M580,459 V500 H550 V538" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M580,459 V500 H550 V538"/>
+
+  <!-- API Routes to Dashboard -->
+  <path class="base" d="M610,565 H700" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M610,565 H700"/>
+
+  <path class="base" d="M880,565 C902,565 902,525 925,525" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M880,565 C902,565 902,525 925,525"/>
+  <path class="base" d="M880,565 C902,565 902,565 925,565" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M880,565 C902,565 902,565 925,565"/>
+  <path class="base" d="M880,565 C902,565 902,605 925,605" marker-end="url(#arch-ar)"/>
+  <path class="flow" d="M880,565 C902,565 902,605 925,605"/>
+
+  <text x="150" y="352" class="s" style="fill:#111;font-weight:600">brochure · hot alert</text>
+  <text x="430" y="342" class="s">30s usage pulse</text>
+
+  <!-- Node 1: Meta Lead Ad / Form -->
+  <g filter="url(#arch-sh)"><rect class="node" x="50" y="95" width="180" height="54" rx="12"/></g>
+  <rect x="62" y="108" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(68,114) scale(0.75)" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+  </g>
+  <circle cx="62" cy="108" r="8.5" fill="#2fd17c" stroke="#111" stroke-width="1.2"/>
+  <text x="62" y="111.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">1</text>
+  <text class="t" x="102" y="120">Meta Ad / Form</text>
+  <text class="s" x="102" y="136">or browser /demo call</text>
+
+  <!-- Node 2: Webhook / Demo API -->
+  <g filter="url(#arch-sh)"><rect class="node" x="270" y="95" width="180" height="54" rx="12"/></g>
+  <rect x="282" y="108" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(288,114) scale(0.75)" fill="none" stroke="#14a35c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.5 21.7a.5.5 0 0 0 .9 0l6.5-19a.5.5 0 0 0-.6-.6l-19 6.5a.5.5 0 0 0 0 .9l7.9 3.2a2 2 0 0 1 1.1 1.1z"/>
+  </g>
+  <circle cx="282" cy="108" r="8.5" fill="#2fd17c" stroke="#111" stroke-width="1.2"/>
+  <text x="282" y="111.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">2</text>
+  <text class="t" x="322" y="120">Webhook / Demo</text>
+  <text class="s" x="322" y="136">HMAC · x-api-key · dedupe</text>
+
+  <!-- Node 3: Next.js 16.5 + Better Auth -->
+  <g filter="url(#arch-sh)"><rect class="node" x="490" y="95" width="180" height="54" rx="12"/></g>
+  <rect x="502" y="108" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(508,114) scale(0.75)" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9"/><path d="M9 15V9l6 6V9"/>
+  </g>
+  <circle cx="502" cy="108" r="8.5" fill="#2fd17c" stroke="#111" stroke-width="1.2"/>
+  <text x="502" y="111.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">3</text>
+  <text class="t" x="542" y="120">Next.js 16.5 API</text>
+  <text class="s" x="542" y="136">OpenNext · Better Auth</text>
+
+  <!-- Node 4: TRAI & Phone Guard -->
+  <g filter="url(#arch-sh)"><rect class="node" x="710" y="95" width="180" height="54" rx="12"/></g>
+  <rect x="722" y="108" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(728,114) scale(0.75)" fill="none" stroke="#c98a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 13c0 5-3.5 7.5-7.7 9-4.1-1.5-7.6-4-7.6-9V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.5 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+  </g>
+  <circle cx="722" cy="108" r="8.5" fill="#ffd980" stroke="#111" stroke-width="1.2"/>
+  <text x="722" y="111.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">4</text>
+  <text class="t" x="762" y="120">TRAI Time Guard</text>
+  <text class="s" x="762" y="136">IST · 7d age · +91 E.164</text>
+
+  <!-- Node 5: LiveKit Cloud / SIP -->
+  <g filter="url(#arch-sh)"><rect class="node" x="930" y="95" width="180" height="54" rx="12"/></g>
+  <rect x="942" y="108" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(948,114) scale(0.75)" fill="none" stroke="#e8603a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>
+  </g>
+  <circle cx="942" cy="108" r="8.5" fill="#ff9376" stroke="#111" stroke-width="1.2"/>
+  <text x="942" y="111.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">5</text>
+  <text class="t" x="982" y="120">LiveKit + SIP</text>
+  <text class="s" x="982" y="136">WebRTC room · PSTN dial</text>
+
+  <!-- Node 6: Voice Worker -->
+  <g filter="url(#arch-sh)"><rect class="node" x="930" y="248" width="180" height="54" rx="12"/></g>
+  <rect x="942" y="261" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(948,267) scale(0.75)" fill="none" stroke="#5FA04E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+  </g>
+  <circle cx="942" cy="261" r="8.5" fill="#ff9376" stroke="#111" stroke-width="1.2"/>
+  <text x="942" y="264.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">6</text>
+  <text class="t" x="982" y="273">Agent Worker</text>
+  <text class="s" x="982" y="289">Silero VAD · 180s cap</text>
+
+  <!-- Node 7: Sarvam STT/TTS + LLM -->
+  <g filter="url(#arch-sh)"><rect class="node" x="710" y="248" width="180" height="54" rx="12"/></g>
+  <rect x="722" y="261" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(728,267) scale(0.75)" fill="none" stroke="#7a62e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v18"/><path d="M8 7v10"/><path d="M4 10v4"/><path d="M16 7v10"/><path d="M20 10v4"/>
+  </g>
+  <circle cx="722" cy="261" r="8.5" fill="#b9a8ff" stroke="#111" stroke-width="1.2"/>
+  <text x="722" y="264.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">7</text>
+  <text class="t" x="762" y="273">Sarvam + LLM</text>
+  <text class="s" x="762" y="289">saaras:v3 · 4o-mini/105b</text>
+
+  <!-- Node 8: Tool Execution -->
+  <g filter="url(#arch-sh)"><rect class="node" x="490" y="248" width="180" height="54" rx="12"/></g>
+  <rect x="502" y="261" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(508,267) scale(0.75)" fill="none" stroke="#c98a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+  </g>
+  <circle cx="502" cy="261" r="8.5" fill="#ffd980" stroke="#111" stroke-width="1.2"/>
+  <text x="502" y="264.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">8</text>
+  <text class="t" x="542" y="273">In-Call Tools</text>
+  <text class="s" x="542" y="289">save_lead · send_brochure</text>
+
+  <!-- Node 9: Lead Scorer & Shutdown Logger -->
+  <g filter="url(#arch-sh)"><rect class="node" x="270" y="248" width="180" height="54" rx="12"/></g>
+  <rect x="282" y="261" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(288,267) scale(0.75)" fill="none" stroke="#c98a00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+  </g>
+  <circle cx="282" cy="261" r="8.5" fill="#ffd980" stroke="#111" stroke-width="1.2"/>
+  <text x="282" y="264.2" text-anchor="middle" style="font-size:9px;font-weight:800;fill:#111">9</text>
+  <text class="t" x="322" y="273">Score &amp; Summary</text>
+  <text class="s" x="322" y="289">0–100 HOT/WARM/COLD</text>
+
+  <!-- Side-effect Node: WhatsApp + Resend -->
+  <g filter="url(#arch-sh)"><rect class="node" x="50" y="405" width="180" height="54" rx="12"/></g>
+  <rect x="62" y="418" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(68,424) scale(0.75)" fill="none" stroke="#e8603a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+  </g>
+  <text class="t" x="102" y="430">WhatsApp &amp; Email</text>
+  <text class="s" x="102" y="446">Meta WABA · Resend alert</text>
+
+  <!-- Data Node 1: Neon PostgreSQL -->
+  <g filter="url(#arch-sh)"><rect class="node" x="270" y="405" width="180" height="54" rx="12"/></g>
+  <rect x="282" y="418" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(288,424) scale(0.75)" fill="none" stroke="#4169E1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
+  </g>
+  <text class="t" x="322" y="430">Neon PostgreSQL</text>
+  <text class="s" x="322" y="446">Prisma · 8 tables</text>
+
+  <!-- Data Node 2: Dodo Payments -->
+  <g filter="url(#arch-sh)"><rect class="node" x="490" y="405" width="180" height="54" rx="12"/></g>
+  <rect x="502" y="418" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(508,424) scale(0.75)" fill="none" stroke="#7a62e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
+  </g>
+  <text class="t" x="542" y="430">Dodo Payments</text>
+  <text class="s" x="542" y="446">usageEvents · ₹4/min</text>
+
+  <!-- App API Node -->
+  <g filter="url(#arch-sh)"><rect class="node" x="430" y="538" width="180" height="54" rx="12"/></g>
+  <rect x="442" y="551" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(448,557) scale(0.75)" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+  </g>
+  <text class="t" x="482" y="563">Leads &amp; Billing API</text>
+  <text class="s" x="482" y="579">/api/leads · /api/billing</text>
+
+  <!-- Owner Dashboard -->
+  <g filter="url(#arch-sh)"><rect class="node" x="700" y="538" width="180" height="54" rx="12"/></g>
+  <rect x="712" y="551" width="30" height="30" rx="9" fill="#fff" stroke="#111" stroke-width="1.4"/>
+  <g transform="translate(718,557) scale(0.75)" fill="none" stroke="#14a35c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+  </g>
+  <text class="t" x="752" y="563">Owner Dashboard</text>
+  <text class="s" x="752" y="579">React 19 · Tailwind 4</text>
+
+  <!-- Outcome Pills -->
+  <g filter="url(#arch-sh)"><rect class="node" x="925" y="508" width="185" height="34" rx="10"/></g>
+  <circle cx="944" cy="525" r="4" fill="#2fd17c"/>
+  <text class="t" x="958" y="529" style="font-size:12px">Hot / Warm / Cold</text>
+
+  <g filter="url(#arch-sh)"><rect class="node" x="925" y="548" width="185" height="34" rx="10"/></g>
+  <circle cx="944" cy="565" r="4" fill="#ff9376"/>
+  <text class="t" x="958" y="569" style="font-size:12px">Transcripts &amp; Calls</text>
+
+  <g filter="url(#arch-sh)"><rect class="node" x="925" y="588" width="185" height="34" rx="10"/></g>
+  <circle cx="944" cy="605" r="4" fill="#b9a8ff"/>
+  <text class="t" x="958" y="609" style="font-size:12px">Metered Usage</text>
+
+  <!-- 3 Stat Cards -->
+  <g filter="url(#arch-sh)"><rect class="node" x="725" y="385" width="125" height="72" rx="12"/></g>
+  <text class="big" x="739" y="420">180 sec</text>
+  <text class="s" x="739" y="440">max call duration</text>
+
+  <g filter="url(#arch-sh)"><rect class="node" x="862" y="385" width="125" height="72" rx="12"/></g>
+  <text class="big" x="876" y="420">7 days</text>
+  <text class="s" x="876" y="440">TRAI enquiry limit</text>
+
+  <g filter="url(#arch-sh)"><rect class="node" x="999" y="385" width="125" height="72" rx="12"/></g>
+  <text class="big" x="1013" y="420">30 sec</text>
+  <text class="s" x="1013" y="440">billing pulse unit</text>
+
+  <!-- Legend -->
+  <g transform="translate(40,520)">
+    <text class="zl" x="0" y="0">LEGEND</text>
+    <circle cx="6" cy="22" r="5" fill="#2fd17c"/>
+    <text class="s" x="20" y="26" style="font-size:10.5px">lead trigger to Neon PG write</text>
+    <circle cx="6" cy="46" r="5" fill="#ff9376"/>
+    <text class="s" x="20" y="50" style="font-size:10.5px">WhatsApp brochure / Resend alert</text>
+    <circle cx="6" cy="70" r="5" fill="#b9a8ff"/>
+    <text class="s" x="20" y="74" style="font-size:10.5px">Dodo metered usage event</text>
+    <text class="s" x="0" y="96" style="font-size:10.5px">Numbered badges follow the call path</text>
+  </g>
+
+  <!-- Animated Node Highlights -->
+  <rect x="50" y="95" width="180" height="54" rx="12" fill="#2fd17c" fill-opacity=".18" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="1;0;0" keyTimes="0;0.07;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="270" y="95" width="180" height="54" rx="12" fill="#2fd17c" fill-opacity=".18" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.089;0.119;0.189;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="490" y="95" width="180" height="54" rx="12" fill="#2fd17c" fill-opacity=".18" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.208;0.238;0.308;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="710" y="95" width="180" height="54" rx="12" fill="#ffd980" fill-opacity=".22" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.327;0.357;0.427;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="930" y="95" width="180" height="54" rx="12" fill="#ff9376" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.446;0.476;0.546;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="930" y="248" width="180" height="54" rx="12" fill="#2fd17c" fill-opacity=".18" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.528;0.558;0.628;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="710" y="248" width="180" height="54" rx="12" fill="#b9a8ff" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.647;0.677;0.747;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="490" y="248" width="180" height="54" rx="12" fill="#ffd980" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.766;0.796;0.866;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="270" y="248" width="180" height="54" rx="12" fill="#2fd17c" fill-opacity=".18" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.885;0.915;0.985;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="270" y="405" width="180" height="54" rx="12" fill="#2fd17c" fill-opacity=".18" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.95;0.985;0.999;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="490" y="405" width="180" height="54" rx="12" fill="#b9a8ff" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.95;0.985;0.999;1" dur="12s" repeatCount="indefinite"/></rect>
+  <rect x="50" y="405" width="180" height="54" rx="12" fill="#ff9376" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.95;0.985;0.999;1" dur="12s" begin="6s" repeatCount="indefinite"/></rect>
+  <rect x="430" y="538" width="180" height="54" rx="12" fill="#8db8ff" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0" keyTimes="0;0.410;0.440;0.510;1" dur="6s" repeatCount="indefinite"/></rect>
+  <rect x="700" y="538" width="180" height="54" rx="12" fill="#8db8ff" fill-opacity=".2" stroke="#111" stroke-width="1.8" opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.95;0.985;0.999;1" dur="6s" repeatCount="indefinite"/></rect>
+
+  <!-- Animated Traveling Dots -->
+  <path id="arch-pm" d="M140,122 H1020 V275 H360 V432" fill="none" stroke="none"/>
+  <g>
+    <circle r="11" fill="#2fd17c" opacity=".16"/>
+    <circle r="5.5" fill="#2fd17c" stroke="#fff" stroke-width="1.5"/>
+    <animateMotion dur="12s" repeatCount="indefinite"><mpath href="#arch-pm"/></animateMotion>
+  </g>
+  <path id="arch-pdodo" d="M410,275 V350 H580 V432" fill="none" stroke="none"/>
+  <g opacity="0">
+    <circle r="11" fill="#b9a8ff" opacity=".16"/>
+    <circle r="5.5" fill="#b9a8ff" stroke="#fff" stroke-width="1.5"/>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.915;0.916;0.995;1" dur="12s" repeatCount="indefinite"/>
+    <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.915;0.985;1" calcMode="linear"><mpath href="#arch-pdodo"/></animateMotion>
+  </g>
+  <path id="arch-pext" d="M270,275 H140 V432" fill="none" stroke="none"/>
+  <g opacity="0">
+    <circle r="11" fill="#ff9376" opacity=".16"/>
+    <circle r="5.5" fill="#ff9376" stroke="#fff" stroke-width="1.5"/>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.05;0.051;0.995;1" dur="12s" begin="6s" repeatCount="indefinite"/>
+    <animateMotion dur="12s" begin="6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.05;0.4;1" calcMode="linear"><mpath href="#arch-pext"/></animateMotion>
+  </g>
+  <path id="arch-pa" d="M360,459 V500 H490 V565 H790" fill="none" stroke="none"/>
+  <g>
+    <circle r="11" fill="#8db8ff" opacity=".16"/>
+    <circle r="5.5" fill="#8db8ff" stroke="#fff" stroke-width="1.5"/>
+    <animateMotion dur="6s" repeatCount="indefinite"><mpath href="#arch-pa"/></animateMotion>
+  </g>
+</g>
+</svg>
