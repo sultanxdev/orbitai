@@ -1,11 +1,10 @@
 # Reliability Runbook
 
-## Failure Modes & Mitigations
-
-| Failure | Detection | Runtime Behavior |
-|---|---|---|
-| CRM / webhook outage | Outbox job failure in `apps/worker` | Local PostgreSQL lead remains intact; `dispatchOutboxJob` retries with bounded exponential backoff up to `maxRetries`. |
-| Concurrent slot booking | Unique index `(tenant_id, property_id, slot_start_iso)` / `ToolRuntimeError("conflict")` | Second caller receives conflict and is offered alternate slots or callback; first booking remains confirmed. |
-| Transfer failure / no answer | `evaluateTransferOutcome("failed" | "timeout")` | Agent never claims transfer succeeded; creates durable callback task via `create_callback_task`. |
-| Low STT confidence | `sttConfidence < 0.6` | Agent asks caller to repeat before running side-effecting tools. |
-| Unknown / suspended DID | `resolveDidToTenant` returns `resolved: false` | Rejects safely without loading any other tenant's configuration. |
+| Failure Mode | Mitigation |
+|---|---|
+| Duplicate Meta webhook retry | `Lead.externalLeadId` is `@unique`; duplicate deliveries return `{ deduplicated: true }` without dialing again. |
+| Runaway / pocket-dial call cost | Hard **180-second** timer in `src/agent/index.ts` disconnects automatically. |
+| Out-of-hours / stale lead dialing | `src/lib/time-guard.ts` blocks outbound SIP calls outside `09:00–20:45 IST` or older than `7 days`. |
+| Missing WhatsApp / Resend / Dodo keys | Services fail softly in local/demo mode (`skipped: true`) without crashing live calls. |
+| Demo abuse / credit drain | `/api/demo-token` enforces an in-memory per-IP rate limit (10 calls/hour) and 3-minute session cap. |
+| OpenAI key omitted | `src/agent/index.ts` automatically falls back to `sarvam-105b` via `https://api.sarvam.ai/v1` using `SARVAM_API_KEY`. |

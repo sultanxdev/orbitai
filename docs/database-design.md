@@ -1,13 +1,11 @@
 # Database Design
 
-Defined in [packages/database/src/schema.ts](../packages/database/src/schema.ts) using Drizzle ORM for PostgreSQL.
+Defined in [prisma/schema.prisma](../prisma/schema.prisma) using Prisma 6 + Neon PostgreSQL (`@prisma/adapter-neon`).
 
-## Core Entities & Constraints
+## Models
 
-- **Tenancy:** Every customer-owned table (`deployments`, `phone_numbers`, `workflow_versions`, `properties`, `leads`, `appointments`, `call_sessions`, `integration_jobs`) includes a `tenant_id` foreign key referencing `tenants.id`.
-- **DID Routing:** `phone_numbers.e164_number` is globally unique (`phone_numbers_e164_uidx`).
-- **Lead Idempotency:** `(tenant_id, idempotency_key)` is unique on `leads` (`leads_tenant_idem_uidx`).
-- **Double-Booking Prevention:**
-  - `(tenant_id, property_id, slot_start_iso)` is unique on `appointments` (`appointments_tenant_prop_slot_uidx`).
-  - `(tenant_id, idempotency_key)` is unique on `appointments` (`appointments_tenant_idem_uidx`).
-- **Source-of-Truth Rule:** Structured PostgreSQL columns (`price_inr`, `availability_status`, `last_verified_at`) are authoritative for facts; `pgvector` is reserved for descriptive brochures/FAQs only.
+- **Better Auth:** `User`, `Session`, `Account`, `Verification`.
+- **`CompanyProfile` (`id = "default"`):** Single-company configuration (company name, project/building name, location, price range, configurations, amenities, brochure URL, Maps URL, `webhookApiKey`, `ownerAlertEmail`, `sipTrunkId`, WhatsApp credentials, `dodoCustomerId`, `ratePerMinuteInr`).
+- **`Lead`:** Captured enquiries (`@unique externalLeadId` prevents duplicate calls on webhook retries), extracted qualification fields (`bhk`, `budget`, `purpose`, `visitSlot`), status (`NEW | QUALIFIED | VISIT_BOOKED | NOT_INTERESTED`), `score` (`0–100`), `heat` (`HOT | WARM | COLD`), and `brochureSent`.
+- **`Call`:** Completed voice sessions (`@unique roomName`), `direction` (`WEB_DEMO | OUTBOUND_SIP | INBOUND_SIP`), `durationSec`, `billedMinutes`, `summary`, and JSON `transcript`.
+- **`UsageRecord`:** One-to-one metered billing ledger per `Call` (`@unique callId`, `@unique dodoEventId`, `minutes`, `amountInr`, `reportedToDodo`).

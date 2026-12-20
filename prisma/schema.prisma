@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Better Auth Core Models ---
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("verification")
+}
+
+// --- Orbit AI Single-Company Models ---
+
+model CompanyProfile {
+  id               String   @id @default("default")
+  companyName      String
+  projectName      String
+  location         String
+  priceRange       String
+  configurations   String   @default("2 BHK (1,180 sq ft), 3 BHK (1,680 sq ft)")
+  amenities        String   @default("RERA approved, clubhouse, covered parking, 24x7 security, 5 mins from main highway")
+  brochureUrl      String
+  mapsUrl          String
+  agentName        String   @default("Riya")
+  webhookApiKey    String   @unique @default(cuid())
+  ownerAlertEmail  String?
+  sipTrunkId       String?
+  waPhoneId        String?
+  waToken          String?
+  dodoCustomerId   String?
+  ratePerMinuteInr Float    @default(4)
+  updatedAt        DateTime @updatedAt
+}
+
+model Lead {
+  id             String   @id @default(cuid())
+  externalLeadId String?  @unique
+  name           String
+  phone          String
+  source         String   @default("meta_lead_ad") // meta_lead_ad | website | demo | manual
+  bhk            String?
+  budget         String?
+  purpose        String?  // self_use | investment | unknown
+  visitSlot      String?
+  status         String   @default("NEW") // NEW | QUALIFIED | VISIT_BOOKED | NOT_INTERESTED
+  score          Int      @default(0)     // 0 - 100 lead score
+  heat           String   @default("COLD") // HOT | WARM | COLD
+  brochureSent   Boolean  @default(false)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  calls          Call[]
+
+  @@index([heat, score(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+}
+
+model Call {
+  id            String       @id @default(cuid())
+  leadId        String?
+  lead          Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  roomName      String       @unique
+  direction     String       @default("OUTBOUND_SIP") // WEB_DEMO | OUTBOUND_SIP | INBOUND_SIP
+  durationSec   Int          @default(0)
+  billedMinutes Float        @default(0)
+  summary       String?
+  transcript    Json?
+  createdAt     DateTime     @default(now())
+  usage         UsageRecord?
+
+  @@index([createdAt(sort: Desc)])
+}
+
+model UsageRecord {
+  id             String   @id @default(cuid())
+  callId         String   @unique
+  call           Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
+  dodoEventId    String   @unique
+  customerId     String?
+  minutes        Float
+  amountInr      Float
+  reportedToDodo Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}

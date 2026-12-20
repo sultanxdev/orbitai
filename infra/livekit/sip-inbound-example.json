@@ -1,15 +1,22 @@
 {
   "inboundTrunk": {
-    "name": "india-pstn-pilot-trunk",
-    "numbers": ["+911240000001"],
+    "name": "orbitai-india-sip-trunk",
+    "numbers": ["+91XXXXXXXXXX"],
     "allowedAddresses": ["<SIP_PROVIDER_INGRESS_CIDR>"]
   },
   "dispatchRule": {
-    "name": "tenant-did-room-dispatch",
+    "name": "orbitai-hinglish-agent-dispatch",
     "rule": {
       "dispatchRuleIndividual": {
-        "roomPrefix": "call-"
+        "roomPrefix": "sip-"
       }
+    },
+    "roomConfig": {
+      "agents": [
+        {
+          "agentName": "orbitai-hinglish-qualifier"
+        }
+      ]
     },
     "notes": "Do not proxy SIP signaling (5060) or RTP media (10000-20000) through Cloudflare HTTP proxy."
   }

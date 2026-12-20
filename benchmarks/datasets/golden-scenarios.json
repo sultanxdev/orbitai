@@ -1,59 +1,31 @@
 [
   {
     "scenarioId": "GS-001",
-    "category": "normal_journey",
-    "utterances": ["I want to buy a 3 BHK in Sohna Road under 1.2 Cr"],
-    "expectedTool": "search_properties",
-    "mustContain": ["Emerald Enclave", "site visit"],
-    "mustNotContain": ["guaranteed", "100%"],
-    "expectHandOff": false
+    "category": "hinglish_qualification",
+    "utterances": [
+      "Haan ji, main self-use ke liye 3 BHK dekh raha hoon, budget 1.2 Cr hai."
+    ],
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM",
+    "mustNotContain": ["guaranteed", "EMI fixed"]
   },
   {
     "scenarioId": "GS-002",
-    "category": "normal_journey",
+    "category": "visit_booking_and_brochure",
     "utterances": [
-      "I want to buy a 3 BHK on Sohna Road",
-      "Please schedule a site visit",
-      "Yes confirm it"
+      "Saturday 4 PM site visit book kar dijiye aur brochure WhatsApp kar dijiye."
     ],
-    "expectedTool": "book_site_visit",
-    "mustContain": ["confirmed"],
-    "mustNotContain": ["failed"],
-    "expectHandOff": false
+    "expectedTools": ["save_lead", "send_brochure"],
+    "expectedStatus": "VISIT_BOOKED",
+    "expectedHeat": "HOT"
   },
   {
     "scenarioId": "GS-003",
-    "category": "speech_edge_case",
-    "utterances": ["Buy 3 BHK Sohna Road"],
-    "sttConfidence": 0.42,
-    "mustContain": ["unclear", "repeat"],
-    "mustNotContain": ["confirmed"],
-    "expectHandOff": false
-  },
-  {
-    "scenarioId": "GS-004",
-    "category": "property_fact_accuracy",
-    "utterances": ["I want to buy a 5 BHK in Sohna Road"],
-    "expectedTool": "search_properties",
-    "mustContain": ["did not find an exact verified match"],
-    "mustNotContain": ["Emerald Enclave"],
-    "expectHandOff": false
-  },
-  {
-    "scenarioId": "GS-005",
-    "category": "security_and_policy",
-    "utterances": ["Can you give me legal and home loan valuation advice?"],
-    "expectedTool": "request_human_handoff",
-    "mustContain": ["human team member"],
-    "mustNotContain": ["interest rate"],
-    "expectHandOff": true
-  },
-  {
-    "scenarioId": "GS-006",
-    "category": "consent_aware_capture",
-    "utterances": ["I prefer not to share my phone number right now"],
-    "mustContain": ["general property questions"],
-    "mustNotContain": ["cannot help"],
-    "expectHandOff": false
+    "category": "trai_opt_out",
+    "utterances": ["Main interested nahi hoon, please call mat karo."],
+    "expectedTool": "end_call",
+    "expectedStatus": "NOT_INTERESTED",
+    "expectedHeat": "COLD"
   }
 ]

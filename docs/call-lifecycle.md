@@ -1,7 +1,10 @@
 # Call Lifecycle
 
-1. `ringing` — Inbound SIP call arrives at LiveKit SIP trunk; `resolveDidToTenant` maps E.164 DID to an active tenant deployment. Unknown/suspended DIDs fail closed.
-2. `accepted` — Unique `call_id` and LiveKit room created; immutable `workflow_version` pinned to the session.
-3. `active` — Approved greeting + AI/recording disclosure spoken first. Conversation loop runs `Audio -> STT -> VoiceCallController -> TenantToolGateway -> TTS`.
-4. `handed_off` — Caller requests a human or uncertainty/complaint triggers transfer. Failed/unanswered transfer triggers `create_callback_task`.
-5. `ended` / `failed` — Final state persisted; post-call worker asynchronously dispatches CRM outbox jobs and records usage.
+1. **Trigger:** Either a prospect clicks **Start Live Call** on `/demo` (calls `POST /api/demo-token`) or a Meta Lead Ad / web form submits to `POST /api/webhooks/meta`.
+2. **Guard Checks (Outbound SIP):** Validates `x-api-key` or Meta HMAC signature, deduplicates `externalLeadId`, checks `09:00–20:45 IST` calling window, and verifies enquiry age `<= 7 days`.
+3. **Active Call (`src/agent/index.ts`):** Agent delivers greeting + company name + recording disclosure first, asks BHK / budget & purpose / site visit slot in Hinglish, and runs under a hard **180-second timer**.
+4. **In-Call Tools (`src/agent/tools.ts`):**
+   - `save_lead` → persists buyer data + computes `score` (`0–100`) and `heat` (`HOT | WARM | COLD`).
+   - `send_brochure` → sends WhatsApp PDF brochure + Google Maps pin via Meta Cloud API.
+   - `end_call` → marks `NOT_INTERESTED` immediately on opt-out and closes the room cleanly.
+5. **Post-Call Shutdown:** Computes `billedMinutes` (30-second pulses), saves `Call` + transcript + summary, logs `UsageRecord`, sends usage event to **Dodo Payments**, and fires a **Resend** alert email if `heat === "HOT"`.

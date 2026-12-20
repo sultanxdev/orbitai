@@ -1,31 +1,60 @@
 {
   "name": "orbitai",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "India-first managed inbound real-estate AI receptionist built with TypeScript, Node.js, LiveKit, Sarvam, PostgreSQL, and Redis.",
-  "packageManager": "pnpm@10.13.1",
+  "type": "module",
+  "description": "Orbit AI — Single-repo Hinglish Real Estate Voice AI Agent with LiveKit, Sarvam, Next.js 16, Better Auth, Resend, Dodo Payments, and Neon PostgreSQL.",
   "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=10.0.0"
+    "node": ">=22.0.0"
   },
   "scripts": {
-    "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "lint": "eslint .",
-    "test": "vitest run",
-    "dev:web": "pnpm --filter @orbitai/web dev",
-    "deploy:web": "pnpm --filter @orbitai/web run deploy",
-    "dev:api": "pnpm --filter @orbitai/api dev",
-    "dev:agent": "pnpm --filter @orbitai/voice-agent dev",
-    "dev:worker": "pnpm --filter @orbitai/worker dev"
+    "dev": "next dev",
+    "dev:agent": "tsx watch src/agent/index.ts dev",
+    "start": "next start",
+    "start:agent": "tsx src/agent/index.ts start",
+    "build": "prisma generate && next build",
+    "build:cf": "prisma generate && opennextjs-cloudflare build",
+    "deploy:cf": "npm run build:cf && opennextjs-cloudflare deploy",
+    "typecheck": "prisma generate && tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "prisma:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@livekit/agents": "^1.12.1",
+    "@livekit/agents-plugin-openai": "^1.12.1",
+    "@livekit/agents-plugin-sarvam": "^1.12.1",
+    "@livekit/agents-plugin-silero": "^1.12.1",
+    "@livekit/components-react": "^2.9.26",
+    "@neondatabase/serverless": "^1.2.2",
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@prisma/adapter-neon": "^6.19.3",
+    "@prisma/client": "^6.19.3",
+    "better-auth": "^1.7.31",
+    "dodopayments": "^2.67.0",
+    "dotenv": "^16.4.7",
+    "livekit-client": "^2.20.1",
+    "livekit-server-sdk": "^2.20.2",
+    "lucide-react": "^1.0.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "resend": "^6.50.0",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@eslint/js": "^9.16.0",
+    "@tailwindcss/postcss": "^4.1.0",
     "@types/node": "^22.10.1",
-    "eslint": "^9.16.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4.1.0",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
-    "typescript-eslint": "^8.18.0",
-    "vitest": "^2.1.8"
+    "wrangler": "^4.176.0"
+  },
+  "overrides": {
+    "magic-string": "0.30.21"
   }
 }

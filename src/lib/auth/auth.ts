@@ -1,0 +1,73 @@
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { prisma } from "../db/prisma";
+import { sendPasswordResetEmail, sendWelcomeEmail } from "../email/resend";
+
+const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+const githubClientId = process.env.GITHUB_CLIENT_ID?.trim();
+const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
+
+export const auth = betterAuth({
+  baseURL:
+    process.env.BETTER_AUTH_URL ||
+    process.env.NEXT_PUBLIC_APP_URL ||
+    "https://orbitai.sultanx.dev",
+  secret: process.env.BETTER_AUTH_SECRET || "dev-only-change-before-production-32ch",
+  database: prismaAdapter(prisma, {
+    provider: "postgresql",
+  }),
+  emailAndPassword: {
+    enabled: true,
+    requireEmailVerification: false,
+    async sendResetPassword({ user, url }) {
+      await sendPasswordResetEmail({
+        to: user.email,
+        name: user.name,
+        url,
+      });
+    },
+  },
+  socialProviders: {
+    ...(googleClientId && googleClientSecret
+      ? {
+          google: {
+            clientId: googleClientId,
+            clientSecret: googleClientSecret,
+          },
+        }
+      : {}),
+    ...(githubClientId && githubClientSecret
+      ? {
+          github: {
+            clientId: githubClientId,
+            clientSecret: githubClientSecret,
+          },
+        }
+      : {}),
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          try {
+            await sendWelcomeEmail({ to: user.email, name: user.name });
+          } catch (err) {
+            console.warn("[auth] Welcome email failed:", err);
+          }
+        },
+      },
+    },
+  },
+  trustedOrigins: [
+    "https://orbitai.sultanx.dev",
+    "http://localhost:3000",
+  ],
+});
+
+export function getEnabledSocialProviders() {
+  return {
+    google: Boolean(googleClientId && googleClientSecret),
+    github: Boolean(githubClientId && githubClientSecret),
+  };
+}
