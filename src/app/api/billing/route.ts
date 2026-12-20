@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import { getServerSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getServerSession } from "@/lib/auth/session";
 
 export async function GET() {
   const session = await getServerSession();

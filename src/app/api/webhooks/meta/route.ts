@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
-import { dispatchOutboundSipCall } from "@/lib/livekit";
-import { isWithinIstCallingWindow, normalizeIndianPhone } from "@/lib/time-guard";
+import { prisma } from "@/lib/db/prisma";
+import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
+import { isWithinIstCallingWindow, normalizeIndianPhone } from "@/lib/domain/time-guard";
 
 const webhookSchema = z.object({
   externalLeadId: z.string().trim().min(1).optional(),

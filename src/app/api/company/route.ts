@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
-import { getServerSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getServerSession } from "@/lib/auth/session";
 
 const updateSchema = z.object({
   companyName: z.string().trim().min(1).max(120),

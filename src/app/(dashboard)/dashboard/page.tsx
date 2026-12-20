@@ -1,4 +1,4 @@
-import { OverviewClient } from "@/components/OverviewClient";
+import { OverviewClient } from "@/components/dashboard/OverviewClient";
 
 export default function DashboardOverviewPage() {
   return <OverviewClient />;

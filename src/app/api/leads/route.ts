@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
-import { pickBestLead } from "@/lib/lead-scoring";
-import { getServerSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { pickBestLead } from "@/lib/domain/lead-scoring";
+import { getServerSession } from "@/lib/auth/session";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession();

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createDodoUsageCheckout } from "@/lib/dodo";
-import { getServerSession } from "@/lib/session";
+import { createDodoUsageCheckout } from "@/lib/billing/dodo";
+import { getServerSession } from "@/lib/auth/session";
 
 export async function POST() {
   const session = await getServerSession();

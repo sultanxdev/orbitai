@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Building2, IndianRupee, MapPin } from "lucide-react";
-import { prisma } from "@/lib/db";
-import { VoiceDemoClient } from "@/components/VoiceDemoClient";
+import { prisma } from "@/lib/db/prisma";
+import { VoiceDemoClient } from "@/components/voice/VoiceDemoClient";
 
 export const dynamic = "force-dynamic";
 

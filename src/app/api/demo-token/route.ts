@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
-import { dispatchAgentAndCreateBrowserToken } from "@/lib/livekit";
+import { prisma } from "@/lib/db/prisma";
+import { dispatchAgentAndCreateBrowserToken } from "@/lib/voice/livekit";
 
 const schema = z.object({
   callerName: z.string().trim().max(80).optional(),

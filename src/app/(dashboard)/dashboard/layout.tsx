@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getServerSession } from "@/lib/session";
-import { DashboardLayoutClient } from "@/components/DashboardLayoutClient";
+import { getServerSession } from "@/lib/auth/session";
+import { DashboardLayoutClient } from "@/components/dashboard/DashboardLayoutClient";
 
 export const metadata: Metadata = {
   title: "Owner Dashboard — Orbit AI",

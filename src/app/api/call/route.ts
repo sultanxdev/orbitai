@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { prisma } from "@/lib/db";
-import { dispatchOutboundSipCall } from "@/lib/livekit";
-import { getServerSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
+import { getServerSession } from "@/lib/auth/session";
 import {
   getIstClock,
   isLeadWithinSevenDays,
   isWithinIstCallingWindow,
-} from "@/lib/time-guard";
+} from "@/lib/domain/time-guard";
 
 const schema = z.object({ leadId: z.string().min(1) });
 

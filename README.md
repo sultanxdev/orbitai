@@ -21,14 +21,40 @@ flowchart LR
 
 ## Repo Structure
 
-- `src/app/` — Next.js 16.5 App Router pages (`/` landing, `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/demo`, `/dashboard/*`) and API routes.
-- `src/agent/` — Standalone LiveKit Node.js 22 voice agent (`Silero VAD → Sarvam saaras:v3 codemix → OpenAI / Sarvam-105B → Sarvam bulbul:v3`) with 180s max call timer, hot-lead scoring, WhatsApp brochure trigger, and Dodo per-minute reporting.
-- `src/components/` — Voice demo UI, Better Auth forms, owner dashboard shell, analytics overview, leads table, property data editor, and billing page.
-- `src/lib/` — Prisma (`PrismaNeon` adapter), Better Auth, Resend email templates, Dodo Payments SDK, LiveKit token/SIP dispatch, TRAI IST time guards, and Hot/Warm/Cold lead scoring.
+```text
+src/
+├── agent/                  # LiveKit Node.js 22 Hinglish voice worker
+│   ├── index.ts
+│   ├── prompt.ts
+│   ├── tools.ts
+│   └── whatsapp.ts
+├── app/                    # Next.js 16.5 App Router (zero URL change via route groups)
+│   ├── (marketing)/        # /, /demo
+│   ├── (auth)/             # /login, /signup, /forgot-password, /reset-password
+│   ├── (dashboard)/        # /dashboard, /dashboard/leads, /dashboard/property, /dashboard/billing
+│   ├── api/                # auth, health, ready, demo-token, call, company, leads, billing, webhooks
+│   ├── globals.css
+│   └── layout.tsx
+├── components/             # Grouped by feature domain
+│   ├── auth/               # AuthForms
+│   ├── billing/            # BillingClient
+│   ├── dashboard/          # DashboardShell, DashboardLayoutClient, OverviewClient, PropertySettingsClient
+│   ├── leads/              # LeadsClient
+│   └── voice/              # VoiceDemoClient
+├── lib/                    # Core utilities grouped by concern
+│   ├── auth/               # auth, auth-client, session
+│   ├── billing/            # dodo
+│   ├── db/                 # prisma (PrismaNeon adapter)
+│   ├── domain/             # lead-scoring, time-guard
+│   ├── email/              # resend
+│   └── voice/              # livekit
+└── types/                  # Shared domain TypeScript interfaces
+```
+
 - `prisma/` — Single-company schema (`User`, `Session`, `Account`, `Verification`, `CompanyProfile`, `Lead`, `Call`, `UsageRecord`) and `seed.ts`.
-- `benchmarks/` — Golden voice evaluation dataset (`golden-scenarios.json`).
-- `docs/` — PRD, HLD, ADRs, deployment & reliability runbooks.
-- `infra/` — Docker Compose and LiveKit SIP trunk templates.
+- `benchmarks/` — Golden Hinglish voice evaluation scenarios (`golden-scenarios.json`).
+- `docs/` — PRD, HLD, API spec, database design, call lifecycle, reliability, threat model, and deployment runbook.
+- `infra/` — Local Postgres Docker Compose, optional agent VPS compose, and LiveKit SIP trunk template.
 - `tests/` — Unit tests for lead scoring, TRAI calling guards, and Hinglish prompt compliance.
 
 ## Quick Start
