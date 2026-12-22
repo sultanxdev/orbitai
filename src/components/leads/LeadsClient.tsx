@@ -1,7 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Flame, PhoneCall, RefreshCw, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  CheckCircle2,
+  Download,
+  Flame,
+  PhoneCall,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  X,
+} from "lucide-react";
 
 interface TranscriptEntry {
   role: string;
@@ -29,12 +39,31 @@ interface LeadRow {
   }>;
 }
 
+const STATUS_OPTIONS = ["NEW", "QUALIFIED", "VISIT_BOOKED", "NOT_INTERESTED"] as const;
+
+function csvCell(value: string | number | boolean | null | undefined): string {
+  const str = String(value ?? "");
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
+
 export function LeadsClient() {
   const [leads, setLeads] = useState<LeadRow[]>([]);
   const [heatFilter, setHeatFilter] = useState("ALL");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ text: string; tone: "ok" | "warn" } | null>(null);
   const [selected, setSelected] = useState<LeadRow | null>(null);
+  const [showAdd, setShowAdd] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [newLead, setNewLead] = useState({
+    name: "",
+    phone: "",
+    bhk: "",
+    budget: "",
+    purpose: "self_use" as "self_use" | "investment" | "unknown",
+    visitSlot: "",
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -43,7 +72,7 @@ export function LeadsClient() {
       const json = await res.json();
       setLeads(json.leads ?? []);
     } catch {
-      setMessage("Failed to load leads.");
+      setMessage({ text: "Failed to load leads.", tone: "warn" });
     } finally {
       setLoading(false);
     }
@@ -52,6 +81,16 @@ export function LeadsClient() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const filteredLeads = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return leads;
+    return leads.filter((l) =>
+      [l.name, l.phone, l.bhk, l.budget, l.visitSlot, l.status]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q))
+    );
+  }, [leads, query]);
 
   const triggerCall = async (leadId: string) => {
     setMessage(null);
@@ -62,51 +101,178 @@ export function LeadsClient() {
     });
     const json = await res.json();
     if (!res.ok) {
-      setMessage(json.reason || json.error || "Could not place call.");
+      setMessage({ text: json.reason || json.error || "Could not place call.", tone: "warn" });
       return;
     }
-    setMessage(`AI call dispatched to room ${json.roomName}.`);
+    setMessage({ text: `AI call dispatched to room ${json.roomName}.`, tone: "ok" });
+  };
+
+  const updateStatus = async (leadId: string, status: string) => {
+    setMessage(null);
+    const res = await fetch(`/api/leads/${leadId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setMessage({ text: json.error || "Could not update lead status.", tone: "warn" });
+      return;
+    }
+    setLeads((prev) =>
+      prev
+        .map((l) =>
+          l.id === leadId
+            ? { ...l, status: json.lead.status, score: json.lead.score, heat: json.lead.heat }
+            : l
+        )
+        .sort((a, b) => b.score - a.score)
+    );
+  };
+
+  const deleteLead = async (lead: LeadRow) => {
+    if (!window.confirm(`Delete lead "${lead.name}" (${lead.phone})?`)) return;
+    setMessage(null);
+    const res = await fetch(`/api/leads/${lead.id}`, { method: "DELETE" });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      setMessage({ text: json.error || "Could not delete lead.", tone: "warn" });
+      return;
+    }
+    setLeads((prev) => prev.filter((l) => l.id !== lead.id));
+    setMessage({ text: `Deleted lead ${lead.name}.`, tone: "ok" });
+  };
+
+  const createLead = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    setMessage(null);
+    const res = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: newLead.name,
+        phone: newLead.phone,
+        bhk: newLead.bhk || undefined,
+        budget: newLead.budget || undefined,
+        purpose: newLead.purpose,
+        visitSlot: newLead.visitSlot || undefined,
+        source: "manual",
+      }),
+    });
+    const json = await res.json();
+    setCreating(false);
+    if (!res.ok) {
+      setMessage({ text: json.error || "Could not add lead.", tone: "warn" });
+      return;
+    }
+    setNewLead({ name: "", phone: "", bhk: "", budget: "", purpose: "self_use", visitSlot: "" });
+    setShowAdd(false);
+    setMessage({ text: `Added lead ${json.lead.name} (${json.lead.heat} • ${json.lead.score}).`, tone: "ok" });
+    void load();
+  };
+
+  const exportCsv = () => {
+    const header = ["Name", "Phone", "Source", "Status", "Heat", "Score", "BHK", "Budget", "Purpose", "Visit Slot", "Brochure Sent", "Summary"];
+    const rows = filteredLeads.map((l) => [
+      csvCell(l.name),
+      csvCell(l.phone),
+      csvCell(l.source),
+      csvCell(l.status),
+      csvCell(l.heat),
+      csvCell(l.score),
+      csvCell(l.bhk),
+      csvCell(l.budget),
+      csvCell(l.purpose),
+      csvCell(l.visitSlot),
+      csvCell(l.brochureSent ? "Yes" : "No"),
+      csvCell(l.calls[0]?.summary),
+    ]);
+    const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `orbitai-leads-${heatFilter.toLowerCase()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Leads & Call Summaries</h1>
+          <h1 className="text-2xl font-bold text-white">Leads &amp; Call Summaries</h1>
           <p className="mt-1 text-sm text-slate-400">
             Ranked automatically by lead score so your team dials hot buyers first.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => void load()}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
-        >
-          <RefreshCw className="h-3.5 w-3.5" /> Refresh
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowAdd(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+          >
+            <Plus className="h-3.5 w-3.5" /> Add Lead
+          </button>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={filteredLeads.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5" /> Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+        </div>
       </div>
 
       {message && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-950/40 px-4 py-3 text-sm text-amber-200">
-          {message}
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            message.tone === "ok"
+              ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-200"
+              : "border-amber-500/40 bg-amber-950/40 text-amber-200"
+          }`}
+        >
+          {message.text}
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2">
-        {["ALL", "HOT", "WARM", "COLD"].map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setHeatFilter(tab)}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-              heatFilter === tab
-                ? "bg-white text-slate-950"
-                : "bg-slate-900 text-slate-400 hover:text-white"
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {["ALL", "HOT", "WARM", "COLD"].map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setHeatFilter(tab)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                heatFilter === tab
+                  ? "bg-white text-slate-950"
+                  : "bg-slate-900 text-slate-400 hover:text-white"
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative w-full sm:w-64">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, phone, BHK..."
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-xs text-white outline-none focus:border-emerald-500"
+          />
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60">
@@ -115,6 +281,7 @@ export function LeadsClient() {
             <tr>
               <th className="px-4 py-3">Lead</th>
               <th className="px-4 py-3">Score</th>
+              <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">BHK / Budget</th>
               <th className="px-4 py-3">Visit Slot</th>
               <th className="px-4 py-3">Summary</th>
@@ -124,18 +291,18 @@ export function LeadsClient() {
           <tbody className="divide-y divide-slate-800/70">
             {loading ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                   Loading leads...
                 </td>
               </tr>
-            ) : leads.length === 0 ? (
+            ) : filteredLeads.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                   No leads match this filter.
                 </td>
               </tr>
             ) : (
-              leads.map((lead) => (
+              filteredLeads.map((lead) => (
                 <tr key={lead.id} className="hover:bg-slate-800/30">
                   <td className="px-4 py-3">
                     <div className="font-semibold text-white">{lead.name}</div>
@@ -156,6 +323,19 @@ export function LeadsClient() {
                       {lead.heat} ({lead.score})
                     </span>
                   </td>
+                  <td className="px-4 py-3">
+                    <select
+                      value={lead.status}
+                      onChange={(e) => void updateStatus(lead.id, e.target.value)}
+                      className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200 outline-none focus:border-emerald-500"
+                    >
+                      {STATUS_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
                   <td className="px-4 py-3 text-xs text-slate-200">
                     <div>{lead.bhk || "—"}</div>
                     <div className="text-slate-400">{lead.budget || "—"}</div>
@@ -172,7 +352,7 @@ export function LeadsClient() {
                     {lead.calls[0]?.summary || "Not called yet"}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={() => void triggerCall(lead.id)}
@@ -189,6 +369,14 @@ export function LeadsClient() {
                           Transcript
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => void deleteLead(lead)}
+                        aria-label={`Delete ${lead.name}`}
+                        className="rounded-lg border border-slate-700 p-1.5 text-slate-400 hover:border-rose-500/50 hover:text-rose-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -198,15 +386,90 @@ export function LeadsClient() {
         </table>
       </div>
 
+      {showAdd && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <form
+            onSubmit={createLead}
+            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6"
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-white">Add Manual Lead</h2>
+              <button
+                type="button"
+                onClick={() => setShowAdd(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <input
+              required
+              placeholder="Buyer Name"
+              value={newLead.name}
+              onChange={(e) => setNewLead({ ...newLead, name: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+            />
+            <input
+              required
+              placeholder="Mobile (+9198XXXXXXXX)"
+              value={newLead.phone}
+              onChange={(e) => setNewLead({ ...newLead, phone: e.target.value })}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <input
+                placeholder="BHK (e.g. 3 BHK)"
+                value={newLead.bhk}
+                onChange={(e) => setNewLead({ ...newLead, bhk: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+              />
+              <input
+                placeholder="Budget (e.g. 1.2 Cr)"
+                value={newLead.budget}
+                onChange={(e) => setNewLead({ ...newLead, budget: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <select
+                value={newLead.purpose}
+                onChange={(e) =>
+                  setNewLead({
+                    ...newLead,
+                    purpose: e.target.value as "self_use" | "investment" | "unknown",
+                  })
+                }
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+              >
+                <option value="self_use">Self Use</option>
+                <option value="investment">Investment</option>
+                <option value="unknown">Unknown</option>
+              </select>
+              <input
+                placeholder="Visit Slot (optional)"
+                value={newLead.visitSlot}
+                onChange={(e) => setNewLead({ ...newLead, visitSlot: e.target.value })}
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={creating}
+              className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+            >
+              {creating ? "Adding..." : "Save Lead"}
+            </button>
+          </form>
+        </div>
+      )}
+
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 p-6">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-lg font-bold text-white">{selected.name} — Transcript</h2>
-                <p className="text-xs text-slate-400">
-                  {selected.calls[0]?.summary}
-                </p>
+                <p className="text-xs text-slate-400">{selected.calls[0]?.summary}</p>
               </div>
               <button
                 type="button"

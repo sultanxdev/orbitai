@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { getServerSession } from "@/lib/auth/session";
+import { encryptSecret } from "@/lib/security/crypto";
 
 const updateSchema = z.object({
   companyName: z.string().trim().min(1).max(120),
@@ -15,6 +16,9 @@ const updateSchema = z.object({
   agentName: z.string().trim().min(1).max(50),
   ownerAlertEmail: z.string().trim().email().optional().or(z.literal("")),
   sipTrunkId: z.string().trim().optional().or(z.literal("")),
+  waPhoneId: z.string().trim().max(80).optional().or(z.literal("")),
+  waToken: z.string().trim().max(500).optional(),
+  clearWaToken: z.boolean().optional(),
   ratePerMinuteInr: z.number().min(0).max(500),
 });
 
@@ -39,7 +43,9 @@ export async function GET() {
           webhookApiKey: profile.webhookApiKey,
           ownerAlertEmail: profile.ownerAlertEmail ?? "",
           sipTrunkId: profile.sipTrunkId ?? "",
+          waPhoneId: profile.waPhoneId ?? "",
           hasWhatsApp: Boolean(profile.waPhoneId && profile.waToken),
+          hasWaToken: Boolean(profile.waToken),
           dodoCustomerId: profile.dodoCustomerId ?? "",
           ratePerMinuteInr: profile.ratePerMinuteInr,
         }
@@ -59,6 +65,13 @@ export async function PUT(req: NextRequest) {
     );
   }
 
+  const existing = await prisma.companyProfile.findUnique({ where: { id: "default" } });
+  const nextWaToken = parsed.data.clearWaToken
+    ? null
+    : parsed.data.waToken && parsed.data.waToken.length > 0
+      ? encryptSecret(parsed.data.waToken)
+      : existing?.waToken ?? null;
+
   const profile = await prisma.companyProfile.upsert({
     where: { id: "default" },
     update: {
@@ -73,6 +86,8 @@ export async function PUT(req: NextRequest) {
       agentName: parsed.data.agentName,
       ownerAlertEmail: parsed.data.ownerAlertEmail || null,
       sipTrunkId: parsed.data.sipTrunkId || null,
+      waPhoneId: parsed.data.waPhoneId || null,
+      waToken: nextWaToken,
       ratePerMinuteInr: parsed.data.ratePerMinuteInr,
     },
     create: {
@@ -88,9 +103,33 @@ export async function PUT(req: NextRequest) {
       agentName: parsed.data.agentName,
       ownerAlertEmail: parsed.data.ownerAlertEmail || null,
       sipTrunkId: parsed.data.sipTrunkId || null,
+      waPhoneId: parsed.data.waPhoneId || null,
+      waToken: nextWaToken,
       ratePerMinuteInr: parsed.data.ratePerMinuteInr,
     },
   });
 
-  return NextResponse.json({ ok: true, profile });
+  return NextResponse.json({
+    ok: true,
+    profile: {
+      id: profile.id,
+      companyName: profile.companyName,
+      projectName: profile.projectName,
+      location: profile.location,
+      priceRange: profile.priceRange,
+      configurations: profile.configurations,
+      amenities: profile.amenities,
+      brochureUrl: profile.brochureUrl,
+      mapsUrl: profile.mapsUrl,
+      agentName: profile.agentName,
+      webhookApiKey: profile.webhookApiKey,
+      ownerAlertEmail: profile.ownerAlertEmail ?? "",
+      sipTrunkId: profile.sipTrunkId ?? "",
+      waPhoneId: profile.waPhoneId ?? "",
+      hasWhatsApp: Boolean(profile.waPhoneId && profile.waToken),
+      hasWaToken: Boolean(profile.waToken),
+      dodoCustomerId: profile.dodoCustomerId ?? "",
+      ratePerMinuteInr: profile.ratePerMinuteInr,
+    },
+  });
 }
