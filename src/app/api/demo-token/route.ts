@@ -3,35 +3,30 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { dispatchAgentAndCreateBrowserToken } from "@/lib/voice/livekit";
 
+import { demoRateLimiter } from "@/lib/security/rate-limit";
+import { decryptSecret } from "@/lib/security/crypto";
+
 const schema = z.object({
   callerName: z.string().trim().max(80).optional(),
 });
 
-const ipHits = new Map<string, { count: number; resetAt: number }>();
-
-function allowIp(ip: string): boolean {
-  const now = Date.now();
-  const entry = ipHits.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    ipHits.set(ip, { count: 1, resetAt: now + 60 * 60 * 1000 });
-    return true;
-  }
-  if (entry.count >= 10) return false;
-  entry.count += 1;
-  return true;
-}
-
 export async function POST(req: NextRequest) {
   try {
     const ip =
+      req.headers.get("cf-connecting-ip")?.trim() ||
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("cf-connecting-ip") ||
       "local";
 
-    if (!allowIp(ip)) {
+    const limit = demoRateLimiter.check(ip);
+    if (!limit.allowed) {
       return NextResponse.json(
         { error: "Rate limit reached (max 10 demo calls/hour)." },
-        { status: 429 }
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(Math.max(1, Math.ceil((limit.resetAt - Date.now()) / 1000))),
+          },
+        }
       );
     }
 
@@ -57,7 +52,7 @@ export async function POST(req: NextRequest) {
         agentName: profile?.agentName || "Riya",
         ownerAlertEmail: profile?.ownerAlertEmail,
         waPhoneId: profile?.waPhoneId,
-        waToken: profile?.waToken,
+        waToken: decryptSecret(profile?.waToken),
         dodoCustomerId: profile?.dodoCustomerId,
         ratePerMinuteInr: profile?.ratePerMinuteInr ?? Number(process.env.PRICE_PER_MINUTE_INR || 4),
         mode: "web_demo",

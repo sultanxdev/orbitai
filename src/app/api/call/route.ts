@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
 import { getServerSession } from "@/lib/auth/session";
+import { decryptSecret } from "@/lib/security/crypto";
 import {
   getIstClock,
   isLeadWithinSevenDays,
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
         agentName: profile.agentName,
         ownerAlertEmail: profile.ownerAlertEmail,
         waPhoneId: profile.waPhoneId,
-        waToken: profile.waToken,
+        waToken: decryptSecret(profile.waToken),
         dodoCustomerId: profile.dodoCustomerId,
         ratePerMinuteInr: profile.ratePerMinuteInr,
         mode: "sip",

@@ -3,15 +3,27 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
-import { isWithinIstCallingWindow, normalizeIndianPhone } from "@/lib/domain/time-guard";
+import {
+  isLeadWithinSevenDays,
+  isWithinIstCallingWindow,
+  normalizeIndianPhone,
+} from "@/lib/domain/time-guard";
+import { decryptSecret } from "@/lib/security/crypto";
 
 const webhookSchema = z.object({
   externalLeadId: z.string().trim().min(1).optional(),
   name: z.string().trim().min(1),
   phone: z.string().trim().min(8),
   source: z.string().trim().optional(),
+  enquiryCreatedAt: z.string().datetime().optional(),
   triggerCall: z.boolean().optional(),
 });
+
+function timingSafeEquals(aValue: string, bValue: string): boolean {
+  const a = Buffer.from(aValue);
+  const b = Buffer.from(bValue);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 function verifyMetaSignature(rawBody: string, signatureHeader: string | null): boolean {
   const secret = process.env.META_APP_SECRET?.trim();
@@ -26,8 +38,9 @@ export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get("hub.mode");
   const token = req.nextUrl.searchParams.get("hub.verify_token");
   const challenge = req.nextUrl.searchParams.get("hub.challenge");
+  const expected = process.env.META_WEBHOOK_VERIFY_TOKEN?.trim();
 
-  if (mode === "subscribe" && token && token === process.env.META_WEBHOOK_VERIFY_TOKEN) {
+  if (mode === "subscribe" && token && expected && timingSafeEquals(token, expected)) {
     return new NextResponse(challenge ?? "", { status: 200 });
   }
   return NextResponse.json({ error: "Invalid verify token" }, { status: 403 });
@@ -44,7 +57,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Company profile not seeded" }, { status: 500 });
     }
 
-    const authorizedByKey = Boolean(apiKey && apiKey === profile.webhookApiKey);
+    const authorizedByKey = Boolean(apiKey && timingSafeEquals(apiKey, profile.webhookApiKey));
     const authorizedByMeta = verifyMetaSignature(rawBody, metaSig);
 
     if (!authorizedByKey && !authorizedByMeta) {
@@ -79,6 +92,16 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    const enquiryDate = parsed.data.enquiryCreatedAt
+      ? new Date(parsed.data.enquiryCreatedAt)
+      : new Date();
+    const withinSevenDays = isLeadWithinSevenDays(enquiryDate);
+
+    const optedOutExisting = await prisma.lead.findFirst({
+      where: { phone, status: "NOT_INTERESTED" },
+      select: { id: true },
+    });
+
     const lead = await prisma.lead.create({
       data: {
         externalLeadId: parsed.data.externalLeadId,
@@ -91,16 +114,26 @@ export async function POST(req: NextRequest) {
     });
 
     const shouldDial = parsed.data.triggerCall !== false;
-    if (!shouldDial || !profile.sipTrunkId || !isWithinIstCallingWindow()) {
+    if (
+      !shouldDial ||
+      !profile.sipTrunkId ||
+      !withinSevenDays ||
+      Boolean(optedOutExisting) ||
+      !isWithinIstCallingWindow()
+    ) {
       return NextResponse.json({
         ok: true,
         leadId: lead.id,
         dialed: false,
-        reason: !profile.sipTrunkId
-          ? "Lead saved; configure LiveKit SIP trunk ID in Property Data settings."
-          : !isWithinIstCallingWindow()
-            ? "Lead saved; outside 09:00–20:45 IST calling window."
-            : "Lead saved without dialing.",
+        reason: optedOutExisting
+          ? "Lead saved; phone previously opted out (NOT_INTERESTED)."
+          : !withinSevenDays
+            ? "Lead saved; TRAI guard blocked auto-dial (>7 days old)."
+            : !profile.sipTrunkId
+              ? "Lead saved; configure LiveKit SIP trunk ID in Property Data settings."
+              : !isWithinIstCallingWindow()
+                ? "Lead saved; outside 09:00–20:45 IST calling window."
+                : "Lead saved without dialing.",
       });
     }
 
@@ -124,7 +157,7 @@ export async function POST(req: NextRequest) {
         agentName: profile.agentName,
         ownerAlertEmail: profile.ownerAlertEmail,
         waPhoneId: profile.waPhoneId,
-        waToken: profile.waToken,
+        waToken: decryptSecret(profile.waToken),
         dodoCustomerId: profile.dodoCustomerId,
         ratePerMinuteInr: profile.ratePerMinuteInr,
         mode: "sip",

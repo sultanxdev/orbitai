@@ -15,6 +15,7 @@ import { prisma } from "../lib/db/prisma";
 import { reportCallUsageToDodo } from "../lib/billing/dodo";
 import { sendHotLeadAlertEmail } from "../lib/email/resend";
 import { calculateBilledMinutes } from "../lib/domain/time-guard";
+import { decryptSecret } from "../lib/security/crypto";
 import { buildHinglishPrompt, type CallMetadata } from "./prompt";
 import { createAgentTools, type SessionState } from "./tools";
 
@@ -114,7 +115,7 @@ export default defineAgent({
         meta.agentName = profile.agentName;
         meta.ownerAlertEmail = profile.ownerAlertEmail;
         meta.waPhoneId = profile.waPhoneId;
-        meta.waToken = profile.waToken;
+        meta.waToken = decryptSecret(profile.waToken);
         meta.dodoCustomerId = profile.dodoCustomerId;
         meta.ratePerMinuteInr = profile.ratePerMinuteInr;
       }

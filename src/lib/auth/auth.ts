@@ -8,12 +8,21 @@ const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
 const githubClientId = process.env.GITHUB_CLIENT_ID?.trim();
 const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
 
+const isProd = process.env.NODE_ENV === "production";
+const authSecret = process.env.BETTER_AUTH_SECRET?.trim();
+
+if (isProd && (!authSecret || authSecret.length < 32)) {
+  throw new Error("BETTER_AUTH_SECRET (>= 32 chars) must be set in production.");
+}
+
+const configuredBaseUrl =
+  process.env.BETTER_AUTH_URL?.trim() ||
+  process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+  "https://orbitai.sultanx.dev";
+
 export const auth = betterAuth({
-  baseURL:
-    process.env.BETTER_AUTH_URL ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    "https://orbitai.sultanx.dev",
-  secret: process.env.BETTER_AUTH_SECRET || "dev-only-change-before-production-32ch",
+  baseURL: configuredBaseUrl,
+  secret: authSecret || "dev-only-change-before-production-32ch",
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -59,10 +68,13 @@ export const auth = betterAuth({
       },
     },
   },
-  trustedOrigins: [
-    "https://orbitai.sultanx.dev",
-    "http://localhost:3000",
-  ],
+  trustedOrigins: Array.from(
+    new Set([
+      "https://orbitai.sultanx.dev",
+      "http://localhost:3000",
+      configuredBaseUrl,
+    ])
+  ),
 });
 
 export function getEnabledSocialProviders() {

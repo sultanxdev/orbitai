@@ -1,20 +1,66 @@
 import { NextRequest, NextResponse } from "next/server";
+import DodoPayments from "dodopayments";
 import { prisma } from "@/lib/db/prisma";
 
+function extractCustomerId(event: unknown): string | null {
+  if (!event || typeof event !== "object") return null;
+  const data = (event as { data?: Record<string, unknown> }).data;
+  if (!data || typeof data !== "object") return null;
+
+  if (typeof data.customer_id === "string" && data.customer_id.trim()) {
+    return data.customer_id.trim();
+  }
+  const customer = data.customer;
+  if (customer && typeof customer === "object") {
+    const nestedId = (customer as { customer_id?: unknown }).customer_id;
+    if (typeof nestedId === "string" && nestedId.trim()) {
+      return nestedId.trim();
+    }
+  }
+  return null;
+}
+
 export async function POST(req: NextRequest) {
+  const webhookKey = process.env.DODO_PAYMENTS_WEBHOOK_KEY?.trim();
+  if (!webhookKey) {
+    return NextResponse.json(
+      { error: "DODO_PAYMENTS_WEBHOOK_KEY is not configured" },
+      { status: 503 }
+    );
+  }
+
   try {
     const rawBody = await req.text();
-    const payload = JSON.parse(rawBody || "{}") as {
-      type?: string;
-      data?: {
-        customer?: { customer_id?: string };
-        customer_id?: string;
-      };
-    };
+    const webhookHeaders: Record<string, string> = {};
+    for (const name of ["webhook-id", "webhook-timestamp", "webhook-signature"]) {
+      const value = req.headers.get(name);
+      if (value) webhookHeaders[name] = value;
+    }
 
-    const customerId =
-      payload.data?.customer?.customer_id || payload.data?.customer_id || null;
+    if (
+      !webhookHeaders["webhook-id"] ||
+      !webhookHeaders["webhook-timestamp"] ||
+      !webhookHeaders["webhook-signature"]
+    ) {
+      return NextResponse.json(
+        { error: "Missing required Dodo webhook signature headers" },
+        { status: 401 }
+      );
+    }
 
+    const client = new DodoPayments({
+      bearerToken: process.env.DODO_PAYMENTS_API_KEY?.trim() || "webhook-verify",
+      webhookKey,
+      environment:
+        process.env.DODO_PAYMENTS_ENV === "live_mode" ? "live_mode" : "test_mode",
+    });
+
+    const event = client.webhooks.unwrap(rawBody, {
+      headers: webhookHeaders,
+      key: webhookKey,
+    });
+
+    const customerId = extractCustomerId(event);
     if (customerId) {
       await prisma.companyProfile.upsert({
         where: { id: "default" },
@@ -32,9 +78,17 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    return NextResponse.json({ ok: true, eventType: payload.type ?? "unknown" });
+    return NextResponse.json({
+      ok: true,
+      verified: true,
+      eventType: event.type,
+      customerLinked: Boolean(customerId),
+    });
   } catch (err) {
-    console.error("[POST /api/webhooks/dodo] Error:", err);
-    return NextResponse.json({ error: "Invalid Dodo webhook" }, { status: 400 });
+    console.error("[POST /api/webhooks/dodo] Signature or payload error:", err);
+    return NextResponse.json(
+      { error: "Invalid Dodo webhook signature or payload" },
+      { status: 401 }
+    );
   }
 }
