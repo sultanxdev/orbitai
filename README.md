@@ -238,19 +238,20 @@ WhatsApp Cloud API (`src/agent/whatsapp.ts`), Resend (`src/lib/email/resend.ts`)
 
 ### Implemented Controls
 
-- **Owner Authentication (Better Auth):** Email/password auth with optional Google & GitHub OAuth, password reset flow via Resend, and `trustedOrigins` restricted to `https://orbitai.sultanx.dev` and `http://localhost:3000`.
-- **Webhook Verification (`POST /api/webhooks/meta`):** Requires either a valid `x-api-key` matching `CompanyProfile.webhookApiKey` or a timing-safe HMAC-SHA256 `X-Hub-Signature-256` verified with `META_APP_SECRET`.
+- **Owner Authentication (Better Auth):** Email/password auth with optional Google & GitHub OAuth, password reset flow via Resend, production fail-fast check for `BETTER_AUTH_SECRET` (`>= 32` chars outside build phase), and dynamic `trustedOrigins`.
+- **Dodo Webhook Signature Verification (`POST /api/webhooks/dodo`):** Fail-closed (`503` if `DODO_PAYMENTS_WEBHOOK_KEY` missing, `401` if headers/signature invalid) using the official SDK's `client.webhooks.unwrap()`.
+- **Meta Webhook Verification & Guards (`POST /api/webhooks/meta`):** Timing-safe `x-api-key` and `hub.verify_token` checks, HMAC-SHA256 `X-Hub-Signature-256` verification, optional 7-day enquiry age guard (`enquiryCreatedAt`), and automatic opt-out blocking for previously `NOT_INTERESTED` phone numbers.
+- **Encrypted Provider Secrets (`src/lib/security/crypto.ts`):** AES-256-GCM (`enc:v1:...`) encryption/decryption for `CompanyProfile.waToken` when `ENCRYPTION_KEY` (64 hex chars) is configured, with transparent backward compatibility for legacy plaintext values.
 - **Idempotency Constraints:** Unique database keys on `Lead.externalLeadId`, `Call.roomName`, `UsageRecord.callId`, and `UsageRecord.dodoEventId`.
-- **Demo Rate Limiting:** `POST /api/demo-token` limits callers to `10` demo calls per hour per IP.
+- **Bounded Demo Rate Limiting (`src/lib/security/rate-limit.ts`):** `FixedWindowRateLimiter` (`10 calls/hr/IP`) with automatic expired-key pruning and `Retry-After` headers.
 - **Prompt Grounding:** `buildHinglishPrompt()` restricts the agent strictly to `CompanyProfile` facts, forbids markdown/bullets/emojis, and instructs immediate opt-out termination.
 - **Health & Readiness Endpoints:** `GET /api/health` and `GET /api/ready` support uptime and database readiness checks.
 
-### Known Pre-Production Gaps (Honest Audit)
+### Remaining Operational Notes
 
-- **Dodo Webhook Signature Missing:** `src/app/api/webhooks/dodo/route.ts` parses the payload and updates `CompanyProfile.dodoCustomerId` without verifying `DODO_PAYMENTS_WEBHOOK_KEY`. **Do not expose live billing until signature verification is added.**
-- **Ephemeral Demo Rate Limiter:** `src/app/api/demo-token/route.ts` stores IP counters in an in-memory `Map`, which resets across Cloudflare Worker isolates and restarts.
-- **Plaintext Provider Token:** `CompanyProfile.waToken` is stored directly in PostgreSQL without application-layer encryption (e.g., AES-256-GCM).
-- **Auth Config Hardening:** `src/lib/auth/auth.ts` sets `requireEmailVerification: false` and has a hardcoded development fallback secret string if `BETTER_AUTH_SECRET` is omitted — always set a strong `BETTER_AUTH_SECRET` in production.
+- **Isolate-Local Demo Rate Limiter:** The bounded in-memory limiter resets per Cloudflare Worker isolate/restart; swap to Cloudflare KV, Durable Objects, or Upstash Redis if you need strict global limits under abuse.
+- **Configure Production Secrets:** Always set `BETTER_AUTH_SECRET`, `DODO_PAYMENTS_WEBHOOK_KEY`, and `ENCRYPTION_KEY` before enabling live paid calling traffic.
+- **Email Verification Policy:** `requireEmailVerification` is currently `false` in `src/lib/auth/auth.ts` for fast owner onboarding; enable it if you open public signup.
 
 ---
 
@@ -264,9 +265,9 @@ The authenticated dashboard (`/dashboard/*`) uses Next.js 16.5 App Router, React
 | `/demo` | Interactive browser Voice AI demo with live transcript and extracted-field updates. |
 | `/login`, `/signup`, `/forgot-password`, `/reset-password` | Better Auth sign-in, registration, and Resend password recovery flows. |
 | `/dashboard` | KPI overview cards, current IST window status, and top-ranked active lead. |
-| `/dashboard/leads` | Filterable lead table, score badges (`HOT` / `WARM` / `COLD`), call summaries, transcripts, and manual outbound dial trigger. |
-| `/dashboard/property` | Live editor for `CompanyProfile` (project facts, pricing, brochure/Maps URLs, SIP trunk ID, WhatsApp keys, rate per minute). |
-| `/dashboard/billing` | Metered call usage summary (`billedMinutes`, `amountInr`, Dodo sync status) and checkout launcher. |
+| `/dashboard/leads` | Filterable & searchable lead table, manual Add Lead modal, inline status selector (re-scores automatically), delete lead, formula-safe CSV export, transcripts, and manual outbound dial trigger. |
+| `/dashboard/property` | Live editor for `CompanyProfile` (project facts, pricing, brochure/Maps URLs, SIP trunk ID, write-only encrypted WhatsApp token, rate/min) plus webhook copy & key rotation. |
+| `/dashboard/billing` | Metered call usage summary (`billedMinutes`, `amountInr`, Dodo sync status), checkout return banner, checkout launcher, and **Sync Pending** retry action (`POST /api/billing/retry`). |
 
 ---
 
@@ -286,8 +287,8 @@ These values reflect the **actual configured constants and thresholds** in the c
 | Heat Thresholds | `HOT >= 75 · WARM >= 40` | `< 40` is `COLD`; `NOT_INTERESTED` forced to `5`. |
 | Demo Rate Limit | `10 calls / hr / IP` | In-memory `Map` in `src/app/api/demo-token/route.ts`. |
 | Database Models | `8 tables` | 4 Better Auth + 4 Orbit AI models in `prisma/schema.prisma`. |
-| Unit Tests | `9 passing` | `npm test` (`tsx --test tests/*.test.ts`). |
-| App Routes Compiled | `21 routes` | Verified with `npm run build` (Next.js 16.5.3 Turbopack). |
+| Unit Tests | `12 passing` | `npm test` (`tsx --test tests/*.test.ts`). |
+| App Routes Compiled | `25 routes` | Verified with `npm run build` (Next.js 16.5.3 Turbopack). |
 
 ---
 
@@ -368,19 +369,20 @@ npm run build       # prisma generate && next build
 
 ## Future Roadmap
 
-- [ ] **Dodo Webhook Signature Verification:** Validate `DODO_PAYMENTS_WEBHOOK_KEY` before trusting webhook events in `src/app/api/webhooks/dodo/route.ts`.
-- [ ] **Durable Rate Limiting:** Replace the in-memory `Map` in `/api/demo-token` with Cloudflare KV, Durable Objects, or Upstash Redis.
-- [ ] **Encrypted Provider Secrets:** Encrypt `CompanyProfile.waToken` with AES-256-GCM at the application layer.
+- [x] **Dodo Webhook Signature Verification:** Validated with `client.webhooks.unwrap()` (`DODO_PAYMENTS_WEBHOOK_KEY`).
+- [x] **Encrypted Provider Secrets:** AES-256-GCM encryption for `CompanyProfile.waToken` (`ENCRYPTION_KEY`).
+- [x] **Enforce Meta Webhook Age & Opt-Out Check:** Applied 7-day TRAI age guard (`enquiryCreatedAt`) and `NOT_INTERESTED` re-dial block + production fail-fast `BETTER_AUTH_SECRET`.
+- [x] **Complete Owner CRUD & Sync Flows:** Manual Add/Edit/Delete Lead, search, CSV export, webhook key rotation, and Dodo unsynced usage retry.
+- [ ] **Global Distributed Rate Limiting:** Back `demoRateLimiter` with Cloudflare KV, Durable Objects, or Upstash Redis.
 - [ ] **Retry Queue & After-Hours Scheduler:** Queue leads arriving outside `09:00–20:45 IST` and retry `NO_ANSWER` / `BUSY` calls automatically.
 - [ ] **Call Recording Storage:** Add LiveKit Egress recording playback saved to Cloudflare R2 or S3.
 - [ ] **Live Latency & Accuracy Benchmarks:** Run automated evaluations against `benchmarks/datasets/golden-scenarios.json` and publish measured turn-to-turn P50/P95 numbers.
-- [ ] **Enforce Meta Webhook Age Check:** Apply the 7-day TRAI enquiry age guard consistently across both webhook and manual call routes and remove any dev fallback auth secret in production builds.
 
 ---
 
 ## Project Status
 
-Orbit AI is an active v1.0 single-repo engineering build targeting Indian real estate lead qualification with real-time Hinglish voice AI. All core routes, auth flows, lead scoring, TRAI guards, voice worker tools, and metered usage logging are implemented and pass `typecheck`, `test`, and `next build`. Review the [Known Pre-Production Gaps](#known-pre-production-gaps-honest-audit) before enabling live paid calling traffic.
+Orbit AI v1.0 is feature-complete for single-company real estate Hinglish lead qualification. All core flows, security hardening (Dodo webhook verification, AES-256-GCM secret storage, production auth secret check, TRAI guards), owner CRUD/export workflows, and metered billing retry pass `npm run typecheck`, `npm test` (`12/12`), and `npm run build` (`25` routes). Configure your live environment variables from `.env.example` before deploying to `orbitai.sultanx.dev`.
 
 ---
 

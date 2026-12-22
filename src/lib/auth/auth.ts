@@ -9,9 +9,10 @@ const githubClientId = process.env.GITHUB_CLIENT_ID?.trim();
 const githubClientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
 
 const isProd = process.env.NODE_ENV === "production";
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 const authSecret = process.env.BETTER_AUTH_SECRET?.trim();
 
-if (isProd && (!authSecret || authSecret.length < 32)) {
+if (isProd && !isBuildPhase && (!authSecret || authSecret.length < 32)) {
   throw new Error("BETTER_AUTH_SECRET (>= 32 chars) must be set in production.");
 }
 
