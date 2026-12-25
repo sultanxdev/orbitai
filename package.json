@@ -32,7 +32,7 @@
     "@prisma/adapter-neon": "^6.19.3",
     "@prisma/client": "^6.19.3",
     "better-auth": "^1.7.31",
-    "dodopayments": "^2.67.0",
+    "dodopayments": "^2.68.0",
     "dotenv": "^16.4.7",
     "livekit-client": "^2.20.1",
     "livekit-server-sdk": "^2.20.2",
