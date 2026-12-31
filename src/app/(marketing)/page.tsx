@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { OrbitLogo, OrbitMark } from "@/components/brand/OrbitLogo";
 import { FaqSection } from "@/components/marketing/FaqSection";
+import { AboutSection } from "@/components/marketing/AboutSection";
 import { SampleCallShowcase } from "@/components/marketing/SampleCallShowcase";
 import { SetupAndCostsSection } from "@/components/marketing/SetupAndCostsSection";
 import { RibbedCtaSection } from "@/components/marketing/RibbedCtaSection";
@@ -986,7 +987,7 @@ export default async function HomePage() {
         </section>
 
         {/* 06 // WHY SPEED WINS — Without OrbitAI vs With OrbitAI */}
-        <section id="about" className="relative scroll-mt-24 bg-[#F7F6F2]">
+        <section id="speed-to-lead" className="relative scroll-mt-24 bg-[#F7F6F2]">
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
             <div className="mx-auto max-w-2xl text-center">
               <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#73756D]">
@@ -1083,6 +1084,9 @@ export default async function HomePage() {
 
         {/* 07 // SETUP & RUNNING COSTS — full-coverage Bento Grid */}
         <SetupAndCostsSection />
+
+        {/* ABOUT ORBITAI */}
+        <AboutSection />
 
         {/* 08 // FAQ — smooth centered editorial accordion */}
         <FaqSection items={FAQS} />
