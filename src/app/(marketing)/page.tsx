@@ -1087,7 +1087,7 @@ export default async function HomePage() {
         {/* 08 // FAQ — smooth centered editorial accordion */}
         <FaqSection items={FAQS} />
 
-        {/* 08 // FINAL CTA — Glowing Orange Ribbed Glass Columns */}
+        {/* 09 // FINAL CTA — Canyon Sunrise */}
         <RibbedCtaSection />
 
         {/* Illustrated Pipe-Frame Footer */}

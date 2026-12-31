@@ -414,7 +414,7 @@ export function SampleCallShowcase({
       <audio
         ref={audioRef}
         src={audioSrc}
-        preload="metadata"
+        preload="none"
         onLoadedMetadata={(e) => {
           const d = e.currentTarget.duration;
           if (Number.isFinite(d) && d > 0) {

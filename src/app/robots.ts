@@ -17,7 +17,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/demo", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/demo", "/privacy", "/terms", "/llms.txt", "/llms-full.txt"],
         disallow: disallowed,
       },
       // Explicitly welcome AI search & answer-engine crawlers for GEO
@@ -31,7 +31,7 @@ export default function robots(): MetadataRoute.Robots {
           "anthropic-ai",
           "Google-Extended",
         ],
-        allow: ["/", "/demo", "/llms.txt", "/llms-full.txt"],
+        allow: ["/", "/demo", "/privacy", "/terms", "/llms.txt", "/llms-full.txt"],
         disallow: disallowed,
       },
     ],

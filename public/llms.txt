@@ -9,6 +9,8 @@ OrbitAI is a custom, single-company Hinglish AI voice calling agent built for In
 - [Home](https://orbitai.sultanx.dev/): Overview, workflow, sample call, reliability, architecture, and FAQ
 - [Live Browser Voice Demo](https://orbitai.sultanx.dev/demo): Interactive 3-minute Hinglish browser call sandbox (no phone number required)
 - [Full Technical Reference](https://orbitai.sultanx.dev/llms-full.txt): Detailed architecture, compliance guards, scoring formula, and FAQ
+- [Privacy Policy](https://orbitai.sultanx.dev/privacy): Enquiry data handling, recording defaults, and opt-out requests
+- [Terms of Service](https://orbitai.sultanx.dev/terms): TRAI 09:00–20:45 IST calling window, safety limits, and deployment scope
 
 ## Core Facts
 

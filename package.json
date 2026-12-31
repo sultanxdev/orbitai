@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Orbit AI — Single-repo Hinglish Real Estate Voice AI Agent with LiveKit, Sarvam, Next.js 16, Better Auth, Resend, Dodo Payments, and Neon PostgreSQL.",
+  "description": "OrbitAI — Single-repo Hinglish Real Estate Voice AI Agent with LiveKit, Sarvam, Next.js 16, Better Auth, Resend, and Neon PostgreSQL.",
   "engines": {
     "node": ">=22.0.0"
   },
