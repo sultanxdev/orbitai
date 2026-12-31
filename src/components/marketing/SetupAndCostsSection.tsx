@@ -309,7 +309,7 @@ export function SetupAndCostsSection() {
                           {row.label}
                         </div>
                         <div className="truncate text-[11.5px] text-[#E5E3DB]/58">
-                          {row.meta || row.sub}
+                          {row.sub}
                         </div>
                       </div>
                     </div>
