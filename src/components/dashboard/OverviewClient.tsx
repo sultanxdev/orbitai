@@ -153,9 +153,9 @@ export function OverviewClient() {
         />
         <StatCard
           icon={IndianRupee}
-          label="Metered Usage (Dodo)"
+          label="Estimated Call Cost"
           value={stats ? `₹${stats.totalUsageInr}` : "—"}
-          sub="Pay-per-minute usage ledger"
+          sub="Local API/telephony cost estimate"
           tone="amber"
           loading={loading && !stats}
         />
@@ -255,7 +255,7 @@ export function OverviewClient() {
             <Link href="/demo" className="font-medium text-emerald-400 hover:underline">
               /demo
             </Link>{" "}
-            or connect your Meta Lead Ad webhook.
+            or connect your Meta / Google Ads lead webhook.
           </p>
         )}
       </div>

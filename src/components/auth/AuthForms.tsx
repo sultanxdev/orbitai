@@ -277,7 +277,7 @@ export function SignupForm({
   };
 
   return (
-    <AuthCard title="Create your workspace" subtitle="Launch your single-company voice AI dashboard.">
+    <AuthCard title="Create owner account" subtitle="Sign up to manage your real estate Hinglish voice AI agent.">
       <SocialButtons providers={socialProviders} />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (

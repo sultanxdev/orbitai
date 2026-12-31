@@ -3,100 +3,135 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
+  Building2,
   CalendarClock,
   CheckCircle2,
-  CreditCard,
+  ChevronDown,
+  Database,
   Flame,
-  Lock,
+  Gauge,
   MessageSquareText,
   Mic,
   Phone,
   PhoneCall,
   Play,
+  Server,
   ShieldCheck,
-  Sparkles,
   Webhook,
 } from "lucide-react";
 
 const STACK_ITEMS = [
-  "LiveKit WebRTC",
+  "Next.js 16",
+  "LiveKit (Cloud & VPS)",
   "Sarvam AI",
-  "Neon Postgres",
+  "PostgreSQL + Prisma",
+  "Meta & Google Ads",
   "Cloudflare Workers",
-  "Dodo Payments",
-  "Resend Email",
 ];
 
-const WORKFLOW_STEPS = [
+const HOW_IT_WORKS = [
   {
     step: "01",
     icon: Webhook,
-    title: "Capture Meta & Web Leads",
-    desc: "Verify webhook signatures (HMAC-SHA256 or x-api-key), normalize Indian numbers to +91, deduplicate retries, and auto-queue after-hours enquiries for 09:00 IST.",
+    title: "Ad Form Submitted",
+    desc: "A homebuyer submits your Meta Lead Ad, Google Ads Lead Form, or website enquiry form with their name and phone number.",
   },
   {
     step: "02",
-    icon: Mic,
-    title: "Qualify in Natural Hinglish",
-    desc: "Silero VAD, Sarvam saaras:v3 (codemix), and bulbul:v3 hold crisp spoken conversations grounded strictly in your verified project facts with mid-call LLM failover.",
+    icon: Database,
+    title: "Saved & Guard-Checked",
+    desc: "The webhook verifies the signature, normalizes the number to +91, prevents duplicates, saves the lead to PostgreSQL, and checks TRAI hours.",
   },
   {
     step: "03",
-    icon: BarChart3,
-    title: "Score, Alert & Meter Usage",
-    desc: "Capture BHK, budget, purpose, and site-visit slots in real time, send WhatsApp brochures, email HOT lead alerts, record optional audio, and bill in 30-second pulses.",
+    icon: PhoneCall,
+    title: "Auto-Call Within 30 Seconds",
+    desc: "The Hinglish voice AI dials the buyer immediately via LiveKit SIP (or queues after-hours leads for 09:00 IST) and qualifies intent naturally.",
+  },
+  {
+    step: "04",
+    icon: Flame,
+    title: "Hot Lead & Visit Booked",
+    desc: "Extracts BHK, budget, purpose, and visit slot, scores Hot/Warm/Cold (0–100), sends the WhatsApp brochure, and updates your dashboard.",
   },
 ];
 
 const FEATURES = [
   {
     icon: CalendarClock,
-    title: "TRAI-Safe Calling + After-Hours Queue",
-    desc: "Enforces the 09:00–20:45 IST window, 7-day enquiry age limit, and opt-out protection. Late-night enquiries auto-queue with capped exponential retry backoff.",
+    title: "TRAI-Safe Calling & After-Hours Queue",
+    desc: "Enforces the 09:00–20:45 IST calling window, 7-day enquiry age limit, and instant opt-out blocking. Evening enquiries auto-queue for 09:00 IST with retry backoff.",
     badge: "Compliance",
     span: "lg:col-span-2",
   },
   {
     icon: Flame,
-    title: "Deterministic Lead Scoring",
-    desc: "Scores every buyer 0–100 from structured fields and surfaces your single best lead on top—no black-box LLM priority guesses.",
+    title: "Deterministic Hot Lead Scoring",
+    desc: "Scores every enquiry 0–100 from structured signals (status, BHK, budget, purpose, visit slot) and surfaces the best lead right on top.",
     badge: "HOT ≥ 75",
     span: "",
   },
   {
     icon: MessageSquareText,
     title: "WhatsApp Brochure & Maps Pin",
-    desc: "Triggers Meta WhatsApp Cloud API templates mid-call so interested buyers immediately receive the project PDF and Google Maps location.",
+    desc: "Triggers Meta WhatsApp Cloud API templates mid-call so interested buyers receive the project PDF and Google Maps pin instantly.",
     badge: "Cloud API v22",
     span: "",
   },
   {
-    icon: ShieldCheck,
-    title: "Encrypted Secrets & Fail-Closed Webhooks",
-    desc: "AES-256-GCM encryption for stored WhatsApp tokens, Dodo webhook signature verification, Upstash Redis rate limiting, and Better Auth sessions.",
-    badge: "Security",
+    icon: Server,
+    title: "LiveKit Cloud for Testing, Self-Hosted VPS for Production",
+    desc: "Zero code change to switch from LiveKit Cloud free tier during testing to your own self-hosted LiveKit VPS in production—just update LIVEKIT_URL.",
+    badge: "Hybrid Infra",
     span: "lg:col-span-2",
   },
   {
     icon: Bot,
     title: "Mid-Call LLM Failover & Recording",
-    desc: "Automatically fails over from gpt-4o-mini to sarvam-105b on timeouts. Optional LiveKit Egress records .ogg audio to R2/S3 with inline playback.",
+    desc: "Automatically fails over from gpt-4o-mini to sarvam-105b if an LLM times out. Optional LiveKit Egress records .ogg audio to R2/S3.",
     badge: "Reliability",
     span: "",
   },
   {
-    icon: CreditCard,
-    title: "30-Second Pulse Usage Billing",
-    desc: "Metered per-minute billing synced to Dodo Payments with idempotent usage event IDs and one-click retry for any unsynced calls.",
-    badge: "₹4 / min default",
+    icon: ShieldCheck,
+    title: "Encrypted Secrets & Webhook Security",
+    desc: "AES-256-GCM encryption for stored WhatsApp tokens, HMAC-SHA256 Meta verification, Google Ads key check, and Better Auth login.",
+    badge: "Security",
     span: "",
   },
   {
-    icon: Lock,
-    title: "Live Project Knowledge Editor",
-    desc: "Update pricing, configurations, amenities, SIP trunk ID, and AI persona right inside /dashboard/property—applied immediately on the next call.",
-    badge: "Zero Redeploy",
+    icon: Gauge,
+    title: "Local Usage & Call Cost Tracker",
+    desc: "Tracks exact connected minutes (30-second pulses) and estimated INR spend in PostgreSQL—no payment gateway required.",
+    badge: "Cost Safety",
     span: "",
+  },
+];
+
+const FAQS = [
+  {
+    q: "How do Meta Ads and Google Ads forms connect to Orbit AI?",
+    a: "Point your Meta Lead Ads webhook, Google Ads Lead Form Extension webhook (user_column_data format), or website form to /api/webhooks/leads (or /api/webhooks/meta). Every payload is authenticated with your rotating x-api-key, google_key, or Meta HMAC-SHA256 signature.",
+  },
+  {
+    q: "What happens in the first 30 seconds after someone fills the form?",
+    a: "The lead is immediately saved in Neon PostgreSQL first so nothing is ever lost. Next, the system verifies the phone number, duplicate ID, prior opt-out status, 7-day enquiry age, and 09:00–20:45 IST window, then dispatches the LiveKit SIP outbound call right away so the buyer's phone rings within ~30 seconds. After-hours enquiries auto-queue for 09:00 IST.",
+  },
+  {
+    q: "Why use LiveKit Cloud for testing and self-hosted LiveKit for production?",
+    a: "LiveKit Cloud lets you test browser demos and early SIP calls quickly with zero server setup. For real high-volume client conversations, pointing LIVEKIT_URL to a self-hosted LiveKit instance on a VPS lowers per-minute infrastructure costs and gives full media control.",
+  },
+  {
+    q: "Is there a payment gateway like Dodo Payments in this system?",
+    a: "No. This is built as a custom Hinglish AI calling agent for a single real estate business—not a multi-tenant billing SaaS. The dashboard tracks call minutes and estimated API/telephony cost locally in PostgreSQL without charging cards. Multi-tenant billing can be added later if you scale to 10–15+ clients.",
+  },
+  {
+    q: "How does the AI avoid making up prices, EMI plans, or fake promises?",
+    a: "Every call hydrates verified facts directly from your CompanyProfile table edited in /dashboard/property (company name, location, pricing, configurations, amenities). The system prompt forbids markdown, emojis, hidden discounts, or exact loan EMIs and routes payment questions to a human advisor.",
+  },
+  {
+    q: "How do you handle TRAI calling rules and opt-outs?",
+    a: "Outbound calling is strictly limited to 09:00–20:45 IST and enquiries <= 7 days old. Every call discloses recording in the opening line. If a buyer says 'not interested', 'wrong number', or 'mat call karo', the agent calls end_call, marks the lead NOT_INTERESTED (score 5, COLD), and blocks future auto-dials to that number.",
   },
 ];
 
@@ -113,29 +148,35 @@ export default function HomePage() {
         className="pointer-events-none absolute left-1/2 top-[-120px] h-[420px] w-[760px] -translate-x-1/2 rounded-full bg-emerald-500/12 blur-[120px]"
       />
 
-      {/* Sticky Glass Header */}
+      {/* Sticky Glass Navbar */}
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#06090f]/75 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-white">
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight text-white"
+          >
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-emerald-400 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)]">
               <Phone className="h-4 w-4" />
             </span>
             Orbit AI
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-400 md:flex">
-            <a href="#workflow" className="transition hover:text-white">
-              Workflow
+          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-400 md:flex">
+            <a href="#how-it-works" className="transition hover:text-white">
+              How it works
+            </a>
+            <a href="#demo" className="transition hover:text-white">
+              Demo
             </a>
             <a href="#features" className="transition hover:text-white">
               Features
             </a>
-            <a href="#pricing" className="transition hover:text-white">
-              Pricing
+            <a href="#about" className="transition hover:text-white">
+              About
             </a>
-            <Link href="/demo" className="transition hover:text-white">
-              Live Demo
-            </Link>
+            <a href="#faq" className="transition hover:text-white">
+              FAQ
+            </a>
           </nav>
 
           <div className="flex items-center gap-2.5 text-sm">
@@ -146,10 +187,10 @@ export default function HomePage() {
               Sign in
             </Link>
             <Link
-              href="/signup"
+              href="/demo"
               className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 font-semibold text-slate-950 shadow-[0_0_24px_-6px_rgba(16,185,129,0.65)] transition hover:bg-emerald-400"
             >
-              Get Started
+              Try Demo
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -157,161 +198,64 @@ export default function HomePage() {
       </header>
 
       <main className="relative">
-        {/* Split Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-20">
-          <div className="lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-              Hinglish Voice AI for Indian Real Estate
-            </div>
-
-            <h1 className="mt-6 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[54px]">
-              Turn every Meta Lead Ad into a booked{" "}
-              <span className="bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
-                site visit.
-              </span>
-            </h1>
-
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-[17px]">
-              Orbit AI calls fresh property enquiries over LiveKit SIP in natural Hinglish, answers strictly from your project facts, scores hot buyers, sends WhatsApp brochures, and tracks metered usage.
-            </p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_32px_-8px_rgba(16,185,129,0.7)] transition hover:bg-emerald-400"
-              >
-                <Play className="h-4 w-4 fill-current" />
-                Try Live Browser Demo
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-5 py-3 text-sm font-semibold text-white transition hover:border-white/[0.2] hover:bg-white/[0.06]"
-              >
-                Owner Dashboard
-                <ArrowRight className="h-4 w-4 text-slate-400" />
-              </Link>
-            </div>
-
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-medium text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                TRAI 09:00–20:45 IST
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                180s safety cap
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                RERA-grounded facts
-              </span>
-            </div>
+        {/* Hero */}
+        <section className="mx-auto max-w-6xl px-4 pb-16 pt-16 text-center sm:px-6 lg:pb-20 lg:pt-24">
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+            Custom Hinglish Voice AI Agent for Real Estate
           </div>
 
-          {/* Interactive-style Product Preview Card */}
-          <div className="lg:col-span-6">
-            <div className="relative mx-auto max-w-lg">
-              <div
-                aria-hidden
-                className="absolute -inset-px rounded-2xl bg-gradient-to-b from-emerald-500/30 via-white/10 to-transparent blur-[1px]"
-              />
-              <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#0b1019]/95 shadow-2xl">
-                {/* Preview window header */}
-                <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.02] px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
-                    <span className="ml-2 font-mono text-[11px] text-slate-400">
-                      orbitai-hinglish-qualifier
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                    LIVE · 01:58
-                  </span>
-                </div>
+          <h1 className="mx-auto mt-6 max-w-4xl text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-5xl lg:text-[60px]">
+            Every Meta &amp; Google Ads lead called in{" "}
+            <span className="bg-gradient-to-r from-emerald-300 via-emerald-400 to-teal-300 bg-clip-text text-transparent">
+              30 seconds.
+            </span>
+          </h1>
 
-                {/* Live transcript sample */}
-                <div className="space-y-3 p-5">
-                  <div className="flex items-start justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
-                    <div>
-                      <div className="text-xs font-semibold text-white">Aarav Mehta</div>
-                      <div className="font-mono text-[11px] text-slate-400">+91 98110 00101 · Meta Lead Ad</div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300 tabular-nums">
-                      <Flame className="h-3 w-3" /> HOT · 95/100
-                    </span>
-                  </div>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-[18px]">
+            When a homebuyer submits your ad form, Orbit AI saves the enquiry, dials the number automatically in natural Hinglish, identifies hot buyers vs. casual inquiries, sends WhatsApp brochures, and logs transcripts to your owner dashboard.
+          </p>
 
-                  {/* Waveform bars */}
-                  <div className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#06090f]/80 px-4">
-                    {[18, 30, 22, 40, 28, 36, 16, 32, 44, 24, 34, 20, 38, 26, 16, 30, 22].map((h, i) => (
-                      <span
-                        key={i}
-                        className="w-1 rounded-full bg-gradient-to-t from-emerald-600/60 to-emerald-300"
-                        style={{ height: `${h}%` }}
-                      />
-                    ))}
-                  </div>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 shadow-[0_0_32px_-8px_rgba(16,185,129,0.7)] transition hover:bg-emerald-400"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              Try Live Voice Demo
+            </Link>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.03] px-6 py-3 text-sm font-semibold text-white transition hover:border-white/[0.2] hover:bg-white/[0.06]"
+            >
+              Open Dashboard
+              <ArrowRight className="h-4 w-4 text-slate-400" />
+            </Link>
+          </div>
 
-                  <div className="space-y-2 text-[13px] leading-snug">
-                    <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-2.5 text-slate-200">
-                      <span className="mr-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-400">
-                        Riya AI
-                      </span>
-                      Namaste Aarav ji, ye call quality ke liye record ki ja rahi hai. Kya aap 2 BHK ya 3 BHK dekh rahe hain?
-                    </div>
-                    <div className="ml-6 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-100">
-                      <span className="mr-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-300">
-                        Buyer
-                      </span>
-                      Self-use ke liye 3 BHK chahiye, budget 1.2 Cr hai. Saturday 4 PM visit confirm kar do.
-                    </div>
-                  </div>
-
-                  {/* Extracted fields grid */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
-                    {[
-                      { label: "Config", value: "3 BHK" },
-                      { label: "Budget", value: "1.2 Cr" },
-                      { label: "Visit", value: "Sat 4 PM" },
-                    ].map((tile) => (
-                      <div
-                        key={tile.label}
-                        className="rounded-lg border border-white/[0.06] bg-[#06090f]/80 px-3 py-2"
-                      >
-                        <div className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
-                          {tile.label}
-                        </div>
-                        <div className="mt-0.5 text-xs font-semibold text-white">{tile.value}</div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-[11px]">
-                    <span className="inline-flex items-center gap-1.5 text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      WhatsApp brochure sent
-                    </span>
-                    <span className="font-mono text-slate-400 tabular-nums">
-                      2.0 min · ₹8.00 metered
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs font-medium text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              Meta &amp; Google Ads webhooks
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              TRAI 09:00–20:45 IST compliant
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              LiveKit Cloud &amp; self-hosted VPS ready
+            </span>
           </div>
         </section>
 
-        {/* Architecture Trust Bar */}
+        {/* Architecture Strip */}
         <section className="border-y border-white/[0.06] bg-white/[0.015]">
-          <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6">
             <p className="text-center text-xs font-medium uppercase tracking-[0.14em] text-slate-500">
-              Engineered on production edge &amp; real-time infrastructure
+              Built with production real-time &amp; web architecture
             </p>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-9 gap-y-3">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-9 gap-y-3">
               {STACK_ITEMS.map((item) => (
                 <span key={item} className="text-sm font-semibold tracking-tight text-slate-400">
                   {item}
@@ -321,22 +265,22 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 3-Step Workflow */}
-        <section id="workflow" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+        {/* How It Works */}
+        <section id="how-it-works" className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
               How it works
             </span>
             <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
-              From ad click to qualified site visit in one pipeline.
+              From ad form submission to hot lead in four steps.
             </h2>
             <p className="mt-3 text-base text-slate-400">
-              No manual spreadsheet shuffling, no late-night telecaller misses, and zero unbilled minutes.
+              Designed for one real estate team&apos;s live ad funnel—zero lost leads, zero delayed callbacks.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {WORKFLOW_STEPS.map((item) => (
+          <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {HOW_IT_WORKS.map((item) => (
               <div key={item.step} className="saas-card saas-card-hover rounded-2xl p-6">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
@@ -344,7 +288,7 @@ export default function HomePage() {
                   </span>
                   <span className="font-mono text-xs font-medium text-slate-500">{item.step}</span>
                 </div>
-                <h3 className="mt-5 text-base font-semibold tracking-tight text-white">
+                <h3 className="mt-5 text-[15px] font-semibold tracking-tight text-white">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.desc}</p>
@@ -353,24 +297,155 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Bento Feature Grid */}
-        <section id="features" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-24">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
-                Platform capabilities
-              </span>
-              <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
-                Built like real SaaS. Guarded for Indian telephony.
-              </h2>
+        {/* Live Demo Section */}
+        <section id="demo" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-24">
+          <div className="saas-card overflow-hidden rounded-3xl p-6 sm:p-10">
+            <div className="grid items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                  <Mic className="h-3.5 w-3.5" />
+                  Interactive browser sandbox
+                </span>
+                <h2 className="mt-4 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+                  Hear the Hinglish AI agent live before dialing real buyers.
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
+                  Test a real 3-minute voice call directly in your browser using LiveKit Cloud. Ask about 2 BHK / 3 BHK pricing, book a site visit, or say &ldquo;not interested&rdquo; to see instant opt-out handling and real-time lead scoring.
+                </p>
+
+                <ul className="mt-6 space-y-2.5 text-sm text-slate-300">
+                  {[
+                    "Live Hinglish transcript streamed over data channel",
+                    "Real-time BHK, budget, purpose & visit slot extraction",
+                    "Instant HOT / WARM / COLD score updates",
+                    "No phone number or SIP trunk needed to test",
+                  ].map((line) => (
+                    <li key={line} className="flex items-center gap-2.5">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <Link
+                    href="/demo"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+                  >
+                    <Play className="h-4 w-4 fill-current" />
+                    Launch Live Demo
+                  </Link>
+                  <Link
+                    href="/dashboard/leads"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/[0.06]"
+                  >
+                    <BarChart3 className="h-4 w-4 text-slate-400" />
+                    View Scored Leads
+                  </Link>
+                </div>
+              </div>
+
+              {/* Preview Window */}
+              <div className="lg:col-span-7">
+                <div className="overflow-hidden rounded-2xl border border-white/[0.1] bg-[#06090f]/95 shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-white/[0.07] bg-white/[0.02] px-4 py-3">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-rose-500/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-amber-400/70" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+                      <span className="ml-2 font-mono text-[11px] text-slate-400">
+                        orbitai-hinglish-qualifier
+                      </span>
+                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                      LIVE · 01:58
+                    </span>
+                  </div>
+
+                  <div className="space-y-3 p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
+                      <div>
+                        <div className="text-xs font-semibold text-white">Aarav Mehta</div>
+                        <div className="font-mono text-[11px] text-slate-400">
+                          +91 98110 00101 · Meta Lead Ad
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-1 text-[11px] font-semibold text-rose-300 tabular-nums">
+                        <Flame className="h-3 w-3" /> HOT · 95/100
+                      </span>
+                    </div>
+
+                    <div className="flex h-12 items-center justify-center gap-1.5 rounded-xl border border-white/[0.06] bg-[#0b1019] px-4">
+                      {[18, 30, 22, 42, 28, 36, 16, 32, 46, 24, 34, 20, 40, 26, 16, 30, 22, 34].map(
+                        (h, i) => (
+                          <span
+                            key={i}
+                            className="w-1 rounded-full bg-gradient-to-t from-emerald-600/60 to-emerald-300"
+                            style={{ height: `${h}%` }}
+                          />
+                        )
+                      )}
+                    </div>
+
+                    <div className="space-y-2 text-[13px] leading-snug">
+                      <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-2.5 text-slate-200">
+                        <span className="mr-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-400">
+                          Riya AI
+                        </span>
+                        Namaste Aarav ji, main Riya bol rahi hoon Skyline Properties se. Ye call quality ke liye record ho rahi hai. Kya aap 2 BHK ya 3 BHK dekh rahe hain?
+                      </div>
+                      <div className="ml-6 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-100">
+                        <span className="mr-1.5 font-mono text-[10px] font-semibold uppercase text-emerald-300">
+                          Buyer
+                        </span>
+                        Self-use ke liye 3 BHK chahiye, budget 1.2 Cr hai. Saturday 4 PM visit book kar do.
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-1">
+                      {[
+                        { label: "Config", value: "3 BHK" },
+                        { label: "Budget", value: "1.2 Cr" },
+                        { label: "Visit", value: "Sat 4 PM" },
+                      ].map((tile) => (
+                        <div
+                          key={tile.label}
+                          className="rounded-lg border border-white/[0.06] bg-[#0b1019] px-3 py-2"
+                        >
+                          <div className="text-[10px] font-medium uppercase tracking-wider text-slate-500">
+                            {tile.label}
+                          </div>
+                          <div className="mt-0.5 text-xs font-semibold text-white">{tile.value}</div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-[11px]">
+                      <span className="inline-flex items-center gap-1.5 text-emerald-300">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        WhatsApp brochure triggered
+                      </span>
+                      <span className="font-mono text-slate-400 tabular-nums">
+                        2.0 min · Est. ₹8.00
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-400 transition hover:text-emerald-300"
-            >
-              Hear it live in your browser
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          </div>
+        </section>
+
+        {/* Features Bento Grid */}
+        <section id="features" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-24">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
+              Platform features
+            </span>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+              Production engineering for real-world Indian property calls.
+            </h2>
           </div>
 
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -398,65 +473,83 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Transparent Usage Pricing */}
-        <section id="pricing" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-24">
-          <div className="saas-card overflow-hidden rounded-3xl p-8 sm:p-10 lg:flex lg:items-center lg:justify-between lg:gap-12">
-            <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-300">
-                <Sparkles className="h-3.5 w-3.5" />
-                Simple metered billing
+        {/* About & Architecture Strategy */}
+        <section id="about" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6 lg:pb-24">
+          <div className="grid gap-6 lg:grid-cols-12">
+            <div className="saas-card rounded-3xl p-8 lg:col-span-7">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/25 bg-sky-500/10 px-3 py-1 text-xs font-medium text-sky-300">
+                <Building2 className="h-3.5 w-3.5" />
+                About Orbit AI
               </div>
-              <h2 className="mt-4 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
-                Pay only for connected talk time.
+              <h2 className="mt-4 text-3xl font-semibold tracking-[-0.025em] text-white">
+                Focused custom AI agent today. Ready to scale later.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-400 sm:text-base">
-                Every completed call is rounded to 30-second (0.5 min) pulses and synced idempotently to Dodo Payments. No bloated per-seat tiers.
+                Orbit AI is built specifically as a single-company Hinglish AI calling agent—not a bloated multi-tenant SaaS. It solves one concrete problem for Indian real estate teams: calling every Meta and Google Ads form submission quickly, filtering serious buyers from casual enquiries, and putting qualified site visits straight into the owner&apos;s dashboard.
               </p>
-              <div className="mt-6 grid gap-2.5 text-sm text-slate-300 sm:grid-cols-2">
-                {[
-                  "Browser /demo sandbox included",
-                  "180-second hard cost cap per call",
-                  "Configurable rate in Property Data",
-                  "One-click billing sync retry",
-                ].map((line) => (
-                  <div key={line} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                    {line}
-                  </div>
-                ))}
-              </div>
+              <p className="mt-3 text-sm leading-relaxed text-slate-400">
+                The codebase keeps authentication, role-ready layouts, encrypted secrets, distributed rate limiting, and clean PostgreSQL schemas intact so it serves both as a production client system and a strong full-stack AI engineering showcase—ready to expand into multi-tenant SaaS only when client count reaches 10–15+.
+              </p>
             </div>
 
-            <div className="mt-8 rounded-2xl border border-white/[0.1] bg-[#06090f]/90 p-7 lg:mt-0 lg:min-w-[300px]">
-              <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
-                Default usage rate
+            <div className="flex flex-col gap-4 lg:col-span-5">
+              <div className="saas-card flex-1 rounded-2xl p-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                    Testing Environment
+                  </span>
+                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+                    LiveKit Cloud
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
+                  Fast browser `/demo` calls and initial SIP testing on LiveKit Cloud free tier—zero VPS setup required during iteration.
+                </p>
               </div>
-              <div className="mt-2 flex items-baseline gap-1.5">
-                <span className="text-4xl font-semibold tracking-tight text-white tabular-nums">
-                  ₹4
-                </span>
-                <span className="text-sm text-slate-400">/ billed minute</span>
-              </div>
-              <p className="mt-1.5 text-xs text-slate-500">
-                Rounded to 30-second pulses · Dodo Payments
-              </p>
-              <div className="mt-6 space-y-2.5">
-                <Link
-                  href="/signup"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
-                >
-                  Create Owner Account
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/demo"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/[0.06]"
-                >
-                  <PhoneCall className="h-4 w-4 text-emerald-400" />
-                  Test Voice Agent Free
-                </Link>
+              <div className="saas-card flex-1 rounded-2xl p-6">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+                    Production Environment
+                  </span>
+                  <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 font-mono text-[10px] font-medium text-sky-300">
+                    Self-Hosted VPS
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-400">
+                  Switch to your own self-hosted LiveKit server + Docker voice worker on a VPS for real high-volume conversations—just swap <code className="font-mono text-xs text-slate-200">LIVEKIT_URL</code>.
+                </p>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section id="faq" className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:pb-24">
+          <div className="text-center">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-400">
+              FAQ
+            </span>
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+              Frequently asked questions
+            </h2>
+            <p className="mt-2 text-sm text-slate-400 sm:text-base">
+              Straight answers on webhooks, 30-second calling, self-hosting, and compliance.
+            </p>
+          </div>
+
+          <div className="mt-10 space-y-3">
+            {FAQS.map((item) => (
+              <details
+                key={item.q}
+                className="group saas-card rounded-2xl px-6 py-4 transition open:border-emerald-500/25"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-white">
+                  <span>{item.q}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180 group-open:text-emerald-400" />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-slate-400">{item.a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
@@ -468,31 +561,31 @@ export default function HomePage() {
               className="pointer-events-none absolute left-1/2 top-0 h-48 w-96 -translate-x-1/2 rounded-full bg-emerald-500/15 blur-[90px]"
             />
             <h2 className="relative mx-auto max-w-2xl text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
-              Qualify your next real estate enquiry in 30 seconds.
+              Never let a fresh property enquiry go cold.
             </h2>
             <p className="relative mx-auto mt-3 max-w-lg text-sm text-slate-400 sm:text-base">
-              Start with the live browser voice demo before connecting a SIP trunk or Meta webhook.
+              Test the Hinglish AI voice agent in your browser right now or sign in to inspect the owner dashboard.
             </p>
             <div className="relative mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/demo"
                 className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
               >
-                Launch Live Demo
-                <ArrowRight className="h-4 w-4" />
+                <Play className="h-4 w-4 fill-current" />
+                Try Live Voice Demo
               </Link>
               <Link
                 href="/login"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.04] px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.08]"
               >
-                Sign in to Console
+                Sign in to Dashboard
               </Link>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Clean SaaS Footer */}
+      {/* Footer */}
       <footer className="border-t border-white/[0.06] bg-[#06090f]">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 text-sm sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div className="lg:col-span-2">
@@ -503,18 +596,19 @@ export default function HomePage() {
               Orbit AI
             </Link>
             <p className="mt-3 max-w-sm text-xs leading-relaxed text-slate-400">
-              Single-company Hinglish real estate voice AI platform built on Next.js 16, LiveKit, Sarvam AI, Neon PostgreSQL, Better Auth, Resend, Dodo Payments, and Cloudflare Workers.
+              Custom Hinglish AI calling agent for real estate lead qualification—Meta &amp; Google Ads webhooks, LiveKit Cloud testing, self-hosted VPS production, Sarvam AI, and Neon PostgreSQL.
             </p>
           </div>
           <div>
             <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Product
+              Explore
             </div>
             <ul className="mt-3 space-y-2 text-xs text-slate-400">
-              <li><Link href="/demo" className="hover:text-white">Live Voice Demo</Link></li>
-              <li><a href="#workflow" className="hover:text-white">Workflow</a></li>
+              <li><a href="#how-it-works" className="hover:text-white">How it works</a></li>
+              <li><a href="#demo" className="hover:text-white">Live Demo</a></li>
               <li><a href="#features" className="hover:text-white">Features</a></li>
-              <li><a href="#pricing" className="hover:text-white">Usage Pricing</a></li>
+              <li><a href="#about" className="hover:text-white">About</a></li>
+              <li><a href="#faq" className="hover:text-white">FAQ</a></li>
             </ul>
           </div>
           <div>
@@ -525,12 +619,12 @@ export default function HomePage() {
               <li><Link href="/dashboard" className="hover:text-white">Overview</Link></li>
               <li><Link href="/dashboard/leads" className="hover:text-white">Leads &amp; Calls</Link></li>
               <li><Link href="/dashboard/property" className="hover:text-white">Property Data</Link></li>
-              <li><Link href="/dashboard/billing" className="hover:text-white">Usage &amp; Billing</Link></li>
+              <li><Link href="/dashboard/billing" className="hover:text-white">Usage &amp; Costs</Link></li>
             </ul>
           </div>
         </div>
         <div className="border-t border-white/[0.06] py-5 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} Orbit AI · Deployed at orbitai.sultanx.dev
+          © {new Date().getFullYear()} Orbit AI · Custom Real Estate Voice AI Agent
         </div>
       </footer>
     </div>

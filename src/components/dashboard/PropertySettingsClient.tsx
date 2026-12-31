@@ -48,7 +48,7 @@ const DEFAULT_FORM: CompanyForm = {
   ratePerMinuteInr: 4,
 };
 
-const WEBHOOK_URL = "https://orbitai.sultanx.dev/api/webhooks/meta";
+const WEBHOOK_URL = "https://orbitai.sultanx.dev/api/webhooks/leads";
 
 export function PropertySettingsClient() {
   const [form, setForm] = useState<CompanyForm>(DEFAULT_FORM);
@@ -160,7 +160,7 @@ export function PropertySettingsClient() {
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-sky-500/25 bg-sky-500/15">
                 <Webhook className="h-4 w-4" />
               </span>
-              Meta Lead Ads Webhook
+              Meta &amp; Google Ads Lead Webhook
             </div>
             <button
               type="button"
@@ -300,10 +300,10 @@ export function PropertySettingsClient() {
           <div className="w-full sm:w-64">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
               <CreditCard className="h-4 w-4 text-emerald-400" />
-              Metered Calling Rate
+              Estimated Cost Rate
             </div>
             <Field
-              label="Rate Per Minute (INR)"
+              label="Est. Cost Per Minute (INR)"
               type="number"
               value={String(form.ratePerMinuteInr)}
               onChange={(v) => setForm({ ...form, ratePerMinuteInr: Number(v || 0) })}

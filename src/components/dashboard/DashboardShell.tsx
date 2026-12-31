@@ -17,14 +17,14 @@ const WORKSPACE_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/leads", label: "Leads & Calls", icon: Users },
   { href: "/dashboard/property", label: "Property Data", icon: Building2 },
-  { href: "/dashboard/billing", label: "Usage & Billing", icon: CreditCard },
+  { href: "/dashboard/billing", label: "Usage & Costs", icon: CreditCard },
 ];
 
 function getPageLabel(pathname: string): string {
   if (pathname === "/dashboard") return "Overview";
   if (pathname.startsWith("/dashboard/leads")) return "Leads & Calls";
   if (pathname.startsWith("/dashboard/property")) return "Property Data";
-  if (pathname.startsWith("/dashboard/billing")) return "Usage & Billing";
+  if (pathname.startsWith("/dashboard/billing")) return "Usage & Costs";
   return "Dashboard";
 }
 

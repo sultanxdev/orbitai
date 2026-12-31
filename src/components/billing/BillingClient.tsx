@@ -1,23 +1,19 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock, CreditCard, ExternalLink, IndianRupee, RefreshCw } from "lucide-react";
+import { Clock, Gauge, IndianRupee, PhoneCall, RefreshCw } from "lucide-react";
 
-interface BillingPayload {
+interface UsagePayload {
   ratePerMinuteInr: number;
-  dodoConfigured: boolean;
-  dodoCustomerId: string | null;
   totals: {
-    callsBilled: number;
+    callsTracked: number;
     minutes: number;
-    amountInr: number;
+    estimatedCostInr: number;
   };
   records: Array<{
     id: string;
-    dodoEventId: string;
     minutes: number;
     amountInr: number;
-    reportedToDodo: boolean;
     createdAt: string;
     call: {
       roomName: string;
@@ -29,12 +25,8 @@ interface BillingPayload {
 }
 
 export function BillingClient() {
-  const [data, setData] = useState<BillingPayload | null>(null);
+  const [data, setData] = useState<UsagePayload | null>(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [syncing, setSyncing] = useState(false);
-  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
-  const [notice, setNotice] = useState<{ text: string; tone: "ok" | "warn" } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -47,52 +39,8 @@ export function BillingClient() {
   }, []);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("checkout") === "success") {
-        setCheckoutSuccess(true);
-      }
-    }
     void load();
   }, [load]);
-
-  const openCheckout = async () => {
-    setBusy(true);
-    setNotice(null);
-    const res = await fetch("/api/billing/checkout", { method: "POST" });
-    const json = await res.json();
-    setBusy(false);
-    if (!res.ok || !json.checkoutUrl) {
-      setNotice({
-        text: json.error || "Could not create Dodo checkout session.",
-        tone: "warn",
-      });
-      return;
-    }
-    window.location.href = json.checkoutUrl;
-  };
-
-  const retrySync = async () => {
-    setSyncing(true);
-    setNotice(null);
-    const res = await fetch("/api/billing/retry", { method: "POST" });
-    const json = await res.json();
-    setSyncing(false);
-    if (!res.ok) {
-      setNotice({ text: json.error || "Retry failed.", tone: "warn" });
-      return;
-    }
-    setNotice({
-      text:
-        json.synced > 0
-          ? `Synced ${json.synced} pending usage event(s) to Dodo Payments.`
-          : json.reason || "No pending usage events could be synced right now.",
-      tone: json.synced > 0 ? "ok" : "warn",
-    });
-    void load();
-  };
-
-  const unsyncedCount = (data?.records ?? []).filter((r) => !r.reportedToDodo).length;
 
   if (loading) {
     return (
@@ -113,61 +61,28 @@ export function BillingClient() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.02em] text-white">
-            Dodo Payments Usage Billing
+            Call Usage &amp; Cost Tracker
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Metered per-minute billing (30-second pulses) with idempotent Dodo event ingestion.
+            Local PostgreSQL tracking of minutes and estimated calling cost (rounded to 30-second pulses). No payment gateway active.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {unsyncedCount > 0 && (
-            <button
-              type="button"
-              disabled={syncing}
-              onClick={() => void retrySync()}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/20 disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-              Sync {unsyncedCount} Pending
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void openCheckout()}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
-          >
-            <CreditCard className="h-4 w-4" />
-            {busy ? "Opening Dodo..." : "Activate Per-Minute Plan"}
-            <ExternalLink className="h-3.5 w-3.5" />
-          </button>
-        </div>
-      </div>
-
-      {checkoutSuccess && (
-        <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
-          Checkout completed! Your Dodo customer ID will link automatically once the verified webhook arrives.
-        </div>
-      )}
-
-      {notice && (
-        <div
-          className={`rounded-xl border px-4 py-3 text-sm ${
-            notice.tone === "ok"
-              ? "border-emerald-500/35 bg-emerald-950/40 text-emerald-200"
-              : "border-amber-500/35 bg-amber-950/40 text-amber-200"
-          }`}
+        <button
+          type="button"
+          onClick={() => void load()}
+          className="inline-flex items-center gap-2 rounded-xl border border-white/[0.1] bg-white/[0.03] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/[0.06]"
         >
-          {notice.text}
-        </div>
-      )}
+          <RefreshCw className="h-3.5 w-3.5" />
+          Refresh
+        </button>
+      </div>
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="saas-card rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Rate Per Minute</span>
+            <span className="text-xs font-medium text-slate-400">Estimated Rate</span>
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-slate-300">
               <IndianRupee className="h-4 w-4" />
             </span>
@@ -176,17 +91,14 @@ export function BillingClient() {
             ₹{data?.ratePerMinuteInr ?? 4}{" "}
             <span className="text-sm font-normal text-slate-400">/ min</span>
           </div>
-          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-500">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${data?.dodoConfigured ? "bg-emerald-400" : "bg-amber-400"}`}
-            />
-            Dodo API: {data?.dodoConfigured ? "Configured" : "Not configured"}
+          <div className="mt-1.5 text-xs text-slate-500">
+            Editable inside Property Data settings
           </div>
         </div>
 
         <div className="saas-card rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Total Minutes Billed</span>
+            <span className="text-xs font-medium text-slate-400">Total Minutes</span>
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-sky-500/20 bg-sky-500/10 text-sky-400">
               <Clock className="h-4 w-4" />
             </span>
@@ -195,31 +107,34 @@ export function BillingClient() {
             {data?.totals.minutes ?? 0} min
           </div>
           <div className="mt-1.5 text-xs text-slate-500 tabular-nums">
-            {data?.totals.callsBilled ?? 0} completed calls
+            {data?.totals.callsTracked ?? 0} calls tracked locally
           </div>
         </div>
 
         <div className="saas-card rounded-2xl p-5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Total Usage Amount</span>
+            <span className="text-xs font-medium text-slate-400">Estimated Total Cost</span>
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-              <CreditCard className="h-4 w-4" />
+              <Gauge className="h-4 w-4" />
             </span>
           </div>
           <div className="mt-2.5 text-2xl font-semibold tracking-tight text-emerald-400 tabular-nums">
-            ₹{data?.totals.amountInr ?? 0}
+            ₹{data?.totals.estimatedCostInr ?? 0}
           </div>
-          <div className="mt-1.5 truncate font-mono text-[11px] text-slate-500">
-            Customer: {data?.dodoCustomerId || "Pending checkout"}
+          <div className="mt-1.5 text-xs text-slate-500">
+            Internal estimate (LiveKit + Sarvam + LLM)
           </div>
         </div>
       </div>
 
       {/* Ledger Table */}
       <div className="saas-card overflow-hidden rounded-2xl">
-        <div className="border-b border-white/[0.06] px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-white">Usage Event Ledger</h2>
-          <p className="text-xs text-slate-500">Latest 50 metered call records</p>
+        <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
+          <div>
+            <h2 className="text-sm font-semibold text-white">Call Usage Log</h2>
+            <p className="text-xs text-slate-500">Latest 50 completed voice calls</p>
+          </div>
+          <PhoneCall className="h-4 w-4 text-slate-500" />
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -228,16 +143,15 @@ export function BillingClient() {
                 <th className="px-5 py-3">Call / Lead</th>
                 <th className="px-5 py-3">Direction</th>
                 <th className="px-5 py-3">Duration</th>
-                <th className="px-5 py-3">Minutes</th>
-                <th className="px-5 py-3">Amount</th>
-                <th className="px-5 py-3 text-right">Dodo Sync</th>
+                <th className="px-5 py-3">Counted Minutes</th>
+                <th className="px-5 py-3 text-right">Est. Cost</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.05]">
               {(data?.records ?? []).length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center text-sm text-slate-400">
-                    No metered usage events yet. Complete a live call to see usage recorded here.
+                  <td colSpan={5} className="px-5 py-12 text-center text-sm text-slate-400">
+                    No calls logged yet. Complete a browser demo or live SIP call to track usage here.
                   </td>
                 </tr>
               ) : (
@@ -262,19 +176,8 @@ export function BillingClient() {
                     <td className="px-5 py-3.5 font-mono text-xs text-white tabular-nums">
                       {r.minutes} min
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs font-medium text-emerald-300 tabular-nums">
+                    <td className="px-5 py-3.5 text-right font-mono text-xs font-medium text-emerald-300 tabular-nums">
                       ₹{r.amountInr}
-                    </td>
-                    <td className="px-5 py-3.5 text-right text-xs">
-                      {r.reportedToDodo ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
-                          <CheckCircle2 className="h-3 w-3" /> Synced
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
-                          Pending
-                        </span>
-                      )}
                     </td>
                   </tr>
                 ))
