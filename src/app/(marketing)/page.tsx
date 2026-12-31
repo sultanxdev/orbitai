@@ -25,9 +25,11 @@ import {
   TrendingUp,
   Users,
   Webhook,
+  X,
 } from "lucide-react";
 import { OrbitLogo, OrbitMark } from "@/components/brand/OrbitLogo";
 import { FaqSection } from "@/components/marketing/FaqSection";
+import { SampleCallShowcase } from "@/components/marketing/SampleCallShowcase";
 import { RibbedCtaSection } from "@/components/marketing/RibbedCtaSection";
 import { FooterSection } from "@/components/marketing/FooterSection";
 import { prisma } from "@/lib/db/prisma";
@@ -68,33 +70,6 @@ const CAPABILITIES = [
     code: "06",
     title: "Local Call Cost Tracking",
     desc: "Logs every connected minute in 30-second pulses and estimates INR spend locally—no payment gateway or card charging required.",
-  },
-];
-
-const HOW_IT_WORKS = [
-  {
-    step: "01",
-    icon: Webhook,
-    title: "Form submitted",
-    desc: "A buyer fills your Meta Lead Ad, Google Ads Lead Form, or website enquiry form.",
-  },
-  {
-    step: "02",
-    icon: Database,
-    title: "Saved & guard-checked",
-    desc: "Webhook authenticates, normalizes to +91, deduplicates retries, and saves to PostgreSQL.",
-  },
-  {
-    step: "03",
-    icon: PhoneCall,
-    title: "Called within 30 seconds",
-    desc: "The Hinglish voice agent dials via LiveKit SIP—or queues after-hours leads for 09:00 IST.",
-  },
-  {
-    step: "04",
-    icon: Flame,
-    title: "Qualified & handed off",
-    desc: "Captures intent, sends the WhatsApp brochure, logs transcript, and emails HOT alerts.",
   },
 ];
 
@@ -770,179 +745,203 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 03 // HOW IT WORKS */}
-        <section id="how-it-works" className="relative bg-white/60">
-
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
+        {/* 03 // HOW IT WORKS — dense, zero-empty-space Bento Grid */}
+        <section id="how-it-works" className="relative scroll-mt-24 bg-[#F7F6F2]">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
               03 // How it works
             </div>
             <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
-              From ad click to booked visit in four steps.
+              From ad click to booked visit in four steps<span className="text-[#F45B2A]">.</span>
             </h2>
 
-            <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {HOW_IT_WORKS.map((item) => (
-                <div
-                  key={item.step}
-                  className="rounded-xl border border-[#E5E3DB] bg-white p-6"
-                >
+            <div className="mt-10 grid gap-4 md:grid-cols-12">
+              {/* Step 01 — Form submitted (5 cols) */}
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#E5E3DB] bg-white p-6 md:col-span-5">
+                <div>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold text-[#F45B2A]">
-                      STEP {item.step}
+                    <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
+                      STEP 01
                     </span>
-                    <item.icon className="h-4 w-4 text-[#73756D]" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                      <Webhook className="h-4 w-4" />
+                    </span>
                   </div>
-                  <h3 className="mt-4 font-display text-[15.5px] font-semibold text-[#202310]">
-                    {item.title}
+                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-[#202310]">
+                    Form submitted
                   </h3>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#73756D]">
-                    {item.desc}
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#73756D]">
+                    Captures every new property enquiry the moment a buyer submits your ad or site form.
                   </p>
                 </div>
-              ))}
+
+                <div className="mt-6 space-y-2.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {["Meta Lead Ads", "Google Ads Forms", "Website Form"].map((src) => (
+                      <span
+                        key={src}
+                        className="rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-3 py-1 font-mono text-[10.5px] font-medium text-[#202310]"
+                      >
+                        {src}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-3.5 py-2 font-mono text-[11px]">
+                    <span className="text-[#73756D]">
+                      <span className="mr-1.5 font-semibold text-[#F45B2A]">POST</span>
+                      /api/webhooks/leads
+                    </span>
+                    <span className="rounded bg-[#FCE9DF] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#F45B2A]">
+                      200 OK
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step 02 — Saved & guard-checked (7 cols) */}
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#E5E3DB] bg-white p-6 md:col-span-7">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
+                      STEP 02
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                      <Database className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-[#202310]">
+                    Saved &amp; guard-checked
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#73756D]">
+                    Stores the lead in PostgreSQL first so nothing is lost, then validates signature, format, dedup, and TRAI window before dialing.
+                  </p>
+                </div>
+
+                <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {[
+                    { label: "Format", value: "+91 E.164" },
+                    { label: "Auth", value: "HMAC / Key" },
+                    { label: "Safety", value: "Dedup + DND" },
+                    { label: "Window", value: "09–20:45 IST" },
+                  ].map((check) => (
+                    <div
+                      key={check.label}
+                      className="rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-3 py-2.5"
+                    >
+                      <div className="flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#73756D]">
+                        <Check className="h-3 w-3 text-[#F45B2A]" strokeWidth={2.5} />
+                        {check.label}
+                      </div>
+                      <div className="mt-1 font-mono text-[11.5px] font-semibold text-[#202310]">
+                        {check.value}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Step 03 — Called within 30 seconds (7 cols, bold dark olive anchor) */}
+              <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#202310] bg-[#202310] p-6 text-[#F7F6F2] md:col-span-7">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#F45B2A]/20 blur-3xl"
+                />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
+                      STEP 03
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F45B2A]/20 text-[#F45B2A]">
+                      <PhoneCall className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-white">
+                    Called within 30 seconds
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#E5E3DB]/80">
+                    The Hinglish voice agent places an outbound LiveKit SIP call instantly—or auto-queues late-night enquiries for 09:00 IST with retry backoff.
+                  </p>
+                </div>
+
+                <div className="relative z-10 mt-6 grid grid-cols-3 gap-2.5">
+                  {[
+                    { time: "T + 0s", label: "DB Saved" },
+                    { time: "T + 12s", label: "Checks OK" },
+                    { time: "T + 30s", label: "SIP Dialed", highlight: true },
+                  ].map((stage) => (
+                    <div
+                      key={stage.time}
+                      className={`rounded-xl border px-3.5 py-2.5 ${
+                        stage.highlight
+                          ? "border-[#F45B2A]/60 bg-[#F45B2A] text-white"
+                          : "border-white/10 bg-white/[0.06] text-[#F7F6F2]"
+                      }`}
+                    >
+                      <div
+                        className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
+                          stage.highlight ? "text-[#FCE9DF]" : "text-[#F45B2A]"
+                        }`}
+                      >
+                        {stage.time}
+                      </div>
+                      <div className="mt-0.5 text-xs font-semibold">{stage.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Step 04 — Qualified & handed off (5 cols) */}
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#E5E3DB] bg-white p-6 md:col-span-5">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
+                      STEP 04
+                    </span>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                      <Flame className="h-4 w-4" />
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-[#202310]">
+                    Qualified &amp; handed off
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#73756D]">
+                    Scores buyer intent, sends the brochure on WhatsApp mid-call, logs transcript, and alerts your sales team.
+                  </p>
+                </div>
+
+                <div className="mt-6 grid grid-cols-3 gap-2">
+                  {[
+                    { k: "Score", v: "HOT 95" },
+                    { k: "Brochure", v: "WhatsApp" },
+                    { k: "Action", v: "Visit Set" },
+                  ].map((out) => (
+                    <div
+                      key={out.k}
+                      className="rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-2.5 py-2.5 text-center"
+                    >
+                      <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#73756D]">
+                        {out.k}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[11px] font-semibold text-[#202310]">
+                        {out.v}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 04 // SAMPLE CALL */}
-        <section id="sample-call" className="relative">
+        {/* 04 // SAMPLE CALL — clean frameless AI Robot <-> Human call showcase */}
+        <section id="sample-call" className="relative scroll-mt-24 bg-[#F7F6F2]">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
+            <h2 className="text-center font-display text-3xl font-extrabold tracking-[-0.035em] text-[#202310] sm:text-4xl">
+              Sample Call<span className="text-[#F45B2A]">.</span>
+            </h2>
 
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
-            <div className="grid items-center gap-10 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-                  04 // Sample Call
-                </div>
-                <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
-                  Natural Hinglish. Grounded answers.
-                </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#73756D]">
-                  OrbitAI uses Silero VAD, Sarvam saaras:v3 (codemix), and bulbul:v3 to speak concisely with Indian homebuyers—answering strictly from your verified project facts in PostgreSQL.
-                </p>
-
-                <ul className="mt-6 space-y-2.5 text-[13.5px] text-[#202310]">
-                  {[
-                    "Discloses call recording in the opening line",
-                    "Captures BHK, budget, purpose & preferred visit slot",
-                    "Sends WhatsApp PDF brochure & Maps pin mid-call",
-                    "Instant opt-out detection stops future calls",
-                  ].map((line) => (
-                    <li key={line} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#FCE9DF] text-[#F45B2A]">
-                        <Check className="h-3 w-3" strokeWidth={2.5} />
-                      </span>
-                      {line}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    href="/demo"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#202310] px-5 py-2.5 text-[13px] font-semibold text-[#F7F6F2] transition hover:bg-[#14160a]"
-                  >
-                    <Play className="h-3 w-3 fill-[#F45B2A] text-[#F45B2A]" />
-                    Run live browser call
-                  </Link>
-                  <Link
-                    href="/dashboard/leads"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-4 py-2.5 text-[13px] font-medium text-[#202310] transition hover:border-[#202310]/30"
-                  >
-                    Open leads console
-                    <ArrowRight className="h-3.5 w-3.5 text-[#73756D]" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Flat Editorial Call Log */}
-              <div className="lg:col-span-7">
-                <div className="overflow-hidden rounded-xl border border-[#E5E3DB] bg-white">
-                  <div className="flex items-center justify-between border-b border-[#E5E3DB] bg-[#F7F6F2] px-5 py-3.5">
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex h-2 w-2 rounded-full bg-[#F45B2A]" />
-                      <span className="font-mono text-[11px] font-medium text-[#73756D]">
-                        call_sip-aarav-001 · OUTBOUND_SIP
-                      </span>
-                    </div>
-                    <span className="rounded-full bg-[#FCE9DF] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#F45B2A] tabular-nums">
-                      HOT · 95/100
-                    </span>
-                  </div>
-
-                  <div className="space-y-4 p-5 sm:p-6">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <div className="font-display text-sm font-semibold text-[#202310]">
-                          Aarav Mehta
-                        </div>
-                        <div className="font-mono text-[11.5px] text-[#73756D]">
-                          +91 98110 00101 · Meta Lead Ad · 01:58
-                        </div>
-                      </div>
-                      <span className="rounded-md border border-[#E5E3DB] bg-[#F7F6F2] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[#202310]">
-                        VISIT_BOOKED
-                      </span>
-                    </div>
-
-                    {/* Flat minimal waveform */}
-                    <div className="flex h-11 items-center justify-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] px-4">
-                      {[16, 28, 22, 46, 30, 38, 18, 34, 52, 26, 38, 22, 44, 28, 18, 32, 24, 36, 18, 28].map(
-                        (h, i) => (
-                          <span
-                            key={i}
-                            className={`w-1 rounded-full ${
-                              i % 3 === 0 ? "bg-[#F45B2A]" : "bg-[#202310]/20"
-                            }`}
-                            style={{ height: `${h}%` }}
-                          />
-                        )
-                      )}
-                    </div>
-
-                    <div className="space-y-2.5 text-[13px] leading-snug">
-                      <div className="rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] px-4 py-3 text-[#202310]">
-                        <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F45B2A]">
-                          Riya AI
-                        </span>
-                        Namaste Aarav ji, main Riya bol rahi hoon Skyline Properties se. Ye call quality ke liye record ki ja rahi hai. Kya aap 2 BHK ya 3 BHK dekh rahe hain?
-                      </div>
-                      <div className="ml-6 rounded-lg bg-[#202310] px-4 py-3 text-[#F7F6F2]">
-                        <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#FCE9DF]">
-                          Buyer
-                        </span>
-                        Self-use ke liye 3 BHK dekh raha hoon, budget 1.2 Cr hai. Saturday 4 PM site visit confirm kar do.
-                      </div>
-                      <div className="rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] px-4 py-3 text-[#202310]">
-                        <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F45B2A]">
-                          Riya AI
-                        </span>
-                        Bilkul! Emerald Enclave mein 3 BHK 1.15 Cr se start hai. Saturday 4 PM visit book kar diya hai aur brochure WhatsApp bhej rahi hoon.
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2.5 pt-1">
-                      {[
-                        { label: "Config", value: "3 BHK" },
-                        { label: "Budget", value: "1.2 Cr" },
-                        { label: "Visit slot", value: "Sat 4:00 PM" },
-                      ].map((t) => (
-                        <div
-                          key={t.label}
-                          className="rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] px-3 py-2"
-                        >
-                          <div className="font-mono text-[9.5px] uppercase tracking-wider text-[#73756D]">
-                            {t.label}
-                          </div>
-                          <div className="mt-0.5 text-xs font-semibold text-[#202310]">
-                            {t.value}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+            <div className="mt-10 sm:mt-14">
+              <SampleCallShowcase audioSrc="/audio/sample-call.mp3" />
             </div>
           </div>
         </section>
@@ -981,47 +980,97 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 06 // BEST FOR / ABOUT */}
-        <section id="about" className="relative">
+        {/* 06 // WHY SPEED WINS — Without OrbitAI vs With OrbitAI */}
+        <section id="about" className="relative scroll-mt-24 bg-[#F7F6F2]">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
+            <div className="mx-auto max-w-2xl text-center">
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#73756D]">
+                06 // Speed to Lead
+              </div>
+              <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.035em] text-[#202310] sm:text-4xl">
+                Every hour you wait, a buyer cools off<span className="text-[#F45B2A]">.</span>
+              </h2>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-[#73756D] sm:text-[15.5px]">
+                Built around one property team&apos;s ad enquiries — turn manual chasing into instant Hinglish qualification.
+              </p>
+            </div>
 
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
-            <div className="grid gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-6">
-                <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-                  06 // Best For &amp; Architecture
+            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6">
+              {/* Left: Manual Follow-Up */}
+              <div className="rounded-2xl border border-[#E5E3DB] bg-white p-7 sm:p-8">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#73756D]">
+                    Manual follow-up
+                  </span>
+                  <span className="rounded-full bg-[#F7F6F2] px-3 py-1 font-mono text-[10.5px] font-medium text-[#73756D]">
+                    4–12 hrs delay
+                  </span>
                 </div>
-                <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
-                  Custom single-company agent today. Expandable later.
-                </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#73756D]">
-                  OrbitAI is built specifically for one residential developer, broker, or project sales team running Meta Ads or Google Ads—not a bloated multi-tenant billing platform. It stays simple, reliable, and cost-effective while keeping clean auth, encryption, and PostgreSQL structure if you ever scale to 10–15+ clients.
-                </p>
+                <h3 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#202310]">
+                  Without OrbitAI
+                </h3>
+
+                <ul className="mt-6 space-y-3.5 text-[14px] leading-relaxed text-[#73756D]">
+                  {[
+                    "Leads sit in spreadsheets until a salesperson checks the sheet",
+                    "Buyers forget filling out the Meta or Google Ads form",
+                    "Team burns hours dialing low-intent and fake enquiries",
+                    "Brochures get sent manually hours later—or forgotten",
+                    "Evening and Sunday enquiries go unanswered until next day",
+                    "Zero structured notes, recordings, or intent scores",
+                  ].map((point) => (
+                    <li key={point} className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F7F6F2] text-[#73756D]"
+                      >
+                        <X className="h-3 w-3" />
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
-                <div className="rounded-xl border border-[#E5E3DB] bg-white p-6">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F45B2A]">
-                    Testing Setup
-                  </div>
-                  <h3 className="mt-2 font-display text-lg font-bold text-[#202310]">
-                    LiveKit Cloud
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#73756D]">
-                    Quick browser /demo calls and initial SIP testing on the free tier with zero server management.
-                  </p>
+              {/* Right: Automated with OrbitAI */}
+              <div className="relative overflow-hidden rounded-2xl border border-[#202310] bg-[#202310] p-7 text-[#F7F6F2] shadow-[0_24px_60px_-34px_rgba(32,35,16,0.65)] sm:p-8">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#F45B2A]/20 blur-3xl"
+                />
+
+                <div className="relative z-10 flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#FCE9DF]">
+                    Instant AI calling
+                  </span>
+                  <span className="rounded-full bg-[#F45B2A] px-3 py-1 font-mono text-[10.5px] font-semibold text-white">
+                    ~30 sec call
+                  </span>
                 </div>
-                <div className="rounded-xl border border-[#202310] bg-[#202310] p-6 text-[#F7F6F2]">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FCE9DF]">
-                    Production Setup
-                  </div>
-                  <h3 className="mt-2 font-display text-lg font-bold">
-                    Self-Hosted VPS
-                  </h3>
-                  <p className="mt-2 text-[13px] leading-relaxed text-[#E5E3DB]/80">
-                    Run LiveKit Server + Docker voice worker on your own VPS for live calls—just swap{" "}
-                    <code className="font-mono text-xs text-white">LIVEKIT_URL</code>.
-                  </p>
-                </div>
+                <h3 className="relative z-10 mt-3 font-display text-xl font-bold tracking-[-0.02em] text-white">
+                  With OrbitAI<span className="text-[#F45B2A]">.</span>
+                </h3>
+
+                <ul className="relative z-10 mt-6 space-y-3.5 text-[14px] leading-relaxed text-[#E5E3DB]/90">
+                  {[
+                    "Enquiry saved to PostgreSQL first, then dialed automatically in ~30s",
+                    "Natural Hinglish call verifies budget, 2/3 BHK fit, and timeline",
+                    "Scores every buyer HOT, WARM, or COLD—sales talks only to serious leads",
+                    "Sends the property brochure on WhatsApp right during the call",
+                    "After-hours leads auto-queue cleanly for 09:00 IST with retry backoff",
+                    "Full transcript, site-visit slot, and optional recording logged live",
+                  ].map((point) => (
+                    <li key={point} className="flex items-start gap-3">
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F45B2A]/20 text-[#F45B2A]"
+                      >
+                        <Check className="h-3 w-3 stroke-[2.5]" />
+                      </span>
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
