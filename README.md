@@ -2,7 +2,7 @@
 
 # Orbit AI - Hinglish Real Estate Voice AI Agent
 
-A single-repo Hinglish Voice AI platform built for Indian real estate teams to call fresh Meta Lead Ad and website enquiries, qualify buyer intent, score hot leads, send WhatsApp brochures, and track metered calling usage.
+A single-repo, single-company Hinglish Voice AI calling agent for Indian real estate teams. When a homebuyer submits a **Meta Lead Ad**, **Google Ads Lead Form**, or website enquiry, Orbit AI saves the lead to PostgreSQL, automatically calls the buyer within ~30 seconds, qualifies intent (`HOT | WARM | COLD`), sends WhatsApp brochures, and tracks internal call usage/costs locally (**no payment gateway**).
 
 ## Built With
 
@@ -46,7 +46,7 @@ A single-repo Hinglish Voice AI platform built for Indian real estate teams to c
 
 ## Platform Overview
 
-Orbit AI is a focused, single-company (non-monorepo, non-multi-tenant) Hinglish Voice AI platform deployed at `orbitai.sultanx.dev`. It connects Meta Lead Ads and website enquiry forms to a real-time LiveKit + Sarvam AI voice worker, logs structured qualification data and transcripts into Neon PostgreSQL, alerts the owner on high-intent leads, and meters call duration in Dodo Payments.
+Orbit AI is a focused, single-company (non-monorepo, non-multi-tenant) custom Hinglish Voice AI calling agent deployed at `orbitai.sultanx.dev` — built for **one** real estate client/business and as a production-grade portfolio project (expandable to multi-tenant SaaS later if scaling to 10–15+ clients). It connects Meta Ads and Google Ads lead forms to a real-time LiveKit + Sarvam AI voice worker (**LiveKit Cloud** for testing, **self-hosted LiveKit VPS** for production), logs structured qualification data and transcripts into Neon PostgreSQL, alerts the owner on high-intent leads, and tracks internal call usage/costs locally.
 
 ### The Problem
 
@@ -74,12 +74,12 @@ Orbit AI separates the **edge web/API control plane** from the **real-time voice
 ## Key Features
 
 - **Shareable Browser Voice Demo (`/demo`):** Lets prospective buyers or builders talk to the Hinglish AI agent directly in the browser before connecting any phone number or SIP trunk.
-- **Meta Lead Ad & Form Webhook (`POST /api/webhooks/meta`):** Accepts leads via Meta `X-Hub-Signature-256` HMAC or per-company `x-api-key`, deduplicates via unique `externalLeadId`, normalizes Indian numbers to E.164 (`+91`), and dispatches outbound SIP calls.
+- **Unified Lead Webhook (`POST /api/webhooks/leads` & `/api/webhooks/meta`):** Accepts Meta Lead Ads, Google Ads Lead Form Extension (`user_column_data` + `google_key`), and website forms. Saves to PostgreSQL first, deduplicates via unique `externalLeadId`, normalizes Indian numbers to E.164 (`+91`), and triggers outbound SIP calls (~30s target) or queues after-hours leads for `09:00 IST`.
 - **TRAI Compliance Guards:** Enforces the **09:00–20:45 IST** calling window, a **7-day enquiry age limit** on manual calls, recorded-call disclosure in the opening line, and immediate opt-out termination.
 - **Natural Hinglish Voice Pipeline:** Combines Silero VAD (prewarmed once per worker), Sarvam `saaras:v3` (`codemix`, `hi-IN`) STT, OpenAI `gpt-4o-mini` with automatic fallback to `sarvam-105b`, and Sarvam `bulbul:v3` (`priya`) TTS.
 - **In-Call Tool Calling:** Executes strongly typed Zod tools during the conversation: `save_lead`, `send_brochure` (WhatsApp Cloud API), and `end_call`.
 - **Deterministic Lead Scoring:** Computes a `0–100` score and ranks every lead as `HOT` (`>= 75`), `WARM` (`>= 40`), or `COLD` (`< 40`), surfacing the highest-priority active lead.
-- **Metered Usage Billing (Dodo Payments):** Rounds call duration up to **30-second (`0.5 min`) pulses**, writes idempotent `UsageRecord` rows, and sends usage events to Dodo Payments (`call.minute`).
+- **Local Usage & Call Cost Tracker (`/dashboard/billing`):** Rounds call duration up to **30-second (`0.5 min`) pulses** and stores `UsageRecord` rows locally in PostgreSQL to estimate API/telephony spend — **no payment gateway / no card charging**.
 - **Owner Authentication & Transactional Email:** Uses Better Auth (email/password plus optional Google & GitHub OAuth) and Resend for welcome emails, password resets, and `HOT` lead alerts.
 - **Owner Dashboard (`/dashboard`):** Provides overview KPIs, best-lead highlight, filterable leads & transcript drawer, property knowledge settings (no redeploy needed), and metered billing views.
 
@@ -250,7 +250,8 @@ WhatsApp Cloud API (`src/agent/whatsapp.ts`), Resend (`src/lib/email/resend.ts`)
 ### Remaining Operational Notes
 
 - **Isolate-Local Demo Rate Limiter:** The bounded in-memory limiter resets per Cloudflare Worker isolate/restart; swap to Cloudflare KV, Durable Objects, or Upstash Redis if you need strict global limits under abuse.
-- **Configure Production Secrets:** Always set `BETTER_AUTH_SECRET`, `DODO_PAYMENTS_WEBHOOK_KEY`, and `ENCRYPTION_KEY` before enabling live paid calling traffic.
+- **No Payment Gateway Required:** Dodo Payments has been removed from the active runtime. Local `UsageRecord` rows track minutes and estimated INR cost internally.
+- **Hybrid LiveKit Deployment:** Use **LiveKit Cloud** for fast browser `/demo` and SIP testing; switch `LIVEKIT_URL` to a **self-hosted LiveKit VPS** for production calls with zero code changes.
 - **Email Verification Policy:** `requireEmailVerification` is currently `false` in `src/lib/auth/auth.ts` for fast owner onboarding; enable it if you open public signup.
 
 ---

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildHinglishPrompt } from "../src/agent/prompt";
 import { sendWhatsAppBrochure } from "../src/agent/whatsapp";
-import { reportCallUsageToDodo } from "../src/lib/billing/dodo";
+import { parseLeadWebhookPayload } from "../src/lib/domain/lead-webhook";
 import {
   getNextIstWindowStart,
   isWithinIstCallingWindow,
@@ -176,21 +176,48 @@ test("sendWhatsAppBrochure skips cleanly when unconfigured or using dummy phone"
   }
 });
 
-test("reportCallUsageToDodo skips cleanly when API key is missing", async () => {
-  const prevKey = process.env.DODO_PAYMENTS_API_KEY;
-  delete process.env.DODO_PAYMENTS_API_KEY;
-  try {
-    const res = await reportCallUsageToDodo({
-      eventId: "call_test_1",
-      minutes: 1.5,
-      roomName: "test_1",
-      direction: "WEB_DEMO",
-    });
-    assert.equal(res.reported, false);
-    assert.equal(res.skipped, true);
-  } finally {
-    if (prevKey !== undefined) process.env.DODO_PAYMENTS_API_KEY = prevKey;
-  }
+test("parseLeadWebhookPayload parses standard Meta/web and Google Ads lead payloads", () => {
+  const std = parseLeadWebhookPayload({
+    externalLeadId: "meta_123",
+    name: "Priya Sharma",
+    phone: "9811000202",
+    source: "meta_lead_ad",
+  });
+  assert.equal(std?.externalLeadId, "meta_123");
+  assert.equal(std?.source, "meta_lead_ad");
+  assert.equal(std?.triggerCall, true);
+
+  const gads = parseLeadWebhookPayload({
+    lead_id: "98765",
+    google_key: "orb_secret",
+    is_test: false,
+    user_column_data: [
+      { column_id: "FULL_NAME", string_value: "Rohan Verma" },
+      { column_id: "PHONE_NUMBER", string_value: "+919811000303" },
+    ],
+  });
+  assert.equal(gads?.externalLeadId, "gads_98765");
+  assert.equal(gads?.name, "Rohan Verma");
+  assert.equal(gads?.phone, "+919811000303");
+  assert.equal(gads?.source, "google_ads");
+  assert.equal(gads?.googleKey, "orb_secret");
+  assert.equal(gads?.triggerCall, true);
+
+  const gadsTest = parseLeadWebhookPayload({
+    lead_id: "111",
+    is_test: true,
+    user_column_data: [{ column_id: "PHONE_NUMBER", string_value: "9811000404" }],
+  });
+  assert.equal(gadsTest?.triggerCall, false);
+  assert.equal(gadsTest?.name, "Property Buyer");
+
+  assert.equal(
+    parseLeadWebhookPayload({
+      lead_id: "222",
+      user_column_data: [{ column_id: "FULL_NAME", string_value: "No Phone" }],
+    }),
+    null
+  );
 });
 
 test("crypto rejects invalid ENCRYPTION_KEY format and missing key on decrypt", () => {
