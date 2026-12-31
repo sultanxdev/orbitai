@@ -1,66 +1,105 @@
-"use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Code2, Globe, Mail, Phone } from "lucide-react";
-import { OrbitLogo } from "@/components/brand/OrbitLogo";
+import { FileText, LayoutDashboard, Phone, Send } from "lucide-react";
+import { OrbitMark } from "@/components/brand/OrbitLogo";
 
 export function FooterSection() {
-  const router = useRouter();
-  const [name, setName] = useState("");
-
-  const handleQuickDemo = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = name.trim();
-    router.push(cleaned ? `/demo?caller=${encodeURIComponent(cleaned)}` : "/demo");
-  };
-
   return (
-    <footer className="relative bg-white py-10 text-[#202310] sm:py-12">
-      {/* Unified 1200px outer container — pipe frame edges align EXACTLY with Navbar, Dashboard, Sections & CTA */}
-      <div className="relative mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
-        <div className="relative overflow-hidden rounded-2xl bg-white">
-          {/* Refined Desktop Pipeline Frame flush inside the 1200px container */}
+    <footer className="relative overflow-hidden bg-[#F7F6F2] pt-8 text-[#202310]">
+      {/* Full-bleed River Wave flowing edge-to-edge across the entire viewport */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 200"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[155px] w-full sm:h-[180px] lg:h-[205px]"
+        fill="none"
+      >
+        <path
+          d="M 0 74 C 180 28, 340 112, 540 68 C 740 24, 930 108, 1160 58 C 1290 30, 1380 48, 1440 62 L 1440 200 L 0 200 Z"
+          fill="#FCE9DF"
+        />
+        <path
+          d="M 0 108 C 210 154, 410 58, 660 102 C 880 142, 1080 68, 1290 104 C 1365 116, 1410 112, 1440 104 L 1440 200 L 0 200 Z"
+          fill="#F45B2A"
+          fillOpacity="0.14"
+        />
+        <path
+          d="M 0 146 C 240 112, 480 172, 740 132 C 980 96, 1200 158, 1440 124 L 1440 200 L 0 200 Z"
+          fill="#F45B2A"
+          fillOpacity="0.12"
+        />
+        <path
+          d="M 0 92 C 220 52, 420 128, 660 88 C 900 48, 1120 124, 1440 80"
+          stroke="#F45B2A"
+          strokeOpacity="0.18"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d="M 0 130 C 260 162, 500 94, 760 126 C 1020 156, 1230 100, 1440 120"
+          stroke="#F45B2A"
+          strokeOpacity="0.14"
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
+        {/* Unified pipe-and-flask footer container (transparent bg so full-bleed river flows behind) */}
+        <div className="relative">
+          {/* Desktop Top Horizontal Pipe Rail (non-scaling strokes keep uniform thickness) */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1120 520"
+            viewBox="0 0 1120 84"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 hidden h-[84px] w-full lg:block"
             fill="none"
           >
-            {/* Outer olive pipe stroke */}
             <path
-              d="M 16 520 L 16 42 Q 16 20 38 20 L 210 20 Q 228 20 228 38 L 228 42 Q 228 58 244 58 L 626 58 Q 644 58 644 40 L 644 36 Q 644 18 662 18 L 728 18 Q 746 18 746 36 L 746 40 Q 746 58 764 58 L 1082 58 Q 1104 58 1104 80 L 1104 196 Q 1104 218 1082 218 L 1060 218 Q 1038 218 1038 240 Q 1038 262 1060 262 L 1082 262 Q 1104 262 1104 284 L 1104 432"
+              d="M 64 84 L 64 38 Q 64 20 82 20 L 236 20 Q 254 20 254 38 Q 254 54 272 54 L 626 54 Q 644 54 644 36 Q 644 18 662 18 L 728 18 Q 746 18 746 36 Q 746 54 764 54 L 1038 54 Q 1056 54 1056 72 L 1056 84"
               stroke="#202310"
               strokeWidth="15"
               strokeLinecap="round"
               strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
             />
-            {/* Glass interior fill */}
             <path
-              d="M 16 520 L 16 42 Q 16 20 38 20 L 210 20 Q 228 20 228 38 L 228 42 Q 228 58 244 58 L 626 58 Q 644 58 644 40 L 644 36 Q 644 18 662 18 L 728 18 Q 746 18 746 36 L 746 40 Q 746 58 764 58 L 1082 58 Q 1104 58 1104 80 L 1104 196 Q 1104 218 1082 218 L 1060 218 Q 1038 218 1038 240 Q 1038 262 1060 262 L 1082 262 Q 1104 262 1104 284 L 1104 432"
-              stroke="#F5F3EE"
+              d="M 64 84 L 64 38 Q 64 20 82 20 L 236 20 Q 254 20 254 38 Q 254 54 272 54 L 626 54 Q 644 54 644 36 Q 644 18 662 18 L 728 18 Q 746 18 746 36 Q 746 54 764 54 L 1038 54 Q 1056 54 1056 72 L 1056 84"
+              stroke="#ECEAE3"
               strokeWidth="10.5"
               strokeLinecap="round"
               strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
             />
-            {/* Orange flowing signal accent on the right pipeline */}
             <path
-              d="M 920 58 L 1082 58 Q 1104 58 1104 80 L 1104 196 Q 1104 218 1082 218 L 1060 218 Q 1038 218 1038 240 Q 1038 262 1060 262 L 1082 262 Q 1104 262 1104 284 L 1104 422"
+              d="M 940 54 L 1038 54 Q 1056 54 1056 72 L 1056 84"
               stroke="#F45B2A"
               strokeWidth="5"
               strokeLinecap="round"
               strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
             />
           </svg>
 
-          {/* Mobile pipe accent rail */}
+          {/* Desktop Left Straight Vertical Pipe down to Conical Flask */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[106px] left-[5.7143%] top-[82px] z-0 hidden w-[15px] -translate-x-1/2 border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:block"
+          />
+
+          {/* Desktop Right Straight Vertical Pipe down to S-Bend */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[268px] left-[94.2857%] top-[82px] z-0 hidden w-[15px] -translate-x-1/2 border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
+          >
+            <div className="h-full w-[5px] bg-[#F45B2A]" />
+          </div>
+
+          {/* Mobile Top Pipe Rail */}
           <svg
             aria-hidden="true"
             viewBox="0 0 420 52"
             preserveAspectRatio="xMidYMin slice"
-            className="pointer-events-none block h-11 w-full lg:hidden"
+            className="pointer-events-none block h-12 w-full lg:hidden"
             fill="none"
           >
             <path
@@ -71,7 +110,7 @@ export function FooterSection() {
             />
             <path
               d="M -10 18 L 316 18 Q 338 18 338 36 Q 338 44 356 44 L 430 44"
-              stroke="#F5F3EE"
+              stroke="#ECEAE3"
               strokeWidth="9.5"
               strokeLinecap="round"
             />
@@ -83,191 +122,263 @@ export function FooterSection() {
             />
           </svg>
 
-          {/* Bottom wavy warm accent band inside the container */}
+          {/* Left conical flask & right pouring flask sit above the full-bleed river */}
+
+          {/* Desktop Left Conical Flask anchored at the very bottom */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 1120 88"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 w-full sm:h-20"
+            viewBox="0 0 100 152"
+            className="pointer-events-none absolute bottom-0 left-[5.7143%] z-20 hidden h-[146px] w-[96px] -translate-x-1/2 lg:block"
             fill="none"
           >
+            <circle cx="50" cy="14" r="5.5" fill="#F45B2A" stroke="#202310" strokeWidth="2.3" />
             <path
-              d="M 0 46 Q 300 78 620 34 T 1120 42 L 1120 88 L 0 88 Z"
-              fill="#FCE9DF"
+              d="M37 42 L63 42 L63 69 L92 143 Q96 150 85 150 L15 150 Q4 150 8 143 L37 69 Z"
+              fill="#F7F6F2"
+              stroke="#202310"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
             />
             <path
-              d="M 0 64 Q 340 28 690 60 T 1120 44 L 1120 88 L 0 88 Z"
+              d="M25 100 Q41 89 56 99 T77 97 L92 143 Q96 150 85 150 L15 150 Q4 150 8 143 Z"
               fill="#F45B2A"
-              fillOpacity="0.18"
+              fillOpacity="0.88"
+            />
+            <path
+              d="M37 42 L63 42 L63 69 L92 143 Q96 150 85 150 L15 150 Q4 150 8 143 L37 69 Z"
+              stroke="#202310"
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="31"
+              y="34"
+              width="38"
+              height="9"
+              rx="4.5"
+              fill="#ECEAE3"
+              stroke="#202310"
+              strokeWidth="2.4"
             />
           </svg>
 
-          {/* Main Content Container cleanly inset inside the pipe frame */}
-          <div className="relative z-20 px-4 pb-8 pt-6 sm:px-6 lg:px-14 lg:pb-10 lg:pt-24">
-        {/* Top Row: Quick Demo Form */}
-        <div className="flex flex-col gap-6 border-b border-[#E5E3DB] pb-12 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.08em] text-[#202310]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              All systems operational
-            </div>
-            <h3 className="font-display text-2xl font-bold tracking-[-0.025em] text-[#202310]">
-              Test OrbitAI on your browser
-            </h3>
-            <p className="mt-1 text-sm text-[#73756D]">
-              Enter your name to launch a 3-minute live Hinglish voice call — no signup needed.
-            </p>
-          </div>
-
-          <form
-            onSubmit={handleQuickDemo}
-            className="flex flex-col gap-2.5 sm:flex-row sm:items-center"
+          {/* Desktop Right S-Bend + Round Pouring Flask anchored at the very bottom */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 152 272"
+            style={{ left: "calc(94.2857% - 104px)" }}
+            className="pointer-events-none absolute bottom-0 z-20 hidden h-[272px] w-[152px] lg:block"
+            fill="none"
           >
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Your name (e.g. Rahul)"
-              aria-label="Your name for demo call"
-              className="w-full rounded-lg border-[1.5px] border-[#202310] bg-white px-4 py-2.5 text-sm text-[#202310] placeholder:text-[#73756D] outline-none shadow-[2px_2px_0_0_#202310] transition focus:border-[#F45B2A] focus:shadow-[2px_2px_0_0_#F45B2A] sm:w-64"
+            {/* S-Bend Pipe connected to right vertical pipe at x=104 */}
+            <path
+              d="M 104 0 L 104 28 Q 104 48 84 48 L 62 48 Q 40 48 40 70 Q 40 92 62 92 L 84 92 Q 104 92 104 112 L 104 156"
+              stroke="#202310"
+              strokeWidth="15"
+              strokeLinecap="butt"
+              strokeLinejoin="round"
             />
-            <button
-              type="submit"
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-[#202310] bg-[#202310] px-5 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#F7F6F2] shadow-[2px_2px_0_0_#F45B2A] transition hover:bg-[#F45B2A] hover:border-[#F45B2A] hover:shadow-[2px_2px_0_0_#202310]"
-            >
-              Launch Demo
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </form>
-        </div>
+            <path
+              d="M 104 0 L 104 28 Q 104 48 84 48 L 62 48 Q 40 48 40 70 Q 40 92 62 92 L 84 92 Q 104 92 104 112 L 104 162"
+              stroke="#ECEAE3"
+              strokeWidth="10.5"
+              strokeLinecap="butt"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 104 0 L 104 28 Q 104 48 84 48 L 62 48 Q 40 48 40 70 Q 40 92 62 92 L 84 92 Q 104 92 104 112 L 104 172"
+              stroke="#F45B2A"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
 
-        {/* Real SaaS 5-Column Directory */}
-        <div className="grid gap-9 py-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {/* Col 1: Brand / About */}
-          <div className="sm:col-span-2 lg:col-span-4">
-            <Link href="/" aria-label="OrbitAI home">
-              <OrbitLogo surface="light" size="md" />
-            </Link>
-            <p className="mt-3 max-w-xs text-[13px] leading-[1.65] text-[#73756D]">
-              A smarter first response to every property enquiry. Custom Hinglish AI calling agent built for Meta &amp; Google Ads residential real estate teams in India.
-            </p>
-            <div className="mt-5 flex items-center gap-2">
-              <Link
-                href="/demo"
-                aria-label="Live Voice Demo"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] text-[#202310] transition hover:border-[#202310] hover:bg-[#202310] hover:text-white"
-              >
-                <Phone className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/dashboard"
-                aria-label="Owner Dashboard"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] text-[#202310] transition hover:border-[#202310] hover:bg-[#202310] hover:text-white"
-              >
-                <Globe className="h-3.5 w-3.5" />
-              </Link>
-              <a
-                href="mailto:hello@orbitai.sultanx.dev"
-                aria-label="Email OrbitAI"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] text-[#202310] transition hover:border-[#202310] hover:bg-[#202310] hover:text-white"
-              >
-                <Mail className="h-3.5 w-3.5" />
-              </a>
-              <a
-                href="#about"
-                aria-label="Architecture"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] text-[#202310] transition hover:border-[#202310] hover:bg-[#202310] hover:text-white"
-              >
-                <Code2 className="h-3.5 w-3.5" />
-              </a>
+            {/* Floating droplets */}
+            <circle cx="38" cy="148" r="4.5" fill="#F7F6F2" stroke="#202310" strokeWidth="2.1" />
+            <circle cx="52" cy="172" r="3" fill="#F45B2A" stroke="#202310" strokeWidth="1.8" />
+
+            {/* Pouring stream flowing down into the bottom wave */}
+            <path
+              d="M 48 194 Q 28 214 31 272"
+              stroke="#F45B2A"
+              strokeWidth="8.5"
+              strokeOpacity="0.82"
+              strokeLinecap="round"
+            />
+
+            {/* Round Flask */}
+            <circle
+              cx="104"
+              cy="224"
+              r="46"
+              fill="#F45B2A"
+              fillOpacity="0.9"
+              stroke="#202310"
+              strokeWidth="2.5"
+            />
+            <rect
+              x="88"
+              y="156"
+              width="32"
+              height="24"
+              fill="#ECEAE3"
+              stroke="#202310"
+              strokeWidth="2.3"
+            />
+            <rect
+              x="80"
+              y="148"
+              width="48"
+              height="10"
+              rx="5"
+              fill="#ECEAE3"
+              stroke="#202310"
+              strokeWidth="2.3"
+            />
+            <rect
+              x="40"
+              y="179"
+              width="28"
+              height="12"
+              rx="4"
+              transform="rotate(-38 54 185)"
+              fill="#ECEAE3"
+              stroke="#202310"
+              strokeWidth="2.3"
+            />
+          </svg>
+
+          {/* Mobile Right Pouring Flask */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 150 156"
+            className="pointer-events-none absolute bottom-0 right-1 z-10 h-[96px] w-[92px] opacity-90 sm:h-[112px] sm:w-[108px] lg:hidden"
+            fill="none"
+          >
+            <path
+              d="M 44 82 Q 26 102 28 156"
+              stroke="#F45B2A"
+              strokeWidth="7.5"
+              strokeOpacity="0.78"
+              strokeLinecap="round"
+            />
+            <circle
+              cx="96"
+              cy="108"
+              r="42"
+              fill="#F45B2A"
+              fillOpacity="0.88"
+              stroke="#202310"
+              strokeWidth="2.4"
+            />
+            <rect x="82" y="44" width="28" height="22" fill="#ECEAE3" stroke="#202310" strokeWidth="2.2" />
+            <rect x="75" y="36" width="42" height="9" rx="4.5" fill="#ECEAE3" stroke="#202310" strokeWidth="2.2" />
+            <rect
+              x="38"
+              y="67"
+              width="24"
+              height="11"
+              rx="3.5"
+              transform="rotate(-38 50 72)"
+              fill="#ECEAE3"
+              stroke="#202310"
+              strokeWidth="2.2"
+            />
+          </svg>
+
+          {/* Footer Content positioned cleanly BETWEEN both flasks */}
+          <div className="relative z-10 px-4 pt-8 sm:px-6 lg:px-40 lg:pt-28">
+            {/* 3-Column Navigation Structure */}
+            <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+              <div className="md:col-span-6">
+                <Link href="/" className="inline-flex items-center gap-3.5">
+                  <OrbitMark className="h-12 w-12 rounded-xl" />
+                  <div>
+                    <div className="font-display text-lg font-bold tracking-[-0.02em] text-[#202310]">
+                      OrbitAI<span className="text-[#F45B2A]">.</span>
+                    </div>
+                    <div className="text-xs font-medium text-[#73756D]">
+                      Hinglish Real Estate Voice AI
+                    </div>
+                  </div>
+                </Link>
+                <p className="mt-4 max-w-sm text-[14px] leading-[1.65] text-[#73756D]">
+                  A smarter first response to every property enquiry. Calling Meta &amp; Google Ads leads automatically in 30 seconds.
+                </p>
+              </div>
+
+              <div className="md:col-span-3">
+                <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
+                  Explore
+                </h4>
+                <ul className="mt-4 space-y-3 text-[14px] font-medium text-[#202310]">
+                  <li>
+                    <a href="#top" className="transition hover:text-[#F45B2A]">
+                      Home
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#capabilities" className="transition hover:text-[#F45B2A]">
+                      Capabilities
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#how-it-works" className="transition hover:text-[#F45B2A]">
+                      How it works
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#faq" className="transition hover:text-[#F45B2A]">
+                      FAQ
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="md:col-span-3">
+                <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
+                  Connect
+                </h4>
+                <ul className="mt-4 space-y-3 text-[14px] font-medium text-[#202310]">
+                  <li>
+                    <Link href="/demo" className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]">
+                      <Phone className="h-4 w-4 text-[#73756D]" />
+                      Live Demo
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/dashboard" className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]">
+                      <LayoutDashboard className="h-4 w-4 text-[#73756D]" />
+                      Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/llms-full.txt" className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]">
+                      <FileText className="h-4 w-4 text-[#73756D]" />
+                      Technical Ref
+                    </Link>
+                  </li>
+                  <li>
+                    <a
+                      href="mailto:hello@orbitai.sultanx.dev"
+                      className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]"
+                    >
+                      <Send className="h-4 w-4 text-[#73756D]" />
+                      Contact
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Orbitai Wordmark sitting BETWEEN both flasks over the flowing river wave */}
+            <div
+              aria-hidden="true"
+              className="mt-16 pb-4 select-none text-center font-display text-[clamp(3.5rem,11.5vw,9.25rem)] font-extrabold leading-[0.86] tracking-[-0.055em] text-[#202310] sm:mt-20 sm:pb-5 lg:mt-24 lg:pb-6"
+            >
+              Orbit<span className="text-[#F45B2A]">ai</span>
             </div>
           </div>
-
-          {/* Col 2: Product */}
-          <div className="lg:col-span-2">
-            <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#202310]">
-              Product
-            </h4>
-            <ul className="mt-3.5 space-y-2.5 text-[13px] text-[#73756D]">
-              <li><a href="#capabilities" className="transition hover:text-[#202310]">Capabilities</a></li>
-              <li><a href="#how-it-works" className="transition hover:text-[#202310]">How it works</a></li>
-              <li><a href="#sample-call" className="transition hover:text-[#202310]">Sample call</a></li>
-              <li><a href="#reliability" className="transition hover:text-[#202310]">Reliability</a></li>
-              <li><a href="#faq" className="transition hover:text-[#202310]">FAQ</a></li>
-            </ul>
-          </div>
-
-          {/* Col 3: Console */}
-          <div className="lg:col-span-2">
-            <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#202310]">
-              Console
-            </h4>
-            <ul className="mt-3.5 space-y-2.5 text-[13px] text-[#73756D]">
-              <li><Link href="/demo" className="transition hover:text-[#202310]">Live Voice Demo</Link></li>
-              <li><Link href="/dashboard" className="transition hover:text-[#202310]">Overview</Link></li>
-              <li><Link href="/dashboard/leads" className="transition hover:text-[#202310]">Leads &amp; Calls</Link></li>
-              <li><Link href="/dashboard/property" className="transition hover:text-[#202310]">Property Data</Link></li>
-              <li><Link href="/dashboard/billing" className="transition hover:text-[#202310]">Usage &amp; Costs</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 4: Architecture & Compliance */}
-          <div className="lg:col-span-2">
-            <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#202310]">
-              Platform
-            </h4>
-            <ul className="mt-3.5 space-y-2.5 text-[13px] text-[#73756D]">
-              <li><Link href="/api/health" className="transition hover:text-[#202310]">API Health</Link></li>
-              <li><Link href="/llms.txt" className="transition hover:text-[#202310]">llms.txt (GEO)</Link></li>
-              <li><Link href="/llms-full.txt" className="transition hover:text-[#202310]">Technical Ref</Link></li>
-              <li><Link href="/login" className="transition hover:text-[#202310]">Owner Sign In</Link></li>
-              <li><Link href="/signup" className="transition hover:text-[#202310]">Create Account</Link></li>
-            </ul>
-          </div>
-
-          {/* Col 5: Calling Hours & Contact */}
-          <div className="lg:col-span-2">
-            <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#202310]">
-              Operations
-            </h4>
-            <ul className="mt-3.5 space-y-2.5 text-[13px] text-[#73756D]">
-              <li>
-                <span className="block font-medium text-[#202310]">Calling Window</span>
-                <span className="font-mono text-[11.5px]">09:00 – 20:45 IST</span>
-              </li>
-              <li>
-                <span className="block font-medium text-[#202310]">After Hours</span>
-                <span className="text-xs">Auto-queued for 09:00 IST</span>
-              </li>
-              <li>
-                <span className="block font-medium text-[#202310]">Region</span>
-                <span className="text-xs">India · en-IN / Hinglish</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Bottom Legal & Meta Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#202310]/12 pt-5">
-          <span className="font-mono text-[11px] text-[#202310]/85">
-            © {new Date().getFullYear()} OrbitAI · Built for residential real estate teams
-          </span>
-          <div className="flex flex-wrap items-center gap-5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#202310]/75">
-            <Link href="/robots.txt" className="hover:text-[#F45B2A]">
-              Robots
-            </Link>
-            <Link href="/sitemap.xml" className="hover:text-[#F45B2A]">
-              Sitemap
-            </Link>
-            <Link href="/llms.txt" className="hover:text-[#F45B2A]">
-              LLMs
-            </Link>
-            <Link href="/api/health" className="hover:text-[#F45B2A]">
-              Status
-            </Link>
-          </div>
-        </div>
-        </div>
         </div>
       </div>
     </footer>
