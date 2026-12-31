@@ -128,3 +128,175 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.35);
 }
+
+/* OrbitAI Footer River & Liquid Pipe Animations */
+@keyframes orbit-river-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes orbit-pipe-pulse {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -280;
+  }
+}
+
+@keyframes orbit-vertical-drip {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(96px);
+  }
+}
+
+@keyframes orbit-sbend-drip {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -88;
+  }
+}
+
+@keyframes orbit-spout-pour {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -42;
+  }
+}
+
+@keyframes orbit-drop-fall {
+  0% {
+    transform: translateY(0) scale(0.55, 0.55);
+    opacity: 0;
+  }
+  18% {
+    transform: translateY(4px) scale(1, 1.05);
+    opacity: 1;
+  }
+  40% {
+    transform: translateY(10px) scale(0.9, 1.25);
+    opacity: 1;
+  }
+  74% {
+    transform: translateY(93px) scale(0.84, 1.32);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(99px) scale(1.25, 0.45);
+    opacity: 0.72;
+  }
+  86%,
+  100% {
+    transform: translateY(101px) scale(0.35, 0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes orbit-drop-ripple {
+  0%,
+  72% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  78% {
+    transform: scale(0.45);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes orbit-bubble-rise {
+  0% {
+    transform: translateY(6px) scale(0.85);
+    opacity: 0.2;
+  }
+  45% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-14px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.orbit-river-slow {
+  animation: orbit-river-drift 18s linear infinite;
+}
+
+.orbit-river-mid {
+  animation: orbit-river-drift 13s linear infinite reverse;
+}
+
+.orbit-river-front {
+  animation: orbit-river-drift 10s linear infinite;
+}
+
+.orbit-pipe-pulse {
+  animation: orbit-pipe-pulse 3.6s linear infinite;
+}
+
+.orbit-vertical-drip {
+  animation: orbit-vertical-drip 1.15s linear infinite;
+}
+
+.orbit-sbend-drip {
+  animation: orbit-sbend-drip 1.35s linear infinite;
+}
+
+.orbit-spout-pour {
+  animation: orbit-spout-pour 0.85s linear infinite;
+}
+
+.orbit-drop-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-drop-fall 2.2s cubic-bezier(0.55, 0.05, 0.78, 0.35) infinite;
+}
+
+.orbit-drop-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-drop-ripple 2.2s ease-out infinite;
+}
+
+.orbit-bubble-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-bubble-rise 2.8s ease-in-out infinite;
+}
+
+.orbit-bubble-rise-delayed {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: orbit-bubble-rise 3.3s ease-in-out 1.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-river-slow,
+  .orbit-river-mid,
+  .orbit-river-front,
+  .orbit-pipe-pulse,
+  .orbit-vertical-drip,
+  .orbit-sbend-drip,
+  .orbit-spout-pour,
+  .orbit-drop-fall,
+  .orbit-drop-ripple,
+  .orbit-bubble-rise,
+  .orbit-bubble-rise-delayed {
+    animation: none;
+  }
+}
