@@ -46,7 +46,6 @@ export async function GET() {
           waPhoneId: profile.waPhoneId ?? "",
           hasWhatsApp: Boolean(profile.waPhoneId && profile.waToken),
           hasWaToken: Boolean(profile.waToken),
-          dodoCustomerId: profile.dodoCustomerId ?? "",
           ratePerMinuteInr: profile.ratePerMinuteInr,
         }
       : null,

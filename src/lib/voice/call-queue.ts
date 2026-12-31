@@ -165,7 +165,6 @@ export async function processDueScheduledCalls(options?: {
           ownerAlertEmail: profile.ownerAlertEmail,
           waPhoneId: profile.waPhoneId,
           waToken: decryptSecret(profile.waToken),
-          dodoCustomerId: profile.dodoCustomerId,
           ratePerMinuteInr: profile.ratePerMinuteInr,
           mode: "sip",
         },

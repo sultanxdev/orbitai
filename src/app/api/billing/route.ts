@@ -11,7 +11,11 @@ export async function GET() {
     prisma.usageRecord.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
-      include: {
+      select: {
+        id: true,
+        minutes: true,
+        amountInr: true,
+        createdAt: true,
         call: {
           select: {
             roomName: true,
@@ -30,12 +34,10 @@ export async function GET() {
 
   return NextResponse.json({
     ratePerMinuteInr: profile?.ratePerMinuteInr ?? Number(process.env.PRICE_PER_MINUTE_INR || 4),
-    dodoConfigured: Boolean(process.env.DODO_PAYMENTS_API_KEY && process.env.DODO_PRODUCT_ID),
-    dodoCustomerId: profile?.dodoCustomerId ?? null,
     totals: {
-      callsBilled: agg._count.id,
+      callsTracked: agg._count.id,
       minutes: Number((agg._sum.minutes ?? 0).toFixed(2)),
-      amountInr: Number((agg._sum.amountInr ?? 0).toFixed(2)),
+      estimatedCostInr: Number((agg._sum.amountInr ?? 0).toFixed(2)),
     },
     records,
   });

@@ -13,7 +13,6 @@ import * as openai from "@livekit/agents-plugin-openai";
 import * as sarvam from "@livekit/agents-plugin-sarvam";
 import * as silero from "@livekit/agents-plugin-silero";
 import { prisma } from "../lib/db/prisma";
-import { reportCallUsageToDodo } from "../lib/billing/dodo";
 import { sendHotLeadAlertEmail } from "../lib/email/resend";
 import { calculateBilledMinutes } from "../lib/domain/time-guard";
 import { decryptSecret } from "../lib/security/crypto";
@@ -126,7 +125,6 @@ export default defineAgent({
       ownerAlertEmail: rawMeta.ownerAlertEmail || null,
       waPhoneId: rawMeta.waPhoneId || null,
       waToken: rawMeta.waToken || null,
-      dodoCustomerId: rawMeta.dodoCustomerId || null,
       ratePerMinuteInr: Number(rawMeta.ratePerMinuteInr || process.env.PRICE_PER_MINUTE_INR || 4),
       mode: rawMeta.mode === "sip" ? "sip" : "web_demo",
     };
@@ -146,7 +144,6 @@ export default defineAgent({
         meta.ownerAlertEmail = profile.ownerAlertEmail;
         meta.waPhoneId = profile.waPhoneId;
         meta.waToken = decryptSecret(profile.waToken);
-        meta.dodoCustomerId = profile.dodoCustomerId;
         meta.ratePerMinuteInr = profile.ratePerMinuteInr;
       }
     } catch (err) {
@@ -284,28 +281,19 @@ export default defineAgent({
         });
 
         const amountInr = Number((billedMinutes * meta.ratePerMinuteInr).toFixed(2));
-        const dodoRes = await reportCallUsageToDodo({
-          eventId: dodoEventId,
-          customerId: meta.dodoCustomerId,
-          minutes: billedMinutes,
-          roomName,
-          direction: call.direction,
-        });
 
         await prisma.usageRecord.upsert({
           where: { callId: call.id },
           update: {
             minutes: billedMinutes,
             amountInr,
-            reportedToDodo: dodoRes.reported,
           },
           create: {
             callId: call.id,
             dodoEventId,
-            customerId: meta.dodoCustomerId,
             minutes: billedMinutes,
             amountInr,
-            reportedToDodo: dodoRes.reported,
+            reportedToDodo: false,
           },
         });
       } catch (err) {

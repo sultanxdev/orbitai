@@ -88,7 +88,6 @@ export async function POST(req: NextRequest) {
         ownerAlertEmail: profile.ownerAlertEmail,
         waPhoneId: profile.waPhoneId,
         waToken: decryptSecret(profile.waToken),
-        dodoCustomerId: profile.dodoCustomerId,
         ratePerMinuteInr: profile.ratePerMinuteInr,
         mode: "sip",
       },

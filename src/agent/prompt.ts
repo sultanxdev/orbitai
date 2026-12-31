@@ -14,7 +14,6 @@ export interface CallMetadata {
   ownerAlertEmail?: string | null;
   waPhoneId?: string | null;
   waToken?: string | null;
-  dodoCustomerId?: string | null;
   ratePerMinuteInr: number;
   mode: "web_demo" | "sip";
 }
