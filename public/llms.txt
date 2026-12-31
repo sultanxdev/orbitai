@@ -1,0 +1,20 @@
+# OrbitAI
+
+> A smarter first response to every property enquiry.
+
+OrbitAI is a custom, single-company Hinglish AI voice calling agent built for Indian residential real estate teams. When a buyer submits a Meta Lead Ad, Google Ads Lead Form, or website enquiry, OrbitAI saves the lead to PostgreSQL, dials the number automatically via LiveKit SIP within ~30 seconds (or queues after-hours enquiries for 09:00 IST), qualifies buyer intent in natural Hinglish, sends a WhatsApp brochure + Google Maps pin, and highlights HOT leads in an owner dashboard.
+
+## Key Links
+
+- [Home](https://orbitai.sultanx.dev/): Overview, workflow, sample call, reliability, architecture, and FAQ
+- [Live Browser Voice Demo](https://orbitai.sultanx.dev/demo): Interactive 3-minute Hinglish browser call sandbox (no phone number required)
+- [Full Technical Reference](https://orbitai.sultanx.dev/llms-full.txt): Detailed architecture, compliance guards, scoring formula, and FAQ
+
+## Core Facts
+
+- **Target audience:** Residential real estate developers, brokers, and project sales teams in India.
+- **Product scope:** Custom single-company AI calling agent (not a multi-tenant billing SaaS; no payment gateway). Internal minutes and estimated INR cost are tracked locally in PostgreSQL.
+- **Lead sources:** Meta Lead Ads (`X-Hub-Signature-256` or `x-api-key`), Google Ads Lead Form Extensions (`user_column_data` + `google_key`), and website enquiry forms.
+- **Voice pipeline:** Silero VAD + Sarvam `saaras:v3` (`hi-IN`, `codemix`) STT + `FallbackAdapter` (`gpt-4o-mini` → `sarvam-105b`) LLM + Sarvam `bulbul:v3` (`priya`) TTS.
+- **Telephony hosting:** LiveKit Cloud for testing; self-hosted LiveKit on VPS for production (swap `LIVEKIT_URL` only).
+- **TRAI compliance:** Strictly calls `09:00–20:45 IST`, enforces 7-day enquiry age limit, discloses recording in the opening line, and immediately marks opt-outs as `NOT_INTERESTED` (`score: 5`, `COLD`) blocking re-dials.

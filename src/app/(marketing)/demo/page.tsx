@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -11,6 +12,15 @@ import {
 import { OrbitLogo } from "@/components/brand/OrbitLogo";
 import { prisma } from "@/lib/db/prisma";
 import { VoiceDemoClient } from "@/components/voice/VoiceDemoClient";
+
+export const metadata: Metadata = {
+  title: "Live Hinglish Voice Demo",
+  description:
+    "Test OrbitAI's Hinglish real estate AI calling agent directly in your browser. Hear live qualification, lead scoring, and WhatsApp brochure triggers.",
+  alternates: {
+    canonical: "/demo",
+  },
+};
 
 export const dynamic = "force-dynamic";
 

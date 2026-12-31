@@ -141,9 +141,68 @@ function CornerTick({ side }: { side: "left" | "right" }) {
   );
 }
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://orbitai.sultanx.dev";
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "OrbitAI",
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      description:
+        "A smarter first response to every property enquiry. Custom Hinglish AI calling agent for Indian real estate teams.",
+      areaServed: { "@type": "Country", name: "India" },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "OrbitAI",
+      inLanguage: "en-IN",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "OrbitAI",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      url: SITE_URL,
+      description:
+        "Custom Hinglish AI calling agent that receives Meta Lead Ads and Google Ads form submissions, saves them to PostgreSQL, dials within 30 seconds, scores HOT/WARM/COLD leads, and sends WhatsApp brochures.",
+      areaServed: "IN",
+      featureList: [
+        "Meta Lead Ads and Google Ads Lead Form webhooks",
+        "30-second outbound Hinglish AI callback",
+        "TRAI 09:00–20:45 IST calling window and opt-out protection",
+        "Deterministic 0–100 HOT/WARM/COLD lead scoring",
+        "WhatsApp Cloud API brochure and Google Maps pin delivery",
+        "LiveKit Cloud testing and self-hosted VPS production support",
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#F7F6F2] text-[#202310] selection:bg-[#FCE9DF] selection:text-[#202310]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+      />
       {/* Sticky Minimal Navbar */}
       <header className="sticky top-0 z-40 border-b border-[#E5E3DB] bg-[#F7F6F2]/95 backdrop-blur-sm">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-5 sm:px-8">

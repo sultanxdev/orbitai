@@ -23,24 +23,70 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://orbitai.sultanx.dev";
+const DEFAULT_TITLE = "OrbitAI — A smarter first response to every property enquiry";
+const DEFAULT_DESCRIPTION =
+  "Custom Hinglish AI calling agent for Indian real estate teams. Meta & Google Ads form leads are saved to PostgreSQL, called within 30 seconds, qualified, and booked for site visits.";
+
 export const metadata: Metadata = {
-  title: "OrbitAI — A smarter first response to every property enquiry",
-  description:
-    "OrbitAI is a custom Hinglish AI calling agent for real estate teams. Meta & Google Ads leads are saved, called within 30 seconds, qualified, and booked for site visits.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://orbitai.sultanx.dev"),
+  metadataBase: new URL(SITE_URL),
+  applicationName: "OrbitAI",
+  title: {
+    default: DEFAULT_TITLE,
+    template: "%s | OrbitAI",
+  },
+  description: DEFAULT_DESCRIPTION,
+  keywords: [
+    "OrbitAI",
+    "real estate AI calling agent",
+    "Hinglish voice AI",
+    "Indian real estate lead qualification",
+    "Meta Lead Ads auto caller",
+    "Google Ads lead form calling agent",
+    "LiveKit voice agent",
+    "Sarvam AI real estate",
+    "WhatsApp brochure automation",
+    "TRAI compliant AI dialer",
+  ],
+  authors: [{ name: "OrbitAI" }],
+  creator: "OrbitAI",
+  publisher: "OrbitAI",
+  category: "Real Estate Technology",
+  alternates: {
+    canonical: "/",
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: "/icon.svg",
+  },
   openGraph: {
-    title: "OrbitAI — A smarter first response to every property enquiry",
-    description:
-      "Qualify property enquiries in natural Hinglish, send WhatsApp brochures, and track hot leads in one clean owner dashboard.",
-    url: "https://orbitai.sultanx.dev",
-    images: ["/meta/twitter-card.jpg"],
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: "OrbitAI",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "OrbitAI — A smarter first response to every property enquiry",
-    description:
-      "Qualify property enquiries in natural Hinglish, send WhatsApp brochures, and track hot leads in one clean owner dashboard.",
-    images: ["/meta/twitter-card.jpg"],
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
+  other: {
+    "geo.region": "IN",
+    "geo.placename": "India",
+    language: "en-IN",
   },
 };
 
@@ -51,7 +97,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-IN"
       className={`${manrope.variable} ${inter.variable} ${geistMono.variable} scroll-smooth`}
     >
       <body className="min-h-screen bg-[#06090f] font-sans text-slate-100 antialiased selection:bg-[#FCE9DF] selection:text-[#202310]">

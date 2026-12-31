@@ -1,0 +1,45 @@
+# OrbitAI — Full Technical & Product Reference (for AI Search & Answer Engines)
+
+> Tagline: A smarter first response to every property enquiry.
+> URL: https://orbitai.sultanx.dev
+
+## What OrbitAI Does
+
+OrbitAI automates first-response phone calls for Indian residential real estate enquiries coming from Meta Lead Ads, Google Ads Lead Form Extensions, and website forms:
+
+1. **Form submitted:** Buyer enters name and phone number on an ad or web form.
+2. **Saved & guard-checked:** `POST /api/webhooks/leads` (or `/api/webhooks/meta`) authenticates the request, normalizes Indian numbers to E.164 (`+91XXXXXXXXXX`), deduplicates retries via unique `externalLeadId`, checks prior `NOT_INTERESTED` opt-out status, and saves the `Lead` to Neon PostgreSQL first.
+3. **30-second auto-callback:** Inside `09:00–20:45 IST` (for enquiries ≤ 7 days old), OrbitAI immediately dispatches an outbound LiveKit SIP call so the buyer's phone rings quickly. Outside IST hours, the lead is automatically queued in `ScheduledCall` for the next `09:00 IST` window.
+4. **Hinglish qualification:** The agent discloses call recording, answers strictly from verified `CompanyProfile` facts (no invented prices, discounts, or EMIs), and uses Zod tools (`save_lead`, `send_brochure`, `end_call`).
+5. **Post-call handoff:** Transcript, summary, optional `.ogg` call recording (LiveKit Egress → R2/S3), and local 30-second pulse usage estimate are stored in PostgreSQL; `HOT` leads trigger a Resend email alert.
+
+## Deterministic Lead Scoring (0–100)
+
+- `VISIT_BOOKED`: +55 · `QUALIFIED`: +30 · `NEW`: +10
+- `visitSlot` provided: +15
+- `budget` provided: +12
+- `bhk` provided: +8
+- `purpose === "self_use"`: +8 · `purpose === "investment"`: +5
+- `brochureSent === true`: +2
+- `NOT_INTERESTED`: overridden to `5` (`COLD`) and excluded from Best Lead ranking
+- Thresholds: `HOT >= 75` · `WARM >= 40` · `COLD < 40`
+
+## Tech Stack
+
+- **Web / API / Dashboard:** Next.js 16.5 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, Cloudflare Workers (`@opennextjs/cloudflare`)
+- **Brand Typography:** Manrope (headings), Inter (UI/body), Geist Mono (technical labels)
+- **Voice Worker:** Node.js 22, `@livekit/agents`, Silero VAD, Sarvam AI (`saaras:v3`, `bulbul:v3`, `sarvam-105b`), OpenAI `gpt-4o-mini`
+- **Database:** Neon PostgreSQL + Prisma 6 (`@prisma/adapter-neon`), 9 models
+- **Auth & Security:** Better Auth, AES-256-GCM encrypted WhatsApp tokens, timing-safe webhook HMAC/`x-api-key`/`google_key` checks, Upstash Redis REST distributed rate limiter (with in-memory fallback)
+- **Integrations:** Meta Lead Ads, Google Ads Lead Forms, Meta WhatsApp Cloud API v22.0, Resend Email, optional Cloudflare R2 / S3 recordings
+
+## Pricing & Payment Gateway Status
+
+OrbitAI does **not** use a payment gateway (no Dodo Payments or card charging). It is a custom single-company real estate calling agent with internal local cost tracking (`UsageRecord` in PostgreSQL). Multi-tenant SaaS billing is deferred until scaling to 10–15+ clients.
+
+## Frequently Asked Questions
+
+- **How do Meta and Google Ads connect?** Both send webhooks to `/api/webhooks/leads` (or `/api/webhooks/meta`), authenticated by `x-api-key`, `google_key`, or Meta `X-Hub-Signature-256`.
+- **Why LiveKit Cloud and self-hosted LiveKit VPS?** LiveKit Cloud speeds up browser `/demo` and initial SIP testing; self-hosted LiveKit on a VPS reduces operating cost in production via a single `LIVEKIT_URL` switch.
+- **How are hallucinations prevented?** Every call hydrates verified project data from PostgreSQL (`CompanyProfile`), forbids markdown/emojis/hidden discounts/fixed EMIs, and routes payment questions to a human sales advisor.
+- **Is it TRAI compliant?** Yes: 09:00–20:45 IST window, 7-day enquiry age limit, opening call-recording disclosure, and instant opt-out suppression.
