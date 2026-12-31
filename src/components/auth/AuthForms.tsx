@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, Flame, Phone } from "lucide-react";
+import { CheckCircle2, Flame } from "lucide-react";
+import { OrbitLogo } from "@/components/brand/OrbitLogo";
 import { authClient } from "@/lib/auth/auth-client";
 
 export interface EnabledSocialProviders {
@@ -34,11 +35,8 @@ function AuthCard({
         />
 
         <div className="relative">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-white">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-emerald-400">
-              <Phone className="h-4 w-4" />
-            </span>
-            Orbit AI
+          <Link href="/" aria-label="OrbitAI home">
+            <OrbitLogo surface="dark" size="md" />
           </Link>
 
           <h2 className="mt-10 text-3xl font-semibold leading-tight tracking-[-0.025em] text-white">
@@ -81,11 +79,8 @@ function AuthCard({
       {/* Right Form Column */}
       <main className="relative flex flex-col items-center justify-center px-4 py-12 sm:px-6 lg:col-span-7">
         <div className="w-full max-w-[420px]">
-          <Link href="/" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-white lg:hidden">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-emerald-400">
-              <Phone className="h-4 w-4" />
-            </span>
-            Orbit AI
+          <Link href="/" className="mb-6 inline-flex lg:hidden" aria-label="OrbitAI home">
+            <OrbitLogo surface="dark" size="md" />
           </Link>
 
           <div className="saas-card rounded-2xl p-7 shadow-2xl sm:p-8">

@@ -6,9 +6,9 @@ import {
   IndianRupee,
   MapPin,
   MessageSquareQuote,
-  Phone,
   ShieldCheck,
 } from "lucide-react";
+import { OrbitLogo } from "@/components/brand/OrbitLogo";
 import { prisma } from "@/lib/db/prisma";
 import { VoiceDemoClient } from "@/components/voice/VoiceDemoClient";
 
@@ -52,11 +52,8 @@ export default async function DemoPage() {
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#06090f]/75 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2 text-[15px] font-semibold tracking-tight text-white">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-emerald-400">
-                <Phone className="h-4 w-4" />
-              </span>
-              Orbit AI
+            <Link href="/" aria-label="OrbitAI home">
+              <OrbitLogo surface="dark" size="md" />
             </Link>
             <span className="hidden h-4 w-px bg-white/[0.1] sm:inline-block" />
             <Link

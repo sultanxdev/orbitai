@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { OrbitMark } from "@/components/brand/OrbitLogo";
 import {
   Building2,
   Clock,
@@ -89,12 +90,10 @@ export function DashboardShell({
       <aside className="flex w-full shrink-0 flex-col border-b border-white/[0.06] bg-[#080d16] md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
         <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-emerald-400">
-              <Phone className="h-4 w-4" />
-            </span>
+            <OrbitMark className="h-8 w-8 rounded-[9px]" bordered />
             <div>
-              <div className="text-sm font-semibold tracking-tight text-white">Orbit AI</div>
-              <div className="text-[11px] text-slate-500">Owner Console</div>
+              <div className="font-display text-sm font-bold tracking-[-0.02em] text-white">OrbitAI</div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Console</div>
             </div>
           </Link>
           <button
@@ -172,7 +171,7 @@ export function DashboardShell({
         {/* Sticky Top Header */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-white/[0.06] bg-[#06090f]/80 px-4 backdrop-blur-xl sm:px-8">
           <div className="flex items-center gap-2 text-sm">
-            <span className="hidden text-slate-500 sm:inline">Orbit AI</span>
+            <span className="hidden text-slate-500 sm:inline">OrbitAI</span>
             <span className="hidden text-slate-600 sm:inline">/</span>
             <span className="font-semibold text-white">{getPageLabel(pathname)}</span>
           </div>

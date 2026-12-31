@@ -1,8 +1,19 @@
 @import "tailwindcss";
 
 @theme inline {
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* OrbitAI Brand System */
+  --color-orbit-olive: #202310;
+  --color-orbit-bg: #F7F6F2;
+  --color-orbit-orange: #F45B2A;
+  --color-orbit-muted: #73756D;
+  --color-orbit-border: #E5E3DB;
+  --color-orbit-soft: #FCE9DF;
+
+  /* Dark Console Surfaces */
   --color-obsidian: #06090f;
   --color-surface: #0b1019;
   --color-surface-elevated: #0f1623;
@@ -23,12 +34,21 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Subtle architectural grid for marketing, demo & auth surfaces */
+/* Subtle architectural grid for dark console, demo & auth surfaces */
 .saas-grid-bg {
   background-image:
     linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 48px 48px;
+}
+
+/* Flat editorial dotted pattern for OrbitAI light brand surfaces */
+.editorial-dots {
+  background-image:
+    radial-gradient(circle, rgba(32, 35, 16, 0.14) 1px, transparent 1px),
+    radial-gradient(circle, rgba(244, 91, 42, 0.24) 1.25px, transparent 1.25px);
+  background-size: 26px 26px, 104px 104px;
+  background-position: 0 0, 13px 13px;
 }
 
 .saas-card {
@@ -67,7 +87,6 @@ body {
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
 }
 
-/* Subtle dark scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
