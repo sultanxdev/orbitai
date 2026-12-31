@@ -10,11 +10,29 @@ function CanyonSunriseIllustration() {
       fill="none"
     >
       <defs>
-        <radialGradient id="orbit-dawn-glow" cx="50%" cy="52%" r="36%">
-          <stop offset="0%" stopColor="#F45B2A" stopOpacity="0.22" />
-          <stop offset="45%" stopColor="#FCE9DF" stopOpacity="0.58" />
+        {/* Soft atmospheric morning glow radiating wide across the valley sky */}
+        <radialGradient id="orbit-dawn-glow" cx="50%" cy="56%" r="44%">
+          <stop offset="0%" stopColor="#F45B2A" stopOpacity="0.34" />
+          <stop offset="32%" stopColor="#FF9B70" stopOpacity="0.28" />
+          <stop offset="65%" stopColor="#FCE9DF" stopOpacity="0.45" />
           <stop offset="100%" stopColor="#F7F6F2" stopOpacity="0" />
         </radialGradient>
+
+        {/* Outer solar corona halo */}
+        <radialGradient id="orbit-sun-corona" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FF8D61" stopOpacity="0.52" />
+          <stop offset="55%" stopColor="#F45B2A" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#F45B2A" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Real luminous rising sun disk gradient */}
+        <linearGradient id="orbit-sun-disk" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#FFF7ED" />
+          <stop offset="38%" stopColor="#FFB088" />
+          <stop offset="78%" stopColor="#F45B2A" />
+          <stop offset="100%" stopColor="#D94214" />
+        </linearGradient>
+
         <radialGradient id="orbit-beacon-glow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#F45B2A" stopOpacity="0.55" />
           <stop offset="100%" stopColor="#F45B2A" stopOpacity="0" />
@@ -24,44 +42,28 @@ function CanyonSunriseIllustration() {
       {/* Warm dawn atmospheric wash radiating into the cream sky */}
       <rect x="0" y="0" width="1440" height="430" fill="url(#orbit-dawn-glow)" />
 
-      {/* Crisp concentric orbital rising sun anchored in the center valley */}
-      <g transform="translate(720, 224)">
-        <circle r="176" stroke="#FCE9DF" strokeWidth="18" strokeOpacity="0.7" />
-        <circle r="144" stroke="#F45B2A" strokeOpacity="0.22" strokeWidth="13" />
-        <circle r="113" stroke="#F45B2A" strokeOpacity="0.48" strokeWidth="14" />
-        <circle r="82" stroke="#F45B2A" strokeWidth="15" />
-        <circle r="50" stroke="#FF8D63" strokeWidth="13" />
-        <circle r="27" fill="#202310" />
-        <circle r="11" fill="#F7F6F2" />
-        {/* Signature tilted thin orbital arc tying back to OrbitAI logo */}
-        <ellipse
-          cx="0"
-          cy="0"
-          rx="126"
-          ry="40"
-          transform="rotate(-14)"
-          stroke="#202310"
-          strokeOpacity="0.1"
-          strokeWidth="2"
-        />
+      {/* Real luminous rising sun with soft corona peeking over the canyon peaks */}
+      <g transform="translate(720, 266)">
+        <circle r="196" fill="url(#orbit-sun-corona)" />
+        <circle r="136" fill="#FCE9DF" fillOpacity="0.42" />
+        <circle r="106" fill="url(#orbit-sun-disk)" />
+        {/* Delicate horizontal morning haze shimmer slicing across lower sun */}
+        <rect x="-150" y="18" width="300" height="8" rx="4" fill="#FCE9DF" fillOpacity="0.34" />
+        <rect x="-126" y="34" width="252" height="5" rx="2.5" fill="#F7F6F2" fillOpacity="0.28" />
       </g>
 
-      {/* Subtle signal darts / birds gliding toward the orbital sunrise */}
-      <g transform="translate(468, 122) rotate(-14)">
-        <path d="M 0 13 L 34 0 L 19 16 L 15 26 Z" fill="#F45B2A" />
-        <path d="M 15 26 L 19 16 L 34 0" stroke="#202310" strokeWidth="1.2" strokeOpacity="0.3" />
-      </g>
+      {/* Minimal distant birds gliding on the right sky */}
       <path
         d="M 930 144 Q 938 136 946 143 Q 954 136 962 144"
         stroke="#202310"
-        strokeOpacity="0.35"
+        strokeOpacity="0.3"
         strokeWidth="2"
         strokeLinecap="round"
       />
       <path
         d="M 964 128 Q 970 122 976 127 Q 982 122 988 128"
         stroke="#202310"
-        strokeOpacity="0.25"
+        strokeOpacity="0.22"
         strokeWidth="1.6"
         strokeLinecap="round"
       />
