@@ -15,7 +15,7 @@ export function FooterSection() {
       {/* Back River Layer 1 (full-bleed, seamlessly looping horizontally) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[142px] overflow-hidden sm:h-[205px] lg:h-[270px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[142px] overflow-hidden sm:h-[205px] lg:h-[286px]"
       >
         <svg
           viewBox="0 0 1440 240"
@@ -53,7 +53,7 @@ export function FooterSection() {
       {/* Front Translucent River Overlay (sits IN FRONT of bottom ~40% of Orbitai so text feels submerged in river) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[56px] overflow-hidden sm:h-[82px] lg:h-[108px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[56px] overflow-hidden sm:h-[82px] lg:h-[118px]"
       >
         <svg
           viewBox="0 0 1440 120"
@@ -115,7 +115,7 @@ export function FooterSection() {
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
             />
-            {/* Animated flowing liquid pulses traveling along the pipe */}
+            {/* Static orange liquid segments along the top pipe */}
             <path
               d="M 64 84 L 64 38 Q 64 20 82 20 L 236 20 Q 254 20 254 38 Q 254 54 272 54 L 626 54 Q 644 54 644 36 Q 644 18 662 18 L 728 18 Q 746 18 746 36 Q 746 54 764 54 L 1038 54 Q 1056 54 1056 72 L 1056 84"
               stroke="#F45B2A"
@@ -123,8 +123,8 @@ export function FooterSection() {
               strokeLinecap="round"
               strokeLinejoin="round"
               strokeDasharray="64 216"
+              strokeDashoffset="-110"
               vectorEffect="non-scaling-stroke"
-              className="orbit-pipe-pulse"
             />
             {/* Continuous orange stream entering the right bend */}
             <path
@@ -143,31 +143,23 @@ export function FooterSection() {
             className="pointer-events-none absolute bottom-[154px] left-[5.7143%] top-[82px] z-10 hidden w-[15px] -translate-x-1/2 overflow-hidden border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
           >
             <div className="relative h-full w-[5px] overflow-hidden">
-              {/* Seamless internal falling orange droplets */}
+              {/* Static orange liquid segments inside left pipe */}
               <div
-                className="orbit-vertical-drip absolute inset-x-0 -top-[96px] bottom-0 opacity-90"
+                className="absolute inset-0 opacity-90"
                 style={{
                   backgroundImage:
-                    "repeating-linear-gradient(to bottom, #F45B2A 0px, #F45B2A 18px, transparent 18px, transparent 96px)",
+                    "repeating-linear-gradient(to bottom, transparent 0px, transparent 42px, #F45B2A 42px, #F45B2A 60px, transparent 60px, transparent 138px)",
                 }}
               />
             </div>
           </div>
 
-          {/* Desktop Right Straight Vertical Pipe with Continuous Falling Stream */}
+          {/* Desktop Right Straight Vertical Pipe with Continuous Orange Stream */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute bottom-[268px] left-[94.2857%] top-[82px] z-10 hidden w-[15px] -translate-x-1/2 overflow-hidden border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
           >
-            <div className="relative h-full w-[5px] overflow-hidden bg-[#F45B2A]">
-              <div
-                className="orbit-vertical-drip absolute -top-[96px] bottom-0 inset-x-0 opacity-85"
-                style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(to bottom, #C8360F 0px, #C8360F 14px, transparent 14px, transparent 48px)",
-                }}
-              />
-            </div>
+            <div className="relative h-full w-[5px] overflow-hidden bg-[#F45B2A]" />
           </div>
 
           {/* Desktop Left Conical Flask + Live Dripping Drop & Surface Ripple */}
@@ -177,13 +169,12 @@ export function FooterSection() {
             className="pointer-events-none absolute bottom-0 left-[5.7143%] z-30 hidden h-[190px] w-[96px] -translate-x-1/2 lg:block"
             fill="none"
           >
-            {/* Falling viscous orange droplet dropping from pipe end into flask liquid */}
+            {/* Static viscous orange droplet suspended right above the flask rim */}
             <path
-              d="M 50 38 C 50 38 44 47 44 51 A 6 6 0 1 0 56 51 C 56 47 50 38 50 38 Z"
+              d="M 50 50 C 50 50 44 59 44 63 A 6 6 0 1 0 56 63 C 56 59 50 50 50 50 Z"
               fill="#E54316"
               stroke="#202310"
               strokeWidth="1.8"
-              className="orbit-drop-fall"
             />
 
             {/* Flask Glass Outline Back */}
@@ -200,18 +191,8 @@ export function FooterSection() {
               fill="#F45B2A"
               fillOpacity="0.9"
             />
-            {/* Surface splash ripple when droplet hits */}
-            <ellipse
-              cx="50"
-              cy="144"
-              rx="16"
-              ry="3.6"
-              stroke="#FCE9DF"
-              strokeWidth="2"
-              className="orbit-drop-ripple"
-            />
-            {/* Rising bubble inside flask */}
-            <circle cx="44" cy="176" r="2.6" fill="#FCE9DF" fillOpacity="0.8" className="orbit-bubble-rise" />
+            {/* Subtle static bubble inside flask */}
+            <circle cx="44" cy="176" r="2.6" fill="#FCE9DF" fillOpacity="0.8" />
             {/* Flask Glass Stroke Front */}
             <path
               d="M37 88 L63 88 L63 115 L92 189 Q96 196 85 196 L15 196 Q4 196 8 189 L37 115 Z"
@@ -262,18 +243,8 @@ export function FooterSection() {
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            {/* Animated dripping pulse along S-bend */}
-            <path
-              d="M 104 0 L 104 28 Q 104 48 84 48 L 62 48 Q 40 48 40 70 Q 40 92 62 92 L 84 92 Q 104 92 104 112 L 104 172"
-              stroke="#C8360F"
-              strokeWidth="4.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeDasharray="18 70"
-              className="orbit-sbend-drip"
-            />
 
-            {/* Floating droplets / bubbles */}
+            {/* Static glass droplets / bubbles */}
             <circle
               cx="38"
               cy="152"
@@ -281,7 +252,6 @@ export function FooterSection() {
               fill="#F7F6F2"
               stroke="#202310"
               strokeWidth="2.1"
-              className="orbit-bubble-rise"
             />
             <circle
               cx="52"
@@ -290,24 +260,15 @@ export function FooterSection() {
               fill="#F45B2A"
               stroke="#202310"
               strokeWidth="1.8"
-              className="orbit-bubble-rise-delayed"
             />
 
-            {/* Animated pouring stream flowing into the river */}
+            {/* Static pouring stream flowing into the river */}
             <path
               d="M 48 194 Q 28 214 31 272"
               stroke="#F45B2A"
               strokeWidth="8.5"
               strokeOpacity="0.86"
               strokeLinecap="round"
-            />
-            <path
-              d="M 48 194 Q 28 214 31 272"
-              stroke="#C8360F"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeDasharray="12 30"
-              className="orbit-spout-pour"
             />
 
             {/* Round Flask */}
@@ -467,12 +428,12 @@ export function FooterSection() {
             </div>
           </div>
 
-          {/* Full-length Orbitai Wordmark (+30% bigger) sandwiched at z-10 BETWEEN back river (z-0) and translucent front river (z-20) */}
+          {/* Full-length Orbitai Wordmark filling cleanly left-to-right between both flasks */}
           <div
             aria-hidden="true"
-            className="relative z-10 -mx-6 mt-16 pb-0 -mb-1.5 sm:mx-0 sm:mt-20 sm:-mb-2 lg:mt-20 lg:px-32 lg:-mb-2.5"
+            className="relative z-10 -mx-6 mt-16 pb-0 -mb-1.5 sm:mx-0 sm:mt-20 sm:-mb-2 lg:mt-20 lg:pl-[116px] lg:pr-[144px] lg:-mb-2.5"
           >
-            <div className="select-none whitespace-nowrap text-center font-display text-[clamp(4.8rem,25.5vw,12rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310] lg:text-[clamp(8rem,12.5vw,13.2rem)]">
+            <div className="select-none whitespace-nowrap text-center font-display text-[clamp(4.8rem,25.5vw,12rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310] lg:text-[clamp(8.4rem,14.5vw,14.8rem)] lg:tracking-[0.04em]">
               Orbit<span className="text-[#F45B2A]">ai</span>
             </div>
           </div>
