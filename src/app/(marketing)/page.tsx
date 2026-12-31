@@ -30,6 +30,7 @@ import {
 import { OrbitLogo, OrbitMark } from "@/components/brand/OrbitLogo";
 import { FaqSection } from "@/components/marketing/FaqSection";
 import { SampleCallShowcase } from "@/components/marketing/SampleCallShowcase";
+import { SetupAndCostsSection } from "@/components/marketing/SetupAndCostsSection";
 import { RibbedCtaSection } from "@/components/marketing/RibbedCtaSection";
 import { FooterSection } from "@/components/marketing/FooterSection";
 import { prisma } from "@/lib/db/prisma";
@@ -1076,7 +1077,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 07 // FAQ — smooth centered editorial accordion */}
+        {/* 07 // SETUP & RUNNING COSTS — full-coverage Bento Grid */}
+        <SetupAndCostsSection />
+
+        {/* 08 // FAQ — smooth centered editorial accordion */}
         <FaqSection items={FAQS} />
 
         {/* 08 // FINAL CTA — Glowing Orange Ribbed Glass Columns */}
