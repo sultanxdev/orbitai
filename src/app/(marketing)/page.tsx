@@ -366,18 +366,16 @@ export default async function HomePage() {
             className="pointer-events-none absolute inset-x-0 -top-16 h-[560px] editorial-dots [mask-image:radial-gradient(ellipse_62%_64%_at_50%_40%,#000_20%,transparent_100%)]"
           />
 
-          {/* Subtle concentric orbital hairline rings behind the headline */}
+          {/* Subtle concentric orbital hairline rings behind the headline (no stray dots over text) */}
           <svg
             aria-hidden="true"
             viewBox="0 0 1200 520"
-            className="pointer-events-none absolute left-1/2 top-[-24px] h-[520px] w-[1200px] -translate-x-1/2 opacity-65"
+            className="pointer-events-none absolute left-1/2 top-[-24px] h-[520px] w-[1200px] -translate-x-1/2 opacity-55"
             fill="none"
           >
-            <circle cx="600" cy="240" r="300" stroke="#E5E3DB" strokeWidth="1" strokeDasharray="3 7" />
-            <circle cx="600" cy="240" r="420" stroke="#E5E3DB" strokeWidth="1" />
-            <circle cx="600" cy="240" r="540" stroke="#E5E3DB" strokeWidth="0.8" strokeOpacity="0.55" />
-            <circle cx="298" cy="146" r="3.5" fill="#F45B2A" />
-            <circle cx="916" cy="134" r="3" fill="#202310" />
+            <circle cx="600" cy="240" r="320" stroke="#E5E3DB" strokeWidth="1" strokeDasharray="3 7" />
+            <circle cx="600" cy="240" r="450" stroke="#E5E3DB" strokeWidth="1" />
+            <circle cx="600" cy="240" r="570" stroke="#E5E3DB" strokeWidth="0.8" strokeOpacity="0.6" />
           </svg>
 
           {/* Balanced clean integration pills on desktop */}
@@ -443,29 +441,49 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Rising Orange Sun Horizon anchored DIRECTLY to the top edge of the dashboard */}
-          <div className="relative mx-auto mt-20 max-w-[1040px] px-4 pb-0 sm:mt-28 sm:px-6 lg:mt-32">
-            {/* Wide atmospheric orange sunrise glow */}
+          {/* Rising Orange Sun Horizon — full viewport width, silky soft bloom */}
+          <div className="relative mt-16 pb-0 sm:mt-20 lg:mt-24">
+            {/* Full-bleed warm horizon wash spanning edge-to-edge on the left & right sides */}
             <div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-[-170px] z-0 h-[440px] w-[1500px] -translate-x-1/2 rounded-full sm:top-[-210px] sm:h-[520px]"
+              className="pointer-events-none absolute inset-x-0 bottom-0 top-[-140px] z-0"
               style={{
                 background:
-                  "radial-gradient(ellipse 52% 62% at 50% 62%, rgba(244, 91, 42, 0.72) 0%, rgba(244, 91, 42, 0.42) 34%, rgba(252, 200, 178, 0.42) 58%, rgba(247, 246, 242, 0) 76%)",
+                  "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, rgba(252, 226, 212, 0.42) 42%, rgba(244, 91, 42, 0.20) 78%, rgba(244, 91, 42, 0.12) 100%)",
               }}
             />
-            {/* Bright glowing sun core right above the dashboard bezel */}
+            {/* Wide atmospheric sunrise halo spanning past viewport edges */}
             <div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-[-110px] z-0 h-[280px] w-[90%] max-w-[920px] -translate-x-1/2 rounded-full blur-[22px] sm:top-[-145px] sm:h-[340px]"
+              className="pointer-events-none absolute left-1/2 top-[-210px] z-0 h-[560px] w-[150vw] min-w-[1600px] -translate-x-1/2 rounded-full blur-[34px] sm:top-[-240px] sm:h-[620px]"
               style={{
                 background:
-                  "radial-gradient(ellipse at 50% 58%, #FF966E 0%, #F45B2A 46%, rgba(244, 91, 42, 0.45) 75%, rgba(244, 91, 42, 0) 100%)",
+                  "radial-gradient(ellipse 52% 58% at 50% 60%, rgba(244, 91, 42, 0.62) 0%, rgba(244, 91, 42, 0.36) 30%, rgba(255, 164, 130, 0.26) 54%, rgba(252, 233, 223, 0.22) 70%, rgba(247, 246, 242, 0) 84%)",
+              }}
+            />
+            {/* Smooth wide sun core right behind the dashboard horizon */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-[-125px] z-0 h-[320px] w-[115vw] max-w-[1380px] -translate-x-1/2 rounded-full blur-[44px] sm:top-[-150px] sm:h-[380px]"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 56%, rgba(255, 152, 112, 0.85) 0%, rgba(244, 91, 42, 0.72) 42%, rgba(244, 91, 42, 0.28) 72%, rgba(244, 91, 42, 0) 100%)",
               }}
             />
 
-            {/* Double-bezel frosted outer shell */}
-            <div className="relative z-10 rounded-t-[24px] border border-b-0 border-white/90 bg-white/65 p-1.5 pb-0 shadow-[0_-16px_64px_-16px_rgba(244,91,42,0.38),0_24px_60px_-28px_rgba(32,35,16,0.20)] backdrop-blur-md sm:p-2 sm:pb-0">
+            {/* Subtle top mask fading the bottom of the sun smoothly into the next section */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-28"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)",
+              }}
+            />
+
+            <div className="relative z-10 mx-auto max-w-[1040px] px-4 sm:px-6">
+              {/* Double-bezel frosted outer shell */}
+              <div className="rounded-t-[24px] border border-b-0 border-white/90 bg-white/70 p-1.5 pb-0 shadow-[0_-14px_60px_-20px_rgba(244,91,42,0.34),0_24px_60px_-28px_rgba(32,35,16,0.18)] backdrop-blur-md sm:p-2 sm:pb-0">
               <div className="overflow-hidden rounded-t-[18px] border border-b-0 border-[#E5E3DB] bg-[#F7F6F2]">
                 <div className="grid md:grid-cols-[216px_1fr]">
                 {/* Real Dashboard Sidebar */}
@@ -569,7 +587,7 @@ export default async function HomePage() {
                         <div className="text-[11px] text-[#73756D]">
                           {dash.isLive
                             ? "Live metrics synced directly from Neon PostgreSQL."
-                            : "Preview matching your live console — connect DATABASE_URL for live counts."}
+                            : "Real-time overview of Hinglish AI calls, hot buyers, and site visits."}
                         </div>
                       </div>
                       <Link
@@ -720,6 +738,7 @@ export default async function HomePage() {
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
               </div>
             </div>
