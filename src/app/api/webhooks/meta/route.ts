@@ -1,9 +1,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
 import { enqueueScheduledCall } from "@/lib/voice/call-queue";
+import { parseLeadWebhookPayload } from "@/lib/domain/lead-webhook";
 import {
   getNextIstWindowStart,
   isLeadWithinSevenDays,
@@ -11,15 +11,6 @@ import {
   normalizeIndianPhone,
 } from "@/lib/domain/time-guard";
 import { decryptSecret } from "@/lib/security/crypto";
-
-const webhookSchema = z.object({
-  externalLeadId: z.string().trim().min(1).optional(),
-  name: z.string().trim().min(1),
-  phone: z.string().trim().min(8),
-  source: z.string().trim().optional(),
-  enquiryCreatedAt: z.string().datetime().optional(),
-  triggerCall: z.boolean().optional(),
-});
 
 function timingSafeEquals(aValue: string, bValue: string): boolean {
   const a = Buffer.from(aValue);
@@ -51,6 +42,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const rawBody = await req.text();
+    const rawJson = JSON.parse(rawBody) as unknown;
     const apiKey = req.headers.get("x-api-key")?.trim();
     const metaSig = req.headers.get("x-hub-signature-256");
 
@@ -59,25 +51,31 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Company profile not seeded" }, { status: 500 });
     }
 
+    const parsedLead = parseLeadWebhookPayload(rawJson);
     const authorizedByKey = Boolean(apiKey && timingSafeEquals(apiKey, profile.webhookApiKey));
+    const authorizedByGoogleKey = Boolean(
+      parsedLead?.googleKey && timingSafeEquals(parsedLead.googleKey, profile.webhookApiKey)
+    );
     const authorizedByMeta = verifyMetaSignature(rawBody, metaSig);
 
-    if (!authorizedByKey && !authorizedByMeta) {
+    if (!authorizedByKey && !authorizedByGoogleKey && !authorizedByMeta) {
       return NextResponse.json(
-        { error: "Unauthorized: valid x-api-key or Meta signature required" },
+        { error: "Unauthorized: valid x-api-key, google_key, or Meta signature required" },
         { status: 401 }
       );
     }
 
-    const parsed = webhookSchema.safeParse(JSON.parse(rawBody));
-    if (!parsed.success) {
+    if (!parsedLead) {
       return NextResponse.json(
-        { error: "Invalid lead payload", details: parsed.error.flatten() },
+        {
+          error:
+            "Invalid lead payload. Send { name, phone } or a Google Ads user_column_data webhook payload.",
+        },
         { status: 400 }
       );
     }
 
-    const phone = normalizeIndianPhone(parsed.data.phone);
+    const phone = normalizeIndianPhone(parsedLead.phone);
     if (!phone) {
       return NextResponse.json(
         { error: "Phone must be a valid Indian 10-digit or +91 number" },
@@ -85,17 +83,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (parsed.data.externalLeadId) {
+    if (parsedLead.externalLeadId) {
       const existing = await prisma.lead.findUnique({
-        where: { externalLeadId: parsed.data.externalLeadId },
+        where: { externalLeadId: parsedLead.externalLeadId },
       });
       if (existing) {
         return NextResponse.json({ ok: true, deduplicated: true, leadId: existing.id });
       }
     }
 
-    const enquiryDate = parsed.data.enquiryCreatedAt
-      ? new Date(parsed.data.enquiryCreatedAt)
+    const enquiryDate = parsedLead.enquiryCreatedAt
+      ? new Date(parsedLead.enquiryCreatedAt)
       : new Date();
     const withinSevenDays = isLeadWithinSevenDays(enquiryDate);
 
@@ -104,18 +102,19 @@ export async function POST(req: NextRequest) {
       select: { id: true },
     });
 
+    // Step 1: Always persist the enquiry to PostgreSQL first.
     const lead = await prisma.lead.create({
       data: {
-        externalLeadId: parsed.data.externalLeadId,
-        name: parsed.data.name,
+        externalLeadId: parsedLead.externalLeadId,
+        name: parsedLead.name,
         phone,
-        source: parsed.data.source || "meta_lead_ad",
+        source: parsedLead.source,
         score: 10,
         heat: "COLD",
       },
     });
 
-    const shouldDial = parsed.data.triggerCall !== false;
+    const shouldDial = parsedLead.triggerCall;
     const insideIstWindow = isWithinIstCallingWindow();
 
     if (
@@ -135,6 +134,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         ok: true,
         leadId: lead.id,
+        source: lead.source,
         dialed: false,
         queued: true,
         scheduledCallId: job.id,
@@ -147,6 +147,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         ok: true,
         leadId: lead.id,
+        source: lead.source,
         dialed: false,
         queued: false,
         reason: optedOutExisting
@@ -159,6 +160,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    // Step 2: Immediately trigger outbound AI call after DB save (targets <30s connection).
     const result = await dispatchOutboundSipCall({
       sipTrunkId: profile.sipTrunkId,
       leadId: lead.id,
@@ -180,13 +182,18 @@ export async function POST(req: NextRequest) {
         ownerAlertEmail: profile.ownerAlertEmail,
         waPhoneId: profile.waPhoneId,
         waToken: decryptSecret(profile.waToken),
-        dodoCustomerId: profile.dodoCustomerId,
         ratePerMinuteInr: profile.ratePerMinuteInr,
         mode: "sip",
       },
     });
 
-    return NextResponse.json({ ok: true, leadId: lead.id, dialed: true, roomName: result.roomName });
+    return NextResponse.json({
+      ok: true,
+      leadId: lead.id,
+      source: lead.source,
+      dialed: true,
+      roomName: result.roomName,
+    });
   } catch (err) {
     console.error("[POST /api/webhooks/meta] Error:", err);
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
