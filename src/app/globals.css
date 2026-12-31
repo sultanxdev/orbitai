@@ -87,6 +87,30 @@ body {
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
 }
 
+/* Light editorial input matching OrbitAI brand system */
+.orbit-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #E5E3DB;
+  background-color: #F7F6F2;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: #202310;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.orbit-input::placeholder {
+  color: #73756D;
+}
+
+.orbit-input:focus {
+  background-color: #FFFFFF;
+  border-color: #F45B2A;
+  box-shadow: 0 0 0 3px rgba(244, 91, 42, 0.14);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

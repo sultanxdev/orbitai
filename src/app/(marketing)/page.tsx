@@ -2,21 +2,33 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bot,
+  Building2,
+  CalendarCheck,
   CalendarClock,
   Check,
   ChevronDown,
+  Clock,
+  CreditCard,
+  Crown,
   Database,
   Flame,
   Gauge,
+  IndianRupee,
+  LayoutDashboard,
   MessageSquareText,
   Phone,
   PhoneCall,
   Play,
+  RefreshCw,
   Server,
   ShieldCheck,
+  Timer,
+  TrendingUp,
+  Users,
   Webhook,
 } from "lucide-react";
-import { OrbitLogo } from "@/components/brand/OrbitLogo";
+import { OrbitLogo, OrbitMark } from "@/components/brand/OrbitLogo";
+import { prisma } from "@/lib/db/prisma";
 
 const CAPABILITIES = [
   {
@@ -130,17 +142,6 @@ const FAQS = [
   },
 ];
 
-function CornerTick({ side }: { side: "left" | "right" }) {
-  return (
-    <span
-      aria-hidden
-      className={`pointer-events-none absolute -top-[3px] h-[5px] w-[5px] bg-[#202310] ${
-        side === "left" ? "-left-[3px]" : "-right-[3px]"
-      }`}
-    />
-  );
-}
-
 const SITE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://orbitai.sultanx.dev";
 
 const JSON_LD = {
@@ -196,144 +197,537 @@ const JSON_LD = {
   ],
 };
 
-export default function HomePage() {
+interface HeroDashboardSnapshot {
+  isLive: boolean;
+  totalLeads: number;
+  totalCalls: number;
+  aiCalls: number;
+  demoCalls: number;
+  hotLeads: number;
+  visitsBooked: number;
+  avgDurationSec: number;
+  totalMinutes: number;
+  estimatedCostInr: number;
+  bestLead: {
+    name: string;
+    phone: string;
+    bhk: string | null;
+    budget: string | null;
+    visitSlot: string | null;
+    score: number;
+    heat: string;
+    summary: string | null;
+  } | null;
+}
+
+const SAMPLE_SNAPSHOT: HeroDashboardSnapshot = {
+  isLive: false,
+  totalLeads: 3,
+  totalCalls: 2,
+  aiCalls: 2,
+  demoCalls: 0,
+  hotLeads: 1,
+  visitsBooked: 1,
+  avgDurationSec: 101,
+  totalMinutes: 3.5,
+  estimatedCostInr: 14,
+  bestLead: {
+    name: "Aarav Mehta",
+    phone: "+919811000101",
+    bhk: "3 BHK",
+    budget: "1.2 Cr",
+    visitSlot: "Saturday 4:00 PM",
+    score: 95,
+    heat: "HOT",
+    summary:
+      "Interested in 3 BHK for self-use under 1.2 Cr. Site visit booked for Saturday 4:00 PM. Brochure sent on WhatsApp.",
+  },
+};
+
+async function loadHeroDashboard(): Promise<HeroDashboardSnapshot> {
+  if (!process.env.DATABASE_URL?.trim()) {
+    return SAMPLE_SNAPSHOT;
+  }
+
+  try {
+    const [
+      totalLeads,
+      hotLeads,
+      visitsBooked,
+      totalCalls,
+      aiCalls,
+      demoCalls,
+      callAgg,
+      usageAgg,
+    ] = await Promise.all([
+      prisma.lead.count(),
+      prisma.lead.count({ where: { heat: "HOT" } }),
+      prisma.lead.count({ where: { status: "VISIT_BOOKED" } }),
+      prisma.call.count(),
+      prisma.call.count({ where: { direction: { in: ["OUTBOUND_SIP", "INBOUND_SIP"] } } }),
+      prisma.call.count({ where: { direction: "WEB_DEMO" } }),
+      prisma.call.aggregate({ _avg: { durationSec: true } }),
+      prisma.usageRecord.aggregate({ _sum: { minutes: true, amountInr: true } }),
+    ]);
+
+    if (totalLeads === 0 && totalCalls === 0) {
+      return SAMPLE_SNAPSHOT;
+    }
+
+    // Only expose anonymous aggregate metrics on the public landing page — never real buyer PII.
+    return {
+      isLive: true,
+      totalLeads,
+      totalCalls,
+      aiCalls,
+      demoCalls,
+      hotLeads,
+      visitsBooked,
+      avgDurationSec: Math.round(callAgg._avg.durationSec ?? 0),
+      totalMinutes: Number((usageAgg._sum.minutes ?? 0).toFixed(2)),
+      estimatedCostInr: Number((usageAgg._sum.amountInr ?? 0).toFixed(2)),
+      bestLead: SAMPLE_SNAPSHOT.bestLead,
+    };
+  } catch {
+    return SAMPLE_SNAPSHOT;
+  }
+}
+
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const dash = await loadHeroDashboard();
+  const hotPct = dash.totalLeads > 0 ? Math.round((dash.hotLeads / dash.totalLeads) * 100) : 0;
+  const visitPct = dash.totalLeads > 0 ? Math.round((dash.visitsBooked / dash.totalLeads) * 100) : 0;
+
   return (
     <div className="min-h-screen bg-[#F7F6F2] text-[#202310] selection:bg-[#FCE9DF] selection:text-[#202310]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
       />
-      {/* Sticky Minimal Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#E5E3DB] bg-[#F7F6F2]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-5 sm:px-8">
-          <Link href="/" aria-label="OrbitAI home">
-            <OrbitLogo surface="light" size="md" />
-          </Link>
-
-          <nav className="hidden items-center gap-7 text-[13.5px] font-medium text-[#73756D] md:flex">
-            <a href="#capabilities" className="transition hover:text-[#202310]">
-              Capabilities
-            </a>
-            <a href="#how-it-works" className="transition hover:text-[#202310]">
-              How it works
-            </a>
-            <a href="#sample-call" className="transition hover:text-[#202310]">
-              Sample call
-            </a>
-            <a href="#reliability" className="transition hover:text-[#202310]">
-              Reliability
-            </a>
-            <a href="#about" className="transition hover:text-[#202310]">
-              Best for
-            </a>
-            <a href="#faq" className="transition hover:text-[#202310]">
-              FAQ
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="hidden text-[13px] font-medium text-[#73756D] transition hover:text-[#202310] sm:inline-block"
-            >
-              Sign in
+      {/* Framed Editorial Container — full-bleed sun glow enabled */}
+      <div id="top" className="relative w-full overflow-x-clip bg-[#F7F6F2]">
+        {/* Sticky Floating Pill Navbar */}
+        <header className="pointer-events-none sticky top-0 z-40 px-4 pt-4 sm:px-6">
+          <div className="pointer-events-auto mx-auto flex h-[56px] max-w-[1040px] items-center justify-between rounded-full border border-[#E5E3DB] bg-white/95 px-4 shadow-[0_8px_28px_-14px_rgba(32,35,16,0.12)] backdrop-blur-md sm:px-5">
+            <Link href="/" aria-label="OrbitAI home">
+              <OrbitLogo surface="light" size="sm" />
             </Link>
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#202310] px-4 py-2 text-[13px] font-medium text-[#F7F6F2] transition hover:bg-[#14160a]"
-            >
-              Try live demo
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+
+            <nav className="hidden items-center gap-6 text-[13px] font-medium text-[#73756D] md:flex">
+              <a href="#top" className="relative text-[#202310]">
+                Home
+                <span
+                  aria-hidden
+                  className="absolute -bottom-1.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#F45B2A]"
+                />
+              </a>
+              <a href="#capabilities" className="transition hover:text-[#202310]">
+                Capabilities
+              </a>
+              <a href="#how-it-works" className="transition hover:text-[#202310]">
+                How it works
+              </a>
+              <a href="#sample-call" className="transition hover:text-[#202310]">
+                Sample call
+              </a>
+              <a href="#about" className="transition hover:text-[#202310]">
+                About
+              </a>
+              <a href="#faq" className="transition hover:text-[#202310]">
+                FAQ
+              </a>
+            </nav>
+
+            <div className="flex items-center gap-2.5">
+              <Link
+                href="/login"
+                className="hidden px-2.5 py-1 text-[12.5px] font-medium text-[#73756D] transition hover:text-[#202310] sm:inline-block"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/demo"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#F45B2A] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#e04c1d]"
+              >
+                Try Demo
+                <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Framed Editorial Container */}
-      <div className="mx-auto max-w-[1200px] border-x border-[#E5E3DB] bg-[#F7F6F2]">
-        {/* 01 // HERO */}
-        <section className="relative overflow-hidden px-5 pb-20 pt-5 sm:px-10 sm:pb-28">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
-
-          {/* Flat dotted halftone pattern */}
+        {/* 01 // HERO — Centered Copy + Prominent Rising Orange Sun + Real Dashboard */}
+        <section className="relative overflow-x-clip pt-12 sm:pt-16">
+          {/* Subtle dotted sky pattern */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 editorial-dots [mask-image:radial-gradient(ellipse_62%_65%_at_50%_55%,#000_25%,transparent_100%)]"
+            className="pointer-events-none absolute inset-x-0 -top-16 h-[560px] editorial-dots [mask-image:radial-gradient(ellipse_62%_64%_at_50%_40%,#000_20%,transparent_100%)]"
           />
 
-          {/* Section corner technical labels (Geist Mono) */}
-          <div className="relative flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-            <span>01 // Voice Reception</span>
-            <span className="hidden sm:inline">IN // Residential Real Estate</span>
+          {/* Subtle concentric orbital hairline rings behind the headline */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1200 520"
+            className="pointer-events-none absolute left-1/2 top-[-24px] h-[520px] w-[1200px] -translate-x-1/2 opacity-65"
+            fill="none"
+          >
+            <circle cx="600" cy="240" r="300" stroke="#E5E3DB" strokeWidth="1" strokeDasharray="3 7" />
+            <circle cx="600" cy="240" r="420" stroke="#E5E3DB" strokeWidth="1" />
+            <circle cx="600" cy="240" r="540" stroke="#E5E3DB" strokeWidth="0.8" strokeOpacity="0.55" />
+            <circle cx="298" cy="146" r="3.5" fill="#F45B2A" />
+            <circle cx="916" cy="134" r="3" fill="#202310" />
+          </svg>
+
+          {/* Balanced clean integration pills on desktop */}
+          <div aria-hidden className="pointer-events-none relative mx-auto hidden max-w-[1200px] lg:block">
+            <span className="absolute left-[4%] top-[44px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
+              Meta Lead Ads
+            </span>
+            <span className="absolute right-[4%] top-[44px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
+              Google Ads Forms
+            </span>
+            <span className="absolute left-[2%] top-[198px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+              <PhoneCall className="h-3 w-3 text-[#F45B2A]" />
+              30s SIP Callback
+            </span>
+            <span className="absolute right-[2%] top-[198px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+              <MessageSquareText className="h-3 w-3 text-[#202310]" />
+              WhatsApp Brochure
+            </span>
           </div>
 
-          <div className="relative mx-auto max-w-4xl pb-4 pt-12 text-center sm:pt-16">
-            {/* Capsule badge */}
+          {/* Centered Hero Copy */}
+          <div className="relative z-20 mx-auto max-w-4xl px-5 text-center sm:px-8">
             <Link
               href="/demo"
-              className="inline-flex items-center gap-2.5 rounded-full border border-[#E5E3DB] bg-white p-1 pr-3.5 text-[12px] text-[#73756D] transition hover:border-[#202310]/30"
+              className="inline-flex items-center gap-2.5 rounded-full border border-[#E5E3DB] bg-white p-1 pr-3.5 text-[11.5px] font-medium text-[#202310] shadow-[0_2px_8px_-4px_rgba(32,35,16,0.08)] transition hover:border-[#202310]/30"
             >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#202310] px-2.5 py-0.5 font-medium text-[#F7F6F2]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#202310] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F7F6F2]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
-                Live Demo
+                Live
               </span>
-              <span className="font-medium text-[#202310]">
-                Meta Ads, Google Ads &amp; Site Visits
-              </span>
+              <span>Hinglish Voice AI for Real Estate Teams</span>
               <ArrowRight className="h-3 w-3 text-[#73756D]" />
             </Link>
 
-            {/* Manrope heading — flat orange badge, no gradients or 3D effects */}
-            <h1 className="mx-auto mt-8 max-w-[900px] font-display text-[42px] font-bold leading-[1.04] tracking-[-0.035em] text-[#202310] sm:text-[62px] lg:text-[74px]">
-              A smarter first response
-              <br className="hidden sm:block" />{" "}
-              <span className="mt-1 inline-flex items-center gap-2 sm:gap-3.5">
-                <span className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[12px] bg-[#F45B2A] text-white sm:h-[56px] sm:w-[56px] sm:rounded-[14px]">
-                  <Phone className="h-5 w-5 sm:h-7 sm:w-7" strokeWidth={2.1} />
-                </span>
-                <span>
-                  to every{" "}
-                  <span className="text-[#F45B2A]">property</span>
-                </span>
+            <h1 className="mx-auto mt-6 max-w-[820px] font-display text-[38px] font-bold leading-[1.03] tracking-[-0.04em] text-[#202310] sm:text-[56px] lg:text-[66px]">
+              <span className="block">A smarter first response</span>
+              <span className="block">
+                to every <span className="text-[#F45B2A]">property enquiry.</span>
               </span>
-              <br />
-              <span className="text-[#F45B2A]">enquiry.</span>
             </h1>
 
-            <p className="mx-auto mt-6 max-w-[560px] text-[15px] leading-[1.65] text-[#73756D] sm:text-[16.5px]">
-              OrbitAI is a custom Hinglish AI calling agent built for residential real estate teams. When a buyer submits your Meta or Google Ads form, it saves the lead, calls within 30 seconds, qualifies intent, and books site visits—giving your sales team clear context on every call.
+            <p className="mx-auto mt-5 max-w-[540px] text-[15px] leading-[1.6] text-[#73756D] sm:text-[16.5px]">
+              Save Meta &amp; Google Ads form leads, call automatically within 30 seconds in natural Hinglish, score hot buyers, and book site visits.
             </p>
 
-            {/* Dual flat rounded buttons */}
-            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/demo"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#202310] px-6 py-3 text-[13.5px] font-semibold text-[#F7F6F2] transition hover:bg-[#14160a]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#F45B2A] px-6 py-3 text-[13.5px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(244,91,42,0.85)] transition hover:bg-[#e04c1d]"
               >
-                Try live demo
-                <ArrowRight className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Try Live Demo
               </Link>
-              <a
-                href="#sample-call"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#E5E3DB] bg-white px-6 py-3 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30"
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_2px_8px_-4px_rgba(32,35,16,0.06)] transition hover:border-[#202310]/30"
               >
-                <Play className="h-3 w-3 fill-[#F45B2A] text-[#F45B2A]" />
-                See sample call
+                Open Dashboard
                 <ArrowRight className="h-3.5 w-3.5 text-[#73756D]" />
-              </a>
+              </Link>
             </div>
+          </div>
 
-            <p className="mt-7 font-mono text-[11px] tracking-[0.04em] text-[#73756D]">
-              Built for residential developers · Project sales teams · India
-            </p>
+          {/* Rising Orange Sun Horizon anchored DIRECTLY to the top edge of the dashboard */}
+          <div className="relative mx-auto mt-20 max-w-[1040px] px-4 pb-0 sm:mt-28 sm:px-6 lg:mt-32">
+            {/* Wide atmospheric orange sunrise glow */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-[-170px] z-0 h-[440px] w-[1500px] -translate-x-1/2 rounded-full sm:top-[-210px] sm:h-[520px]"
+              style={{
+                background:
+                  "radial-gradient(ellipse 52% 62% at 50% 62%, rgba(244, 91, 42, 0.72) 0%, rgba(244, 91, 42, 0.42) 34%, rgba(252, 200, 178, 0.42) 58%, rgba(247, 246, 242, 0) 76%)",
+              }}
+            />
+            {/* Bright glowing sun core right above the dashboard bezel */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-[-110px] z-0 h-[280px] w-[90%] max-w-[920px] -translate-x-1/2 rounded-full blur-[22px] sm:top-[-145px] sm:h-[340px]"
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 58%, #FF966E 0%, #F45B2A 46%, rgba(244, 91, 42, 0.45) 75%, rgba(244, 91, 42, 0) 100%)",
+              }}
+            />
+
+            {/* Double-bezel frosted outer shell */}
+            <div className="relative z-10 rounded-t-[24px] border border-b-0 border-white/90 bg-white/65 p-1.5 pb-0 shadow-[0_-16px_64px_-16px_rgba(244,91,42,0.38),0_24px_60px_-28px_rgba(32,35,16,0.20)] backdrop-blur-md sm:p-2 sm:pb-0">
+              <div className="overflow-hidden rounded-t-[18px] border border-b-0 border-[#E5E3DB] bg-[#F7F6F2]">
+                <div className="grid md:grid-cols-[216px_1fr]">
+                {/* Real Dashboard Sidebar */}
+                <aside className="hidden flex-col border-r border-[#E5E3DB] bg-white md:flex">
+                  <div className="flex h-14 items-center gap-2.5 border-b border-[#E5E3DB] px-4">
+                    <OrbitMark className="h-7 w-7 rounded-[8px]" />
+                    <div className="leading-tight">
+                      <div className="font-display text-[13px] font-bold tracking-[-0.02em] text-[#202310]">
+                        OrbitAI
+                      </div>
+                      <div className="font-mono text-[9px] uppercase tracking-wider text-[#73756D]">
+                        Console
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex-1 space-y-1 p-3">
+                    <div className="mb-1 px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
+                      Workspace
+                    </div>
+                    {[
+                      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, active: true },
+                      { href: "/dashboard/leads", label: "Leads & Calls", icon: Users, active: false },
+                      { href: "/dashboard/property", label: "Property Data", icon: Building2, active: false },
+                      { href: "/dashboard/billing", label: "Usage & Costs", icon: CreditCard, active: false },
+                    ].map((item) => (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-medium transition ${
+                          item.active
+                            ? "bg-[#F45B2A] text-white"
+                            : "text-[#73756D] hover:bg-[#F7F6F2] hover:text-[#202310]"
+                        }`}
+                      >
+                        <item.icon className="h-3.5 w-3.5" />
+                        {item.label}
+                      </Link>
+                    ))}
+
+                    <div className="mb-1 mt-4 px-2 font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
+                      Sandbox
+                    </div>
+                    <Link
+                      href="/demo"
+                      className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#73756D] transition hover:bg-[#F7F6F2] hover:text-[#202310]"
+                    >
+                      <Phone className="h-3.5 w-3.5" />
+                      Live Voice Demo
+                    </Link>
+                  </div>
+
+                  <div className="border-t border-[#E5E3DB] p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FCE9DF] text-[10px] font-bold text-[#F45B2A]">
+                        OW
+                      </span>
+                      <div className="min-w-0 leading-tight">
+                        <div className="truncate text-[11px] font-semibold text-[#202310]">
+                          Owner Console
+                        </div>
+                        <div className="truncate font-mono text-[9px] text-[#73756D]">
+                          {dash.isLive ? "Live PostgreSQL" : "Demo snapshot"}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+
+                {/* Real Dashboard Main Area */}
+                <div className="min-w-0 bg-[#F7F6F2]">
+                  {/* Top Bar matching DashboardShell */}
+                  <div className="flex h-14 items-center justify-between gap-2 border-b border-[#E5E3DB] bg-white px-4 sm:px-5">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="hidden text-[#73756D] sm:inline">OrbitAI</span>
+                      <span className="hidden text-[#E5E3DB] sm:inline">/</span>
+                      <span className="font-display font-semibold text-[#202310]">Overview</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DB] bg-[#FCE9DF] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#202310]">
+                        <Clock className="h-3 w-3 text-[#F45B2A]" />
+                        09:00–20:45 IST
+                      </span>
+                      <Link
+                        href="/demo"
+                        className="hidden items-center gap-1 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#202310] transition hover:bg-[#F7F6F2] sm:inline-flex"
+                      >
+                        <Phone className="h-3 w-3 text-[#F45B2A]" />
+                        Test Demo
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Overview Content matching OverviewClient */}
+                  <div className="space-y-4 p-4 sm:p-5">
+                    <div className="flex flex-wrap items-end justify-between gap-2">
+                      <div>
+                        <div className="font-display text-lg font-bold tracking-[-0.02em] text-[#202310]">
+                          Call &amp; Lead Analytics
+                        </div>
+                        <div className="text-[11px] text-[#73756D]">
+                          {dash.isLive
+                            ? "Live metrics synced directly from Neon PostgreSQL."
+                            : "Preview matching your live console — connect DATABASE_URL for live counts."}
+                        </div>
+                      </div>
+                      <Link
+                        href="/dashboard"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#202310] transition hover:border-[#202310]/30"
+                      >
+                        <RefreshCw className="h-3 w-3 text-[#73756D]" />
+                        Open live
+                      </Link>
+                    </div>
+
+                    {/* 6 Real KPI Cards */}
+                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                      {[
+                        {
+                          label: "Total Calls",
+                          value: String(dash.totalCalls),
+                          sub: `${dash.aiCalls} AI SIP · ${dash.demoCalls} web demos`,
+                          icon: PhoneCall,
+                        },
+                        {
+                          label: "Hot Leads",
+                          value: String(dash.hotLeads),
+                          sub: `${hotPct}% of ${dash.totalLeads} total leads`,
+                          icon: Flame,
+                        },
+                        {
+                          label: "Site Visits Booked",
+                          value: String(dash.visitsBooked),
+                          sub: `${visitPct}% visit conversion`,
+                          icon: CalendarCheck,
+                        },
+                        {
+                          label: "Avg Call Duration",
+                          value: `${dash.avgDurationSec}s`,
+                          sub: "180s hard safety cap",
+                          icon: Timer,
+                        },
+                        {
+                          label: "Billed Minutes",
+                          value: `${dash.totalMinutes} min`,
+                          sub: "30-second pulses",
+                          icon: Clock,
+                        },
+                        {
+                          label: "Estimated Call Cost",
+                          value: `₹${dash.estimatedCostInr}`,
+                          sub: "Local cost tracker",
+                          icon: IndianRupee,
+                        },
+                      ].map((kpi) => (
+                        <div
+                          key={kpi.label}
+                          className="rounded-xl border border-[#E5E3DB] bg-white p-3.5 transition hover:border-[#202310]/20"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-medium text-[#73756D]">
+                              {kpi.label}
+                            </span>
+                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#FCE9DF] text-[#F45B2A]">
+                              <kpi.icon className="h-3.5 w-3.5" />
+                            </span>
+                          </div>
+                          <div className="mt-1.5 font-display text-xl font-bold tracking-tight text-[#202310] tabular-nums">
+                            {kpi.value}
+                          </div>
+                          <div className="mt-0.5 truncate text-[10px] text-[#73756D]">
+                            {kpi.sub}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Funnel + Best Lead Strip */}
+                    <div className="grid gap-3 lg:grid-cols-12">
+                      <div className="rounded-xl border border-[#E5E3DB] bg-white p-3.5 lg:col-span-5">
+                        <div className="mb-2.5 flex items-center justify-between text-[11px]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-[#202310]">
+                            <TrendingUp className="h-3.5 w-3.5 text-[#F45B2A]" />
+                            Conversion Funnel
+                          </span>
+                          <span className="font-mono text-[10px] text-[#73756D] tabular-nums">
+                            {dash.totalLeads}→{dash.hotLeads}→{dash.visitsBooked}
+                          </span>
+                        </div>
+                        <div className="space-y-2 text-[10px]">
+                          {[
+                            { label: "Captured", count: dash.totalLeads, pct: 100, color: "bg-[#202310]" },
+                            { label: "Hot Buyers", count: dash.hotLeads, pct: hotPct, color: "bg-[#F45B2A]" },
+                            { label: "Visits Booked", count: dash.visitsBooked, pct: visitPct, color: "bg-[#F45B2A]/60" },
+                          ].map((row) => (
+                            <div key={row.label}>
+                              <div className="flex justify-between text-[#73756D]">
+                                <span>{row.label}</span>
+                                <span className="font-mono text-[#202310] tabular-nums">
+                                  {row.count} ({row.pct}%)
+                                </span>
+                              </div>
+                              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#F7F6F2]">
+                                <div
+                                  className={`h-full rounded-full ${row.color}`}
+                                  style={{ width: `${row.pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-[#E5E3DB] bg-[#202310] p-3.5 text-[#F7F6F2] lg:col-span-7">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#FCE9DF]">
+                            <Crown className="h-3.5 w-3.5 text-[#F45B2A]" />
+                            Best Lead Right Now
+                            <span className="font-mono text-[9px] font-normal uppercase tracking-wider text-[#E5E3DB]/60">
+                              · sample
+                            </span>
+                          </span>
+                          {dash.bestLead && (
+                            <span className="rounded-full bg-[#F45B2A] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-white tabular-nums">
+                              {dash.bestLead.heat} · {dash.bestLead.score}/100
+                            </span>
+                          )}
+                        </div>
+                        {dash.bestLead && (
+                          <div className="mt-2.5">
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <div>
+                                <div className="font-display text-sm font-bold text-white">
+                                  {dash.bestLead.name}
+                                </div>
+                                <div className="font-mono text-[10px] text-[#E5E3DB]/70">
+                                  {dash.bestLead.phone} · {dash.bestLead.bhk || "—"} · {dash.bestLead.budget || "—"}
+                                </div>
+                              </div>
+                              <div className="font-mono text-[10px] font-semibold text-[#FCE9DF]">
+                                {dash.bestLead.visitSlot || "Visit pending"}
+                              </div>
+                            </div>
+                            {dash.bestLead.summary && (
+                              <p className="mt-2 line-clamp-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10.5px] leading-snug text-[#F7F6F2]/90">
+                                {dash.bestLead.summary}
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              </div>
+            </div>
           </div>
         </section>
 
         {/* 02 // CAPABILITIES */}
-        <section id="capabilities" className="relative border-t border-[#E5E3DB]">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section id="capabilities" className="relative mx-auto max-w-[1200px]">
 
           <div className="px-5 py-16 sm:px-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -381,11 +775,9 @@ export default function HomePage() {
         </section>
 
         {/* 03 // HOW IT WORKS */}
-        <section id="how-it-works" className="relative border-t border-[#E5E3DB] bg-white/50">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section id="how-it-works" className="relative bg-white/60">
 
-          <div className="px-5 py-16 sm:px-10">
+          <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-10">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
               03 // How it works
             </div>
@@ -418,9 +810,7 @@ export default function HomePage() {
         </section>
 
         {/* 04 // SAMPLE CALL */}
-        <section id="sample-call" className="relative border-t border-[#E5E3DB]">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section id="sample-call" className="relative mx-auto max-w-[1200px]">
 
           <div className="px-5 py-16 sm:px-10">
             <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -562,11 +952,9 @@ export default function HomePage() {
         </section>
 
         {/* 05 // RELIABILITY */}
-        <section id="reliability" className="relative border-t border-[#E5E3DB] bg-white/50">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section id="reliability" className="relative bg-white/60">
 
-          <div className="px-5 py-16 sm:px-10">
+          <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-10">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
               05 // Reliability &amp; Guardrails
             </div>
@@ -598,9 +986,7 @@ export default function HomePage() {
         </section>
 
         {/* 06 // BEST FOR / ABOUT */}
-        <section id="about" className="relative border-t border-[#E5E3DB]">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section id="about" className="relative mx-auto max-w-[1200px]">
 
           <div className="px-5 py-16 sm:px-10">
             <div className="grid gap-8 lg:grid-cols-12">
@@ -646,9 +1032,7 @@ export default function HomePage() {
         </section>
 
         {/* 07 // FAQ */}
-        <section id="faq" className="relative border-t border-[#E5E3DB] bg-white/50">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section id="faq" className="relative bg-white/60">
 
           <div className="mx-auto max-w-3xl px-5 py-16 sm:px-10">
             <div className="text-center">
@@ -677,9 +1061,7 @@ export default function HomePage() {
         </section>
 
         {/* 08 // FINAL CTA (flat #202310 olive — zero gradients/blur) */}
-        <section className="relative border-t border-[#E5E3DB] px-5 py-16 sm:px-10">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-10">
 
           <div className="rounded-xl bg-[#202310] px-6 py-14 text-center text-[#F7F6F2] sm:px-12">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#FCE9DF]/70">
@@ -711,9 +1093,7 @@ export default function HomePage() {
         </section>
 
         {/* Footer */}
-        <footer className="relative border-t border-[#E5E3DB] px-5 py-10 sm:px-10">
-          <CornerTick side="left" />
-          <CornerTick side="right" />
+        <footer className="relative mx-auto max-w-[1200px] px-5 py-10 sm:px-10">
 
           <div className="flex flex-wrap items-start justify-between gap-8 text-[13px]">
             <div className="max-w-xs">
