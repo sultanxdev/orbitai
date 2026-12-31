@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
+  Clock,
   CreditCard,
   LayoutDashboard,
   LogOut,
@@ -11,13 +13,48 @@ import {
   Users,
 } from "lucide-react";
 
-const NAV_ITEMS = [
+const WORKSPACE_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/leads", label: "Leads & Calls", icon: Users },
   { href: "/dashboard/property", label: "Property Data", icon: Building2 },
   { href: "/dashboard/billing", label: "Usage & Billing", icon: CreditCard },
-  { href: "/demo", label: "Live Voice Demo", icon: Phone },
 ];
+
+function getPageLabel(pathname: string): string {
+  if (pathname === "/dashboard") return "Overview";
+  if (pathname.startsWith("/dashboard/leads")) return "Leads & Calls";
+  if (pathname.startsWith("/dashboard/property")) return "Property Data";
+  if (pathname.startsWith("/dashboard/billing")) return "Usage & Billing";
+  return "Dashboard";
+}
+
+function getInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("") || "O"
+  );
+}
+
+function getIstStatus(): { open: boolean; label: string } {
+  const parts = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date());
+
+  const rawHour = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
+  const hour = rawHour === 24 ? 0 : rawHour;
+  const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+  const total = hour * 60 + minute;
+  const open = total >= 540 && total < 1245;
+  const clock = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} IST`;
+  return { open, label: clock };
+}
 
 export function DashboardShell({
   userEmail,
@@ -32,6 +69,13 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [ist, setIst] = useState<{ open: boolean; label: string } | null>(null);
+
+  useEffect(() => {
+    setIst(getIstStatus());
+    const id = setInterval(() => setIst(getIstStatus()), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   const handleLogout = async () => {
     await onSignOut();
@@ -40,20 +84,34 @@ export function DashboardShell({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#070b14] text-slate-100 md:flex-row">
-      <aside className="flex w-full shrink-0 flex-col border-b border-slate-800 bg-[#0b1120] md:w-60 md:border-b-0 md:border-r">
-        <div className="flex items-center gap-2.5 border-b border-slate-800 px-5 py-4">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
-            <Phone className="h-4 w-4" />
-          </span>
-          <div>
-            <div className="text-sm font-bold text-white">Orbit AI</div>
-            <div className="text-[11px] text-slate-400">Owner Console</div>
-          </div>
+    <div className="flex min-h-screen flex-col bg-[#06090f] text-slate-100 md:flex-row">
+      {/* Sidebar */}
+      <aside className="flex w-full shrink-0 flex-col border-b border-white/[0.06] bg-[#080d16] md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
+        <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-400/25 bg-emerald-500/15 text-emerald-400">
+              <Phone className="h-4 w-4" />
+            </span>
+            <div>
+              <div className="text-sm font-semibold tracking-tight text-white">Orbit AI</div>
+              <div className="text-[11px] text-slate-500">Owner Console</div>
+            </div>
+          </Link>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            aria-label="Sign out"
+            className="rounded-lg border border-white/[0.08] p-2 text-slate-400 hover:bg-white/[0.05] hover:text-white md:hidden"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
 
-        <nav className="flex gap-1 overflow-x-auto p-3 md:flex-1 md:flex-col md:overflow-visible">
-          {NAV_ITEMS.map((item) => {
+        <nav className="flex gap-1 overflow-x-auto p-3 md:flex-1 md:flex-col md:overflow-visible md:p-3.5">
+          <div className="mb-1.5 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 md:block">
+            Workspace
+          </div>
+          {WORKSPACE_NAV.map((item) => {
             const active =
               item.href === "/dashboard"
                 ? pathname === "/dashboard"
@@ -62,35 +120,90 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                className={`group flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition ${
                   active
-                    ? "bg-emerald-500/15 text-emerald-300"
-                    : "text-slate-400 hover:bg-slate-800/70 hover:text-white"
+                    ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
+                    : "border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
                 }`}
               >
-                <item.icon className="h-4 w-4" />
+                <item.icon
+                  className={`h-4 w-4 ${active ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"}`}
+                />
                 {item.label}
               </Link>
             );
           })}
+
+          <div className="mb-1.5 mt-5 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 md:block">
+            Sandbox
+          </div>
+          <Link
+            href="/demo"
+            className="flex shrink-0 items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
+          >
+            <Phone className="h-4 w-4 text-slate-500" />
+            Live Voice Demo
+          </Link>
         </nav>
 
-        <div className="hidden border-t border-slate-800 p-4 md:block">
-          <div className="truncate text-xs font-semibold text-white">{userName}</div>
-          <div className="truncate text-[11px] text-slate-400">{userEmail}</div>
+        <div className="hidden border-t border-white/[0.06] p-4 md:block">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/15 text-xs font-semibold text-emerald-300">
+              {getInitials(userName)}
+            </span>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-semibold text-white">{userName}</div>
+              <div className="truncate text-[11px] text-slate-500">{userEmail}</div>
+            </div>
+          </div>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
-            Sign Out
+            Sign out
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 overflow-x-hidden">
-        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-8">{children}</div>
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Top Header */}
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-white/[0.06] bg-[#06090f]/80 px-4 backdrop-blur-xl sm:px-8">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="hidden text-slate-500 sm:inline">Orbit AI</span>
+            <span className="hidden text-slate-600 sm:inline">/</span>
+            <span className="font-semibold text-white">{getPageLabel(pathname)}</span>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {ist && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium tabular-nums ${
+                  ist.open
+                    ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                    : "border-amber-500/25 bg-amber-500/10 text-amber-300"
+                }`}
+              >
+                <Clock className="h-3 w-3" />
+                <span className="hidden sm:inline">
+                  {ist.open ? "Calling open" : "After hours · queuing"} ·
+                </span>{" "}
+                {ist.label}
+              </span>
+            )}
+            <Link
+              href="/demo"
+              className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/[0.2] hover:bg-white/[0.06] sm:inline-flex"
+            >
+              <Phone className="h-3.5 w-3.5 text-emerald-400" />
+              Test Demo
+            </Link>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-8">{children}</main>
       </div>
     </div>
   );
