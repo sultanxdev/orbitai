@@ -716,11 +716,11 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-10 grid overflow-hidden rounded-xl border border-[#E5E3DB] bg-white sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid overflow-hidden rounded-2xl border border-[#E5E3DB] bg-white sm:grid-cols-2 lg:grid-cols-3">
               {CAPABILITIES.map((cap, idx) => (
                 <div
                   key={cap.code}
-                  className={`border-[#E5E3DB] p-6 sm:p-7 ${
+                  className={`group border-[#E5E3DB] p-6 transition-colors duration-150 hover:bg-[#FAF9F5] sm:p-6 ${
                     idx < 3 ? "lg:border-b" : ""
                   } ${idx % 3 !== 2 ? "lg:border-r" : ""} ${
                     idx < 4 ? "sm:max-lg:border-b" : ""
@@ -728,16 +728,20 @@ export default async function HomePage() {
                     idx < 5 ? "max-sm:border-b" : ""
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#FCE9DF] text-[#F45B2A]">
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#FCE9DF] text-[#F45B2A] transition-colors group-hover:border-[#F45B2A]/40">
                       <cap.icon className="h-4 w-4" />
                     </span>
-                    <span className="font-mono text-[11px] text-[#73756D]">{cap.code}</span>
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                      <h3 className="truncate font-display text-[15px] font-semibold tracking-[-0.015em] text-[#202310]">
+                        {cap.title}
+                      </h3>
+                      <span className="shrink-0 font-mono text-[10.5px] font-medium tabular-nums text-[#73756D]">
+                        {cap.code}
+                      </span>
+                    </div>
                   </div>
-                  <h3 className="mt-5 font-display text-[15.5px] font-semibold tracking-[-0.01em] text-[#202310]">
-                    {cap.title}
-                  </h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-[#73756D]">
+                  <p className="mt-3 text-[13.5px] leading-[1.6] text-[#73756D]">
                     {cap.desc}
                   </p>
                 </div>
