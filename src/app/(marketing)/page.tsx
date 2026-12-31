@@ -1027,15 +1027,19 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 07 // FAQ — clean centered accordion stack */}
+        {/* 07 // FAQ — clean centered editorial accordion stack */}
         <section id="faq" className="relative bg-[#F7F6F2] scroll-mt-24">
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
+          <div className="mx-auto w-full max-w-[1200px] px-6 pb-8 pt-16 sm:px-8 sm:pb-10 sm:pt-20 lg:px-10">
+            <h2 className="mb-8 text-center font-display text-2xl font-bold tracking-[-0.03em] text-[#202310] sm:mb-10 sm:text-3xl">
+              Frequently asked<span className="text-[#F45B2A]">.</span>
+            </h2>
+
             <div className="mx-auto max-w-3xl space-y-3">
               {FAQS.map((item, idx) => (
                 <details
                   key={item.q}
                   open={idx === 0}
-                  className="group rounded-2xl border border-[#E5E3DB] bg-white px-5 py-4 transition-all duration-150 hover:border-[#202310]/20 open:border-[#F45B2A]/45 open:shadow-[0_14px_32px_-22px_rgba(32,35,16,0.22)] sm:px-6 sm:py-5"
+                  className="group rounded-2xl border border-[#E5E3DB] bg-white px-5 py-4 transition-all duration-150 hover:border-[#202310]/25 open:border-[#F45B2A]/45 open:bg-[#FFFEFB] open:shadow-[0_14px_34px_-24px_rgba(32,35,16,0.26)] sm:px-6 sm:py-5"
                 >
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
                     <div className="flex items-start gap-3.5 sm:items-center sm:gap-4">
@@ -1053,7 +1057,7 @@ export default async function HomePage() {
                       <Plus className="h-4 w-4" />
                     </span>
                   </summary>
-                  <div className="mt-3.5 border-t border-[#E5E3DB]/70 pt-3.5 sm:pl-9">
+                  <div className="mt-3.5 border-t border-[#E5E3DB]/70 pt-3.5 pl-7 sm:pl-9">
                     <p className="text-[13.5px] leading-[1.7] text-[#73756D] sm:text-[14px]">
                       {item.a}
                     </p>
@@ -1061,6 +1065,16 @@ export default async function HomePage() {
                 </details>
               ))}
             </div>
+
+            <p className="mt-7 text-center text-[13px] text-[#73756D]">
+              Have a setup question?{" "}
+              <a
+                href="mailto:hello@orbitai.sultanx.dev"
+                className="font-semibold text-[#202310] underline decoration-[#E5E3DB] underline-offset-4 transition hover:text-[#F45B2A] hover:decoration-[#F45B2A]"
+              >
+                hello@orbitai.sultanx.dev
+              </a>
+            </p>
           </div>
         </section>
 

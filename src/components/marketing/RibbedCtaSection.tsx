@@ -4,144 +4,191 @@ function CanyonSunriseIllustration() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 1440 420"
+      viewBox="0 0 1440 430"
       preserveAspectRatio="xMidYMax slice"
-      className="pointer-events-none block h-[220px] w-full sm:h-[300px] lg:h-[380px]"
+      className="pointer-events-none block h-[220px] w-full sm:h-[310px] lg:h-[400px]"
       fill="none"
     >
-      {/* Concentric Orbital Rising Sun in the exact center valley */}
+      <defs>
+        <radialGradient id="orbit-dawn-glow" cx="50%" cy="52%" r="36%">
+          <stop offset="0%" stopColor="#F45B2A" stopOpacity="0.22" />
+          <stop offset="45%" stopColor="#FCE9DF" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#F7F6F2" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="orbit-beacon-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#F45B2A" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#F45B2A" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+
+      {/* Warm dawn atmospheric wash radiating into the cream sky */}
+      <rect x="0" y="0" width="1440" height="430" fill="url(#orbit-dawn-glow)" />
+
+      {/* Crisp concentric orbital rising sun anchored in the center valley */}
       <g transform="translate(720, 224)">
-        <circle r="168" fill="#FCE9DF" fillOpacity="0.45" />
-        <circle r="142" stroke="#F45B2A" strokeOpacity="0.28" strokeWidth="14" />
-        <circle r="112" stroke="#F45B2A" strokeOpacity="0.58" strokeWidth="15" />
-        <circle r="80" stroke="#F45B2A" strokeWidth="15" />
-        <circle r="48" stroke="#FF8D63" strokeWidth="13" />
-        <circle r="26" fill="#202310" />
+        <circle r="176" stroke="#FCE9DF" strokeWidth="18" strokeOpacity="0.7" />
+        <circle r="144" stroke="#F45B2A" strokeOpacity="0.22" strokeWidth="13" />
+        <circle r="113" stroke="#F45B2A" strokeOpacity="0.48" strokeWidth="14" />
+        <circle r="82" stroke="#F45B2A" strokeWidth="15" />
+        <circle r="50" stroke="#FF8D63" strokeWidth="13" />
+        <circle r="27" fill="#202310" />
         <circle r="11" fill="#F7F6F2" />
+        {/* Signature tilted thin orbital arc tying back to OrbitAI logo */}
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="126"
+          ry="40"
+          transform="rotate(-14)"
+          stroke="#202310"
+          strokeOpacity="0.1"
+          strokeWidth="2"
+        />
       </g>
 
-      {/* Minimal orange signal dart gliding across the sky (left of sun) */}
-      <g transform="translate(458, 128) rotate(-14)">
-        <path d="M 0 12 L 32 0 L 18 16 L 14 24 Z" fill="#F45B2A" />
-        <path d="M 14 24 L 18 16 L 32 0" stroke="#202310" strokeWidth="1.2" strokeOpacity="0.35" />
+      {/* Subtle signal darts / birds gliding toward the orbital sunrise */}
+      <g transform="translate(468, 122) rotate(-14)">
+        <path d="M 0 13 L 34 0 L 19 16 L 15 26 Z" fill="#F45B2A" />
+        <path d="M 15 26 L 19 16 L 34 0" stroke="#202310" strokeWidth="1.2" strokeOpacity="0.3" />
       </g>
-
-      {/* Soft Distant Mountain Peaks flanking the rising orbital sun */}
       <path
-        d="M 380 420 L 500 318 L 575 344 L 642 294 L 720 330 L 800 288 L 875 340 L 950 312 L 1080 420 Z"
+        d="M 930 144 Q 938 136 946 143 Q 954 136 962 144"
+        stroke="#202310"
+        strokeOpacity="0.35"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 964 128 Q 970 122 976 127 Q 982 122 988 128"
+        stroke="#202310"
+        strokeOpacity="0.25"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+
+      {/* Far distant hazy mountain range */}
+      <path
+        d="M 350 430 L 478 308 L 548 336 L 634 278 L 720 322 L 812 276 L 888 332 L 966 302 L 1106 430 Z"
         fill="#E5E3DB"
       />
+      {/* Mid distant warm-stone peaks */}
       <path
-        d="M 450 420 L 560 332 L 620 356 L 720 316 L 818 354 L 892 326 L 1000 420 Z"
-        fill="#D6D3C7"
+        d="M 438 430 L 552 326 L 616 352 L 720 308 L 826 350 L 896 322 L 1018 430 Z"
+        fill="#D2CFC3"
       />
 
-      {/* Left Mid Terrace Ridge (stepped canyon geometry) */}
+      {/* Left mid stepped canyon terrace */}
       <path
-        d="M 0 112 L 180 112 L 204 146 L 260 156 L 308 196 L 372 204 L 418 248 L 494 268 L 548 314 L 614 334 L 672 370 L 720 378 L 720 420 L 0 420 Z"
+        d="M 0 110 L 182 110 L 208 148 L 266 156 L 316 198 L 380 208 L 424 252 L 500 274 L 554 318 L 620 340 L 676 374 L 720 384 L 720 430 L 0 430 Z"
+        fill="#393C24"
+      />
+      {/* Right mid stepped canyon terrace */}
+      <path
+        d="M 1440 110 L 1258 110 L 1232 148 L 1174 156 L 1124 198 L 1060 208 L 1016 252 L 940 274 L 886 318 L 820 340 L 764 374 L 720 384 L 720 430 L 1440 430 Z"
         fill="#393C24"
       />
 
-      {/* Right Mid Terrace Ridge (stepped canyon geometry) */}
+      {/* Left canyon strata highlights */}
       <path
-        d="M 1440 112 L 1260 112 L 1236 146 L 1180 156 L 1132 196 L 1068 204 L 1022 248 L 946 268 L 892 314 L 826 334 L 768 370 L 720 378 L 720 420 L 1440 420 Z"
-        fill="#393C24"
-      />
-
-      {/* Left Canyon Highlight Strata Lines */}
-      <path
-        d="M 0 164 L 222 164 L 274 202 L 348 214 L 402 254 L 484 278"
-        stroke="#525638"
-        strokeWidth="6"
+        d="M 0 164 L 222 164 L 278 202 L 352 214 L 408 256 L 490 280"
+        stroke="#565A3B"
+        strokeWidth="5.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M 0 232 L 260 232 L 320 264 L 410 278 L 486 318 L 570 338"
-        stroke="#4B4E33"
+        d="M 0 232 L 264 232 L 324 266 L 414 282 L 490 322 L 574 342"
+        stroke="#4B4F33"
         strokeWidth="5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M 0 302 L 290 302 L 356 326 L 470 342 L 560 368"
-        stroke="#45482F"
+        d="M 0 304 L 296 304 L 364 330 L 478 348 L 566 374"
+        stroke="#42462D"
         strokeWidth="5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Right Canyon Highlight Strata Lines */}
+      {/* Right canyon strata highlights */}
       <path
-        d="M 1440 164 L 1218 164 L 1166 202 L 1092 214 L 1038 254 L 956 278"
-        stroke="#525638"
-        strokeWidth="6"
+        d="M 1440 164 L 1218 164 L 1162 202 L 1088 214 L 1032 256 L 950 280"
+        stroke="#565A3B"
+        strokeWidth="5.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M 1440 232 L 1180 232 L 1120 264 L 1030 278 L 954 318 L 870 338"
-        stroke="#4B4E33"
+        d="M 1440 232 L 1176 232 L 1116 266 L 1026 282 L 950 322 L 866 342"
+        stroke="#4B4F33"
         strokeWidth="5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
-        d="M 1440 302 L 1150 302 L 1084 326 L 970 342 L 880 368"
-        stroke="#45482F"
+        d="M 1440 304 L 1144 304 L 1076 330 L 962 348 L 874 374"
+        stroke="#42462D"
         strokeWidth="5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
-      {/* Left Foreground Deep Olive Cliff Silhouette */}
+      {/* Left foreground deep olive cliff */}
       <path
-        d="M 0 112 L 164 112 L 176 176 L 236 184 L 278 232 L 342 240 L 386 286 L 464 300 L 528 342 L 614 360 L 680 384 L 720 388 L 720 420 L 0 420 Z"
+        d="M 0 110 L 166 110 L 178 176 L 238 186 L 282 234 L 346 244 L 390 290 L 468 304 L 532 346 L 616 364 L 682 388 L 720 392 L 720 430 L 0 430 Z"
+        fill="#202310"
+      />
+      {/* Right foreground deep olive cliff */}
+      <path
+        d="M 1440 110 L 1274 110 L 1262 176 L 1202 186 L 1158 234 L 1094 244 L 1050 290 L 972 304 L 908 346 L 824 364 L 758 388 L 720 392 L 720 430 L 1440 430 Z"
         fill="#202310"
       />
 
-      {/* Right Foreground Deep Olive Cliff Silhouette */}
-      <path
-        d="M 1440 112 L 1276 112 L 1264 176 L 1204 184 L 1162 232 L 1098 240 L 1054 286 L 976 300 L 912 342 L 826 360 L 760 384 L 720 388 L 720 420 L 1440 420 Z"
-        fill="#202310"
-      />
+      {/* Subtle architectural archways carved into left & right cliffs */}
+      <path d="M 274 276 A 24 24 0 0 1 322 276 L 322 308 L 274 308 Z" fill="#13150A" />
+      <path d="M 336 286 A 14 14 0 0 1 364 286 L 364 308 L 336 308 Z" fill="#13150A" />
+      <path d="M 1118 276 A 24 24 0 0 1 1166 276 L 1166 308 L 1118 308 Z" fill="#13150A" />
+      <path d="M 1076 286 A 14 14 0 0 1 1104 286 L 1104 308 L 1076 308 Z" fill="#13150A" />
 
-      {/* Minimalist Architectural Archway on Left Ledge */}
-      <path d="M 278 274 A 24 24 0 0 1 326 274 L 326 302 L 278 302 Z" fill="#14160A" />
-      <path d="M 338 282 A 14 14 0 0 1 366 282 L 366 302 L 338 302 Z" fill="#14160A" />
+      {/* Minimalist warm real-estate lit window accents */}
+      <rect x="294" y="256" width="5" height="9" rx="1" fill="#F45B2A" fillOpacity="0.9" />
+      <rect x="303" y="256" width="5" height="9" rx="1" fill="#FCE9DF" fillOpacity="0.8" />
+      <rect x="1134" y="256" width="5" height="9" rx="1" fill="#F45B2A" fillOpacity="0.9" />
+      <rect x="1143" y="256" width="5" height="9" rx="1" fill="#FCE9DF" fillOpacity="0.8" />
 
-      {/* Minimalist Architectural Archway on Right Ledge */}
-      <path d="M 1114 274 A 24 24 0 0 1 1162 274 L 1162 302 L 1114 302 Z" fill="#14160A" />
-      <path d="M 1074 282 A 14 14 0 0 1 1102 282 L 1102 302 L 1074 302 Z" fill="#14160A" />
-
-      {/* Minimal Trees on Left & Right Canyon Rims */}
-      <g transform="translate(216, 118)" fill="#202310">
-        <rect x="-3" y="20" width="6" height="22" rx="2" />
-        <ellipse cx="0" cy="14" rx="20" ry="11" />
-        <ellipse cx="-11" cy="20" rx="11" ry="7" />
-        <ellipse cx="12" cy="18" rx="12" ry="7" />
+      {/* Minimal olive valley trees perched on canyon rims */}
+      <g transform="translate(216, 114)" fill="#202310">
+        <rect x="-3" y="22" width="6" height="26" rx="2" />
+        <ellipse cx="0" cy="14" rx="22" ry="12" />
+        <ellipse cx="-12" cy="21" rx="12" ry="7" />
+        <ellipse cx="13" cy="19" rx="13" ry="7" />
       </g>
-      <g transform="translate(1224, 118)" fill="#202310">
-        <rect x="-3" y="20" width="6" height="22" rx="2" />
-        <ellipse cx="0" cy="14" rx="20" ry="11" />
-        <ellipse cx="-11" cy="20" rx="11" ry="7" />
-        <ellipse cx="12" cy="18" rx="12" ry="7" />
+      <g transform="translate(1224, 114)" fill="#202310">
+        <rect x="-3" y="22" width="6" height="26" rx="2" />
+        <ellipse cx="0" cy="14" rx="22" ry="12" />
+        <ellipse cx="-12" cy="21" rx="12" ry="7" />
+        <ellipse cx="13" cy="19" rx="13" ry="7" />
+      </g>
+      {/* Secondary smaller ridge shrubs */}
+      <g transform="translate(126, 98)" fill="#202310">
+        <ellipse cx="0" cy="12" rx="14" ry="8" />
+        <ellipse cx="10" cy="14" rx="9" ry="5" />
+      </g>
+      <g transform="translate(1314, 98)" fill="#202310">
+        <ellipse cx="0" cy="12" rx="14" ry="8" />
+        <ellipse cx="-10" cy="14" rx="9" ry="5" />
       </g>
 
-      {/* Subtle Warm Real-Estate Window Dots on Canyon Silhouettes */}
-      <rect x="298" y="256" width="5" height="8" rx="1" fill="#F45B2A" fillOpacity="0.85" />
-      <rect x="1136" y="256" width="5" height="8" rx="1" fill="#F45B2A" fillOpacity="0.85" />
-
-      {/* Tiny Glowing Camp Beacon + Minimal Silhouettes in the Valley Floor */}
-      <g transform="translate(720, 384)">
-        <ellipse cx="0" cy="-2" rx="20" ry="6" fill="#F45B2A" fillOpacity="0.28" />
-        <path d="M 0 -18 C -4 -10 -7 -6 -5 0 L 5 0 C 7 -6 4 -10 0 -18 Z" fill="#F45B2A" />
-        <path d="M 0 -12 C -2 -7 -3 -4 -2 0 L 2 0 C 3 -4 2 -7 0 -12 Z" fill="#FCE9DF" />
-        {/* Left & Right small minimalist figures facing the rising sun */}
-        <circle cx="-26" cy="-14" r="3.5" fill="#F7F6F2" />
-        <path d="M -31 0 C -31 -8 -21 -8 -21 0 Z" fill="#F7F6F2" />
-        <circle cx="28" cy="-12" r="3.2" fill="#F7F6F2" />
-        <path d="M 24 0 C 24 -7 32 -7 32 0 Z" fill="#F7F6F2" />
+      {/* Center valley beacon glow & two tiny silhouettes facing the sunrise */}
+      <g transform="translate(720, 388)">
+        <circle cx="0" cy="-6" r="34" fill="url(#orbit-beacon-glow)" />
+        <path d="M 0 -19 C -4.5 -10 -7.5 -5 -5 0 L 5 0 C 7.5 -5 4.5 -10 0 -19 Z" fill="#F45B2A" />
+        <path d="M 0 -12 C -2 -7 -3.5 -3 -2 0 L 2 0 C 3.5 -3 2 -7 0 -12 Z" fill="#FCE9DF" />
+        <circle cx="-27" cy="-14" r="3.6" fill="#F7F6F2" />
+        <path d="M -32 0 C -32 -8.5 -22 -8.5 -22 0 Z" fill="#F7F6F2" />
+        <circle cx="28" cy="-12" r="3.3" fill="#F7F6F2" />
+        <path d="M 23.5 0 C 23.5 -7.5 32.5 -7.5 32.5 0 Z" fill="#F7F6F2" />
       </g>
     </svg>
   );
@@ -149,33 +196,37 @@ function CanyonSunriseIllustration() {
 
 export function RibbedCtaSection() {
   return (
-    <section className="relative w-full overflow-hidden bg-[#F7F6F2] pt-16 text-center text-[#202310] sm:pt-24">
-      {/* Clean centered headline & dual pill CTAs on warm OrbitAI background */}
+    <section className="relative w-full overflow-hidden bg-[#F7F6F2] pt-14 text-center text-[#202310] sm:pt-20">
+      {/* Crisp Zero-inspired centered headline & dual pill CTAs on warm OrbitAI sky */}
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
-        <h2 className="mx-auto max-w-2xl font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#202310] sm:text-[46px] lg:text-[52px]">
-          Call every property lead
+        <h2 className="mx-auto max-w-2xl font-display text-[32px] font-extrabold leading-[1.06] tracking-[-0.04em] text-[#202310] sm:text-[48px] lg:text-[54px]">
+          First response wins
           <br />
-          in 30 seconds<span className="text-[#F45B2A]">.</span>
+          every property enquiry<span className="text-[#F45B2A]">.</span>
         </h2>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+        <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-7 sm:flex-row sm:gap-3">
           <Link
             href="/demo"
-            className="inline-flex items-center justify-center rounded-full bg-[#202310] px-6 py-2.5 text-[13.5px] font-semibold text-[#F7F6F2] transition hover:bg-[#313519]"
+            className="inline-flex w-full max-w-[240px] items-center justify-center rounded-full bg-[#202310] px-7 py-2.5 text-[13.5px] font-semibold text-[#F7F6F2] shadow-[0_10px_24px_-12px_rgba(32,35,16,0.45)] transition hover:bg-[#313519] sm:w-auto sm:max-w-none"
           >
             Try live demo
           </Link>
           <Link
             href="/dashboard"
-            className="inline-flex items-center justify-center rounded-full border border-[#E5E3DB] bg-white px-6 py-2.5 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30"
+            className="inline-flex w-full max-w-[240px] items-center justify-center rounded-full border border-[#E5E3DB] bg-white px-7 py-2.5 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30 sm:w-auto sm:max-w-none"
           >
             Open dashboard
           </Link>
         </div>
+
+        <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#73756D]">
+          Meta &amp; Google Ads &middot; 09:00&ndash;20:45 IST &middot; 180s safety cap
+        </p>
       </div>
 
-      {/* Full-bleed canyon sunrise landscape */}
-      <div className="relative mt-2 w-full sm:-mt-2">
+      {/* Full-bleed OrbitAI canyon sunrise landscape */}
+      <div className="relative mt-2 w-full sm:-mt-1">
         <CanyonSunriseIllustration />
       </div>
     </section>
