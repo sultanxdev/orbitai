@@ -28,6 +28,8 @@ import {
   Webhook,
 } from "lucide-react";
 import { OrbitLogo, OrbitMark } from "@/components/brand/OrbitLogo";
+import { RibbedCtaSection } from "@/components/marketing/RibbedCtaSection";
+import { FooterSection } from "@/components/marketing/FooterSection";
 import { prisma } from "@/lib/db/prisma";
 
 const CAPABILITIES = [
@@ -308,9 +310,10 @@ export default async function HomePage() {
       />
       {/* Framed Editorial Container — full-bleed sun glow enabled */}
       <div id="top" className="relative w-full overflow-x-clip bg-[#F7F6F2]">
-        {/* Sticky Floating Pill Navbar */}
-        <header className="pointer-events-none sticky top-0 z-40 px-4 pt-4 sm:px-6">
-          <div className="pointer-events-auto mx-auto flex h-[56px] max-w-[1040px] items-center justify-between rounded-full border border-[#E5E3DB] bg-white/95 px-4 shadow-[0_8px_28px_-14px_rgba(32,35,16,0.12)] backdrop-blur-md sm:px-5">
+        {/* Sticky Floating Pill Navbar — aligned to exact unified 1200px site container */}
+        <header className="pointer-events-none sticky top-0 z-40 pt-4">
+          <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
+            <div className="pointer-events-auto flex h-[58px] w-full items-center justify-between rounded-full border border-[#E5E3DB] bg-white/95 px-4 shadow-[0_8px_28px_-14px_rgba(32,35,16,0.12)] backdrop-blur-md sm:px-6">
             <Link href="/" aria-label="OrbitAI home">
               <OrbitLogo surface="light" size="sm" />
             </Link>
@@ -356,6 +359,7 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
+          </div>
         </header>
 
         {/* 01 // HERO — Centered Copy + Prominent Rising Orange Sun + Real Dashboard */}
@@ -378,21 +382,21 @@ export default async function HomePage() {
             <circle cx="600" cy="240" r="570" stroke="#E5E3DB" strokeWidth="0.8" strokeOpacity="0.6" />
           </svg>
 
-          {/* Balanced clean integration pills on desktop */}
-          <div aria-hidden className="pointer-events-none relative mx-auto hidden max-w-[1200px] lg:block">
-            <span className="absolute left-[4%] top-[44px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+          {/* Balanced clean integration pills aligned to the exact same 1200px container ruler */}
+          <div aria-hidden className="pointer-events-none relative mx-auto hidden w-full max-w-[1200px] px-6 sm:px-8 lg:block lg:px-10">
+            <span className="absolute left-10 top-[44px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
               Meta Lead Ads
             </span>
-            <span className="absolute right-[4%] top-[44px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+            <span className="absolute right-10 top-[44px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
               Google Ads Forms
             </span>
-            <span className="absolute left-[2%] top-[198px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+            <span className="absolute left-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <PhoneCall className="h-3 w-3 text-[#F45B2A]" />
               30s SIP Callback
             </span>
-            <span className="absolute right-[2%] top-[198px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
+            <span className="absolute right-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <MessageSquareText className="h-3 w-3 text-[#202310]" />
               WhatsApp Brochure
             </span>
@@ -450,7 +454,7 @@ export default async function HomePage() {
               }}
             />
 
-            <div className="relative z-10 mx-auto max-w-[1040px] px-4 sm:px-6">
+            <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
               {/* Complete 4-sided frosted double-bezel shell */}
               <div className="rounded-[24px] border border-white/90 bg-white/75 p-1.5 shadow-[0_-12px_50px_-20px_rgba(244,91,42,0.28),0_26px_60px_-28px_rgba(32,35,16,0.18)] backdrop-blur-md sm:p-2">
               <div className="overflow-hidden rounded-[18px] border border-[#E5E3DB] bg-[#F7F6F2]">
@@ -715,9 +719,9 @@ export default async function HomePage() {
         </section>
 
         {/* 02 // CAPABILITIES */}
-        <section id="capabilities" className="relative mx-auto max-w-[1200px]">
+        <section id="capabilities" className="relative">
 
-          <div className="px-5 py-16 sm:px-10">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
@@ -765,7 +769,7 @@ export default async function HomePage() {
         {/* 03 // HOW IT WORKS */}
         <section id="how-it-works" className="relative bg-white/60">
 
-          <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-10">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
               03 // How it works
             </div>
@@ -798,9 +802,9 @@ export default async function HomePage() {
         </section>
 
         {/* 04 // SAMPLE CALL */}
-        <section id="sample-call" className="relative mx-auto max-w-[1200px]">
+        <section id="sample-call" className="relative">
 
-          <div className="px-5 py-16 sm:px-10">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div className="grid items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
@@ -942,7 +946,7 @@ export default async function HomePage() {
         {/* 05 // RELIABILITY */}
         <section id="reliability" className="relative bg-white/60">
 
-          <div className="mx-auto max-w-[1200px] px-5 py-16 sm:px-10">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
               05 // Reliability &amp; Guardrails
             </div>
@@ -974,9 +978,9 @@ export default async function HomePage() {
         </section>
 
         {/* 06 // BEST FOR / ABOUT */}
-        <section id="about" className="relative mx-auto max-w-[1200px]">
+        <section id="about" className="relative">
 
-          <div className="px-5 py-16 sm:px-10">
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div className="grid gap-8 lg:grid-cols-12">
               <div className="lg:col-span-6">
                 <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
@@ -1019,107 +1023,45 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 07 // FAQ */}
+        {/* 07 // FAQ — unified SaaS 2-column split matching exact 1200px edges */}
         <section id="faq" className="relative bg-white/60">
 
-          <div className="mx-auto max-w-3xl px-5 py-16 sm:px-10">
-            <div className="text-center">
-              <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-                07 // FAQ
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-4">
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
+                  07 // FAQ
+                </div>
+                <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
+                  Common questions
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-[#73756D]">
+                  Everything about Meta &amp; Google Ads webhooks, 30-second calling, LiveKit VPS self-hosting, and TRAI compliance.
+                </p>
               </div>
-              <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
-                Common questions
-              </h2>
-            </div>
 
-            <div className="mt-10 divide-y divide-[#E5E3DB] rounded-xl border border-[#E5E3DB] bg-white">
-              {FAQS.map((item) => (
-                <details key={item.q} className="group px-6 py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[14.5px] font-semibold text-[#202310]">
-                    <span>{item.q}</span>
-                    <ChevronDown className="h-4 w-4 shrink-0 text-[#73756D] transition group-open:rotate-180 group-open:text-[#F45B2A]" />
-                  </summary>
-                  <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#73756D]">
-                    {item.a}
-                  </p>
-                </details>
-              ))}
+              <div className="divide-y divide-[#E5E3DB] rounded-xl border border-[#E5E3DB] bg-white lg:col-span-8">
+                {FAQS.map((item) => (
+                  <details key={item.q} className="group px-6 py-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[14.5px] font-semibold text-[#202310]">
+                      <span>{item.q}</span>
+                      <ChevronDown className="h-4 w-4 shrink-0 text-[#73756D] transition group-open:rotate-180 group-open:text-[#F45B2A]" />
+                    </summary>
+                    <p className="mt-2.5 text-[13.5px] leading-relaxed text-[#73756D]">
+                      {item.a}
+                    </p>
+                  </details>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 08 // FINAL CTA (flat #202310 olive — zero gradients/blur) */}
-        <section className="relative mx-auto max-w-[1200px] px-5 py-16 sm:px-10">
+        {/* 08 // FINAL CTA — Glowing Orange Ribbed Glass Columns */}
+        <RibbedCtaSection />
 
-          <div className="rounded-xl bg-[#202310] px-6 py-14 text-center text-[#F7F6F2] sm:px-12">
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#FCE9DF]/70">
-              08 // Get Started
-            </div>
-            <h2 className="mx-auto mt-3 max-w-xl font-display text-3xl font-bold tracking-[-0.03em] sm:text-4xl">
-              Respond to every flat enquiry in 30 seconds<span className="text-[#F45B2A]">.</span>
-            </h2>
-            <p className="mx-auto mt-3 max-w-md text-sm text-[#E5E3DB]/80">
-              Try a live Hinglish voice call right in your browser or sign in to inspect the owner dashboard.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/demo"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#F7F6F2] px-6 py-3 text-[13.5px] font-semibold text-[#202310] transition hover:bg-white"
-              >
-                <Play className="h-3 w-3 fill-[#F45B2A] text-[#F45B2A]" />
-                Try live demo
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-6 py-3 text-[13.5px] font-semibold text-[#F7F6F2] transition hover:bg-white/10"
-              >
-                Open dashboard
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Footer */}
-        <footer className="relative mx-auto max-w-[1200px] px-5 py-10 sm:px-10">
-
-          <div className="flex flex-wrap items-start justify-between gap-8 text-[13px]">
-            <div className="max-w-xs">
-              <Link href="/" aria-label="OrbitAI home">
-                <OrbitLogo surface="light" size="sm" />
-              </Link>
-              <p className="mt-2.5 text-xs leading-relaxed text-[#73756D]">
-                A smarter first response to every property enquiry. Meta &amp; Google Ads webhooks, LiveKit Cloud &amp; VPS, Sarvam AI, Neon PostgreSQL.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-10 text-xs">
-              <div>
-                <div className="font-mono uppercase tracking-[0.1em] text-[#73756D]">Page</div>
-                <ul className="mt-2.5 space-y-2 text-[#202310]/80">
-                  <li><a href="#capabilities" className="hover:text-[#202310]">Capabilities</a></li>
-                  <li><a href="#how-it-works" className="hover:text-[#202310]">How it works</a></li>
-                  <li><a href="#sample-call" className="hover:text-[#202310]">Sample call</a></li>
-                  <li><a href="#faq" className="hover:text-[#202310]">FAQ</a></li>
-                </ul>
-              </div>
-              <div>
-                <div className="font-mono uppercase tracking-[0.1em] text-[#73756D]">Console</div>
-                <ul className="mt-2.5 space-y-2 text-[#202310]/80">
-                  <li><Link href="/demo" className="hover:text-[#202310]">Live Demo</Link></li>
-                  <li><Link href="/dashboard" className="hover:text-[#202310]">Overview</Link></li>
-                  <li><Link href="/dashboard/leads" className="hover:text-[#202310]">Leads &amp; Calls</Link></li>
-                  <li><Link href="/dashboard/property" className="hover:text-[#202310]">Property Data</Link></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E3DB] pt-5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-[#73756D]">
-            <span>© {new Date().getFullYear()} OrbitAI</span>
-            <span>IN // Real Estate Voice AI</span>
-          </div>
-        </footer>
+        {/* Illustrated Pipe-Frame Footer */}
+        <FooterSection />
       </div>
     </div>
   );
