@@ -311,9 +311,9 @@ export default async function HomePage() {
       {/* Framed Editorial Container — full-bleed sun glow enabled */}
       <div id="top" className="relative w-full overflow-x-clip bg-[#F7F6F2]">
         {/* Sticky Floating Pill Navbar — aligned to exact unified 1200px site container */}
-        <header className="pointer-events-none sticky top-0 z-40 pt-4">
+        <header className="pointer-events-none sticky top-0 z-40 pt-3 sm:pt-4">
           <div className="mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
-            <div className="pointer-events-auto flex h-[58px] w-full items-center justify-between rounded-full border border-[#E5E3DB] bg-white/95 px-4 shadow-[0_8px_28px_-14px_rgba(32,35,16,0.12)] backdrop-blur-md sm:px-6">
+            <div className="pointer-events-auto flex h-[52px] w-full items-center justify-between rounded-full border border-[#E5E3DB] bg-white/95 px-3.5 shadow-[0_8px_28px_-14px_rgba(32,35,16,0.12)] backdrop-blur-md sm:h-[58px] sm:px-6">
             <Link href="/" aria-label="OrbitAI home">
               <OrbitLogo surface="light" size="sm" />
             </Link>

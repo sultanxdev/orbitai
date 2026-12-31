@@ -238,7 +238,7 @@ body {
 }
 
 .orbit-river-mid {
-  animation: orbit-river-drift 13s linear infinite reverse;
+  animation: orbit-river-drift 14s linear infinite;
 }
 
 .orbit-river-front {

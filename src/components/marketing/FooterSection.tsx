@@ -53,7 +53,7 @@ export function FooterSection() {
       {/* Front Translucent River Overlay (sits IN FRONT of bottom ~40% of Orbitai so text feels submerged in river) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[62px] overflow-hidden sm:h-[78px] lg:h-[94px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[48px] overflow-hidden sm:h-[74px] lg:h-[94px]"
       >
         <svg
           viewBox="0 0 1440 120"
@@ -170,32 +170,35 @@ export function FooterSection() {
             </div>
           </div>
 
-          {/* Mobile Top Pipe Rail with Flowing Pulse */}
+          {/* Mobile Top Pipe Rail with Flowing Pulse (single left-to-right flow) */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 420 52"
-            preserveAspectRatio="xMidYMin slice"
-            className="pointer-events-none relative z-10 block h-12 w-full lg:hidden"
+            viewBox="0 0 420 44"
+            preserveAspectRatio="none"
+            className="pointer-events-none relative z-10 block h-10 w-full lg:hidden"
             fill="none"
           >
             <path
-              d="M -10 18 L 316 18 Q 338 18 338 36 Q 338 44 356 44 L 430 44"
+              d="M -10 18 L 288 18 Q 306 18 306 30 Q 306 36 320 36 L 430 36"
               stroke="#202310"
-              strokeWidth="14"
+              strokeWidth="12"
               strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
             />
             <path
-              d="M -10 18 L 316 18 Q 338 18 338 36 Q 338 44 356 44 L 430 44"
+              d="M -10 18 L 288 18 Q 306 18 306 30 Q 306 36 320 36 L 430 36"
               stroke="#ECEAE3"
-              strokeWidth="9.5"
+              strokeWidth="8"
               strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
             />
             <path
-              d="M -10 18 L 316 18 Q 338 18 338 36 Q 338 44 356 44 L 430 44"
+              d="M -10 18 L 288 18 Q 306 18 306 30 Q 306 36 320 36 L 430 36"
               stroke="#F45B2A"
-              strokeWidth="4.5"
+              strokeWidth="3.8"
               strokeLinecap="round"
               strokeDasharray="48 160"
+              vectorEffect="non-scaling-stroke"
               className="orbit-pipe-pulse"
             />
           </svg>
@@ -382,58 +385,12 @@ export function FooterSection() {
             />
           </svg>
 
-          {/* Mobile Right Pouring Flask */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 150 156"
-            className="pointer-events-none absolute bottom-0 right-1 z-30 h-[96px] w-[92px] opacity-95 sm:h-[112px] sm:w-[108px] lg:hidden"
-            fill="none"
-          >
-            <path
-              d="M 44 82 Q 26 102 28 156"
-              stroke="#F45B2A"
-              strokeWidth="7.5"
-              strokeOpacity="0.82"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 44 82 Q 26 102 28 156"
-              stroke="#C8360F"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeDasharray="10 26"
-              className="orbit-spout-pour"
-            />
-            <circle
-              cx="96"
-              cy="108"
-              r="42"
-              fill="#F45B2A"
-              fillOpacity="0.9"
-              stroke="#202310"
-              strokeWidth="2.4"
-            />
-            <rect x="82" y="44" width="28" height="22" fill="#ECEAE3" stroke="#202310" strokeWidth="2.2" />
-            <rect x="75" y="36" width="42" height="9" rx="4.5" fill="#ECEAE3" stroke="#202310" strokeWidth="2.2" />
-            <rect
-              x="38"
-              y="67"
-              width="24"
-              height="11"
-              rx="3.5"
-              transform="rotate(-38 50 72)"
-              fill="#ECEAE3"
-              stroke="#202310"
-              strokeWidth="2.2"
-            />
-          </svg>
-
-          {/* 4-Column Footer Navigation sitting cleanly BETWEEN both flasks */}
-          <div className="relative z-30 px-2 pt-8 sm:px-4 lg:px-36 lg:pt-28">
-            <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-12 md:gap-8">
-              <div className="sm:col-span-2 md:col-span-5">
+          {/* 4-Column Footer Navigation — balanced 2-col grid on mobile, flanked by flasks on desktop */}
+          <div className="relative z-30 pt-6 sm:pt-8 lg:px-36 lg:pt-28">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-12 md:gap-8">
+              <div className="col-span-2 md:col-span-5">
                 <Link href="/" className="inline-flex items-center gap-3.5">
-                  <OrbitMark className="h-12 w-12 rounded-xl" />
+                  <OrbitMark className="h-11 w-11 rounded-xl sm:h-12 sm:w-12" />
                   <div>
                     <div className="font-display text-lg font-bold tracking-[-0.02em] text-[#202310]">
                       OrbitAI<span className="text-[#F45B2A]">.</span>
@@ -443,16 +400,16 @@ export function FooterSection() {
                     </div>
                   </div>
                 </Link>
-                <p className="mt-4 max-w-xs text-[14px] leading-[1.65] text-[#73756D]">
+                <p className="mt-3.5 max-w-sm text-[13.5px] leading-[1.65] text-[#73756D] sm:text-[14px]">
                   A smarter first response to every property enquiry. Calling Meta &amp; Google Ads leads automatically in 30 seconds.
                 </p>
               </div>
 
-              <div className="md:col-span-2">
+              <div className="col-span-1 md:col-span-2">
                 <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
                   Explore
                 </h4>
-                <ul className="mt-4 space-y-3 text-[14px] font-medium text-[#202310]">
+                <ul className="mt-3.5 space-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 sm:space-y-3 sm:text-[14px]">
                   <li>
                     <a href="#top" className="transition hover:text-[#F45B2A]">
                       Home
@@ -476,46 +433,46 @@ export function FooterSection() {
                 </ul>
               </div>
 
-              <div className="md:col-span-3">
+              <div className="col-span-1 md:col-span-3">
                 <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
                   Connect
                 </h4>
-                <ul className="mt-4 space-y-3 text-[14px] font-medium text-[#202310]">
+                <ul className="mt-3.5 space-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 sm:space-y-3 sm:text-[14px]">
                   <li>
-                    <Link href="/demo" className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]">
-                      <Phone className="h-4 w-4 text-[#73756D]" />
+                    <Link href="/demo" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
+                      <Phone className="h-4 w-4 shrink-0 text-[#73756D]" />
                       Live Demo
                     </Link>
                   </li>
                   <li>
-                    <Link href="/dashboard" className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]">
-                      <LayoutDashboard className="h-4 w-4 text-[#73756D]" />
+                    <Link href="/dashboard" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
+                      <LayoutDashboard className="h-4 w-4 shrink-0 text-[#73756D]" />
                       Dashboard
                     </Link>
                   </li>
                   <li>
-                    <Link href="/llms-full.txt" className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]">
-                      <FileText className="h-4 w-4 text-[#73756D]" />
+                    <Link href="/llms-full.txt" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
+                      <FileText className="h-4 w-4 shrink-0 text-[#73756D]" />
                       Technical Ref
                     </Link>
                   </li>
                   <li>
                     <a
                       href="mailto:hello@orbitai.sultanx.dev"
-                      className="inline-flex items-center gap-2.5 transition hover:text-[#F45B2A]"
+                      className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5"
                     >
-                      <Send className="h-4 w-4 text-[#73756D]" />
+                      <Send className="h-4 w-4 shrink-0 text-[#73756D]" />
                       Contact
                     </a>
                   </li>
                 </ul>
               </div>
 
-              <div className="md:col-span-2">
+              <div className="col-span-2 border-t border-[#E5E3DB]/80 pt-6 md:col-span-2 md:border-t-0 md:pt-0">
                 <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
                   Legal
                 </h4>
-                <ul className="mt-4 space-y-3 text-[14px] font-medium text-[#202310]">
+                <ul className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 md:block md:space-y-3 md:text-[14px]">
                   <li>
                     <Link href="/privacy" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A]">
                       <ShieldCheck className="h-4 w-4 shrink-0 text-[#73756D]" />
@@ -546,9 +503,9 @@ export function FooterSection() {
           {/* Bigger Orbitai Wordmark sandwiched at z-10 BETWEEN back river (z-0) and translucent front river (z-20) */}
           <div
             aria-hidden="true"
-            className="relative z-10 mt-14 px-2 pb-1 sm:mt-16 sm:pb-2 lg:mt-20 lg:px-36 lg:pb-0 lg:-mb-2"
+            className="relative z-10 mt-10 pb-0 -mb-1 sm:mt-14 sm:-mb-1.5 lg:mt-20 lg:px-36 lg:-mb-2"
           >
-            <div className="select-none text-center font-display text-[clamp(4.2rem,13vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310]">
+            <div className="select-none text-center font-display text-[clamp(3.6rem,16.5vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310]">
               Orbit<span className="text-[#F45B2A]">ai</span>
             </div>
           </div>

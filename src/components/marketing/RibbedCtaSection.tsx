@@ -18,7 +18,7 @@ function FlutedGlassSide({ side }: { side: "left" | "right" }) {
       aria-hidden="true"
       viewBox="0 0 280 584"
       preserveAspectRatio={isRight ? "xMaxYMid slice" : "xMinYMid slice"}
-      className={`pointer-events-none absolute inset-y-0 w-[128px] sm:w-[220px] lg:w-[290px] ${
+      className={`pointer-events-none absolute inset-y-0 w-[68px] opacity-65 sm:w-[220px] sm:opacity-100 lg:w-[290px] ${
         isRight ? "right-0" : "left-0"
       }`}
     >
@@ -115,8 +115,8 @@ function FlutedGlassSide({ side }: { side: "left" | "right" }) {
 
 export function RibbedCtaSection() {
   return (
-    <section className="relative mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
-      <div className="relative overflow-hidden rounded-[28px] border border-[#202310] bg-[#121409] px-6 py-20 text-center text-[#F7F6F2] shadow-[0_28px_70px_-32px_rgba(32,35,16,0.55)] ring-1 ring-inset ring-white/[0.08] sm:px-16 sm:py-28">
+    <section className="relative mx-auto w-full max-w-[1200px] px-6 py-12 sm:px-8 sm:py-20 lg:px-10">
+      <div className="relative overflow-hidden rounded-[22px] border border-[#202310] bg-[#121409] px-5 py-14 text-center text-[#F7F6F2] shadow-[0_28px_70px_-32px_rgba(32,35,16,0.55)] ring-1 ring-inset ring-white/[0.08] sm:rounded-[28px] sm:px-16 sm:py-28">
         {/* Backlit fluted glass ribs on left & right */}
         <FlutedGlassSide side="left" />
         <FlutedGlassSide side="right" />
@@ -148,20 +148,20 @@ export function RibbedCtaSection() {
             Ready to deploy
           </div>
 
-          <h2 className="mt-4 font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-[48px] lg:text-[54px]">
+          <h2 className="mt-3.5 font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:mt-4 sm:text-[48px] sm:leading-[1.08] sm:tracking-[-0.035em] lg:text-[54px]">
             Call every property lead
             <br />
             in 30 seconds<span className="text-[#F45B2A]">.</span>
           </h2>
 
-          <p className="mx-auto mt-4 max-w-lg text-[14.5px] leading-relaxed text-[#E5E3DB]/75 sm:text-[16px]">
+          <p className="mx-auto mt-3.5 max-w-lg text-[13.5px] leading-relaxed text-[#E5E3DB]/78 sm:mt-4 sm:text-[16px]">
             Connect your Meta Ads or Google Ads form, test live in your browser on LiveKit Cloud, and switch to your self-hosted VPS whenever you&apos;re ready.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:mt-9 sm:flex-row sm:items-center sm:gap-3">
             <Link
               href="/demo"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#F7F6F2] px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_0_0_1px_rgba(244,91,42,0.55),0_12px_28px_-12px_rgba(244,91,42,0.45)] transition hover:bg-white"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F6F2] px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_0_0_1px_rgba(244,91,42,0.55),0_12px_28px_-12px_rgba(244,91,42,0.45)] transition hover:bg-white sm:w-auto"
             >
               <Play className="h-3.5 w-3.5 fill-[#F45B2A] text-[#F45B2A]" />
               Try live demo
@@ -169,13 +169,13 @@ export function RibbedCtaSection() {
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3 text-[13.5px] font-semibold text-[#F7F6F2] backdrop-blur-sm transition hover:border-white/40 hover:bg-white/[0.1]"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3 text-[13.5px] font-semibold text-[#F7F6F2] backdrop-blur-sm transition hover:border-white/40 hover:bg-white/[0.1] sm:w-auto"
             >
               Open dashboard
             </Link>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#E5E3DB]/55">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] text-[#E5E3DB]/60 sm:mt-7 sm:gap-x-4 sm:text-[10px] sm:tracking-[0.12em]">
             <span>Meta &amp; Google Ads</span>
             <span className="text-[#F45B2A]">·</span>
             <span>TRAI 09:00–20:45 IST</span>
