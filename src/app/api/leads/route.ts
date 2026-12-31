@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
-import { pickBestLead, scoreLead } from "@/lib/domain/lead-scoring";
+import { scoreLead } from "@/lib/domain/lead-scoring";
 import { normalizeIndianPhone } from "@/lib/domain/time-guard";
 import { getServerSession } from "@/lib/auth/session";
 
@@ -26,8 +26,24 @@ export async function GET(req: NextRequest) {
     const heat = req.nextUrl.searchParams.get("heat");
     const status = req.nextUrl.searchParams.get("status");
 
-    const [allLeads, calls, usageAgg] = await Promise.all([
+    const where: { heat?: string; status?: string } = {};
+    if (heat && heat !== "ALL") where.heat = heat;
+    if (status && status !== "ALL") where.status = status;
+
+    const [
+      filteredLeads,
+      bestLead,
+      totalLeads,
+      hotLeads,
+      visitsBooked,
+      totalCalls,
+      aiCalls,
+      demoCalls,
+      callAgg,
+      usageAgg,
+    ] = await Promise.all([
       prisma.lead.findMany({
+        where,
         orderBy: [{ score: "desc" }, { createdAt: "desc" }],
         take: 200,
         include: {
@@ -37,37 +53,35 @@ export async function GET(req: NextRequest) {
           },
         },
       }),
-      prisma.call.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 200,
+      prisma.lead.findFirst({
+        where: { status: { not: "NOT_INTERESTED" } },
+        orderBy: [{ score: "desc" }, { createdAt: "desc" }],
+        include: {
+          calls: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+          },
+        },
       }),
+      prisma.lead.count(),
+      prisma.lead.count({ where: { heat: "HOT" } }),
+      prisma.lead.count({ where: { status: "VISIT_BOOKED" } }),
+      prisma.call.count(),
+      prisma.call.count({
+        where: { direction: { in: ["OUTBOUND_SIP", "INBOUND_SIP"] } },
+      }),
+      prisma.call.count({ where: { direction: "WEB_DEMO" } }),
+      prisma.call.aggregate({ _avg: { durationSec: true } }),
       prisma.usageRecord.aggregate({
         _sum: { minutes: true, amountInr: true },
       }),
     ]);
 
-    const filteredLeads = allLeads.filter((lead) => {
-      if (heat && heat !== "ALL" && lead.heat !== heat) return false;
-      if (status && status !== "ALL" && lead.status !== status) return false;
-      return true;
-    });
-
-    const bestLead = pickBestLead(allLeads);
-    const totalCalls = calls.length;
-    const aiCalls = calls.filter(
-      (c) => c.direction === "OUTBOUND_SIP" || c.direction === "INBOUND_SIP"
-    ).length;
-    const demoCalls = calls.filter((c) => c.direction === "WEB_DEMO").length;
-    const hotLeads = allLeads.filter((l) => l.heat === "HOT").length;
-    const visitsBooked = allLeads.filter((l) => l.status === "VISIT_BOOKED").length;
-    const avgDurationSec =
-      totalCalls > 0
-        ? Math.round(calls.reduce((sum, c) => sum + c.durationSec, 0) / totalCalls)
-        : 0;
+    const avgDurationSec = Math.round(callAgg._avg.durationSec ?? 0);
 
     return NextResponse.json({
       analytics: {
-        totalLeads: allLeads.length,
+        totalLeads,
         totalCalls,
         aiCalls,
         demoCalls,

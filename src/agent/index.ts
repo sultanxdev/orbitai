@@ -5,6 +5,7 @@ import {
   defineAgent,
   type JobContext,
   type JobProcess,
+  llm,
   ServerOptions,
   voice,
 } from "@livekit/agents";
@@ -16,39 +17,68 @@ import { reportCallUsageToDodo } from "../lib/billing/dodo";
 import { sendHotLeadAlertEmail } from "../lib/email/resend";
 import { calculateBilledMinutes } from "../lib/domain/time-guard";
 import { decryptSecret } from "../lib/security/crypto";
+import { startCallRecording, stopCallRecording } from "../lib/voice/recording";
 import { buildHinglishPrompt, type CallMetadata } from "./prompt";
 import { createAgentTools, type SessionState } from "./tools";
 
 const MAX_CALL_DURATION_MS = 180_000; // Hard 3-minute safety cap
 
-function createLlmClient(): openai.LLM {
+function createLlmClient(): llm.LLM {
   const openAiKey = process.env.OPENAI_API_KEY?.trim();
   const sarvamKey = process.env.SARVAM_API_KEY?.trim();
   const customBaseUrl = process.env.LLM_BASE_URL?.trim();
   const configuredModel = process.env.LLM_MODEL?.trim();
 
+  const providers: llm.LLM[] = [];
+
   if (customBaseUrl) {
+    providers.push(
+      new openai.LLM({
+        model: configuredModel || "sarvam-105b",
+        apiKey: openAiKey || sarvamKey,
+        baseURL: customBaseUrl,
+        temperature: 0.3,
+      })
+    );
+  } else if (openAiKey) {
+    providers.push(
+      new openai.LLM({
+        model: configuredModel || "gpt-4o-mini",
+        apiKey: openAiKey,
+        temperature: 0.3,
+      })
+    );
+  }
+
+  if (sarvamKey && (!customBaseUrl || customBaseUrl !== "https://api.sarvam.ai/v1")) {
+    providers.push(
+      new openai.LLM({
+        model: customBaseUrl || openAiKey ? "sarvam-105b" : configuredModel || "sarvam-105b",
+        apiKey: sarvamKey,
+        baseURL: "https://api.sarvam.ai/v1",
+        temperature: 0.3,
+      })
+    );
+  }
+
+  if (providers.length === 0) {
     return new openai.LLM({
       model: configuredModel || "sarvam-105b",
-      apiKey: openAiKey || sarvamKey,
-      baseURL: customBaseUrl,
+      apiKey: sarvamKey,
+      baseURL: "https://api.sarvam.ai/v1",
       temperature: 0.3,
     });
   }
 
-  if (openAiKey) {
-    return new openai.LLM({
-      model: configuredModel || "gpt-4o-mini",
-      apiKey: openAiKey,
-      temperature: 0.3,
-    });
+  if (providers.length === 1) {
+    return providers[0];
   }
 
-  return new openai.LLM({
-    model: configuredModel || "sarvam-105b",
-    apiKey: sarvamKey,
-    baseURL: "https://api.sarvam.ai/v1",
-    temperature: 0.3,
+  return new llm.FallbackAdapter({
+    llms: providers,
+    attemptTimeout: 8.0,
+    maxRetryPerLLM: 1,
+    retryInterval: 0.5,
   });
 }
 
@@ -191,19 +221,40 @@ export default defineAgent({
       }
     });
 
+    const roomName = ctx.room.name || `room-${startedAtMs}`;
+    let recordingEgressId: string | undefined;
+    let recordingUrl: string | undefined;
+
+    const recordingPromise = startCallRecording(roomName)
+      .then((res) => {
+        if (res.started) {
+          recordingEgressId = res.egressId;
+          recordingUrl = res.recordingUrl;
+        }
+      })
+      .catch((err) => {
+        console.warn("[agent] Optional recording skipped:", err);
+      });
+
+    let maxDurationShutdownTimer: ReturnType<typeof setTimeout> | undefined;
     const maxDurationTimer = setTimeout(() => {
       void session.say(
         "Thank you for your time. Hamari team aapse jaldi connect karegi. Have a great day!",
         { allowInterruptions: false }
       );
-      setTimeout(() => ctx.shutdown("180s max duration reached"), 3000);
+      maxDurationShutdownTimer = setTimeout(() => ctx.shutdown("180s max duration reached"), 3000);
     }, MAX_CALL_DURATION_MS);
 
     ctx.addShutdownCallback(async () => {
       clearTimeout(maxDurationTimer);
+      if (maxDurationShutdownTimer) clearTimeout(maxDurationShutdownTimer);
+      await recordingPromise;
+      if (recordingEgressId) {
+        await stopCallRecording(recordingEgressId);
+      }
+
       const durationSec = Math.max(1, Math.round((Date.now() - startedAtMs) / 1000));
       const billedMinutes = calculateBilledMinutes(durationSec);
-      const roomName = ctx.room.name || `room-${startedAtMs}`;
       const summary = buildSummary(state, transcript.length);
       const dodoEventId = `call_${roomName}`;
 
@@ -216,6 +267,8 @@ export default defineAgent({
             billedMinutes,
             summary,
             transcript,
+            recordingEgressId: recordingEgressId ?? null,
+            recordingUrl: recordingUrl ?? null,
           },
           create: {
             leadId: state.leadId,
@@ -225,6 +278,8 @@ export default defineAgent({
             billedMinutes,
             summary,
             transcript,
+            recordingEgressId: recordingEgressId ?? null,
+            recordingUrl: recordingUrl ?? null,
           },
         });
 

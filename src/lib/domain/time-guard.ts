@@ -32,6 +32,25 @@ export function isWithinIstCallingWindow(now: Date = new Date()): boolean {
   return totalMinutes >= IST_START_MINUTES && totalMinutes < IST_END_MINUTES;
 }
 
+const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+
+export function getNextIstWindowStart(now: Date = new Date()): Date {
+  if (isWithinIstCallingWindow(now)) {
+    return new Date(now.getTime());
+  }
+
+  // Shift into IST clock space (India has no DST; fixed UTC+05:30).
+  const istNow = new Date(now.getTime() + IST_OFFSET_MS);
+  const year = istNow.getUTCFullYear();
+  const month = istNow.getUTCMonth();
+  const day = istNow.getUTCDate();
+  const totalMinutes = istNow.getUTCHours() * 60 + istNow.getUTCMinutes();
+
+  const targetDay = totalMinutes >= IST_END_MINUTES ? day + 1 : day;
+  const targetIstUtcMs = Date.UTC(year, month, targetDay, 9, 0, 0, 0);
+  return new Date(targetIstUtcMs - IST_OFFSET_MS);
+}
+
 export function isLeadWithinSevenDays(createdAt: Date, now: Date = new Date()): boolean {
   const ageMs = now.getTime() - createdAt.getTime();
   return ageMs >= 0 && ageMs <= SEVEN_DAYS_MS;

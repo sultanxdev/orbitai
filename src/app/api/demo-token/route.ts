@@ -3,7 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { dispatchAgentAndCreateBrowserToken } from "@/lib/voice/livekit";
 
-import { demoRateLimiter } from "@/lib/security/rate-limit";
+import { checkDemoRateLimit } from "@/lib/security/rate-limit";
 import { decryptSecret } from "@/lib/security/crypto";
 
 const schema = z.object({
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "local";
 
-    const limit = demoRateLimiter.check(ip);
+    const limit = await checkDemoRateLimit(ip);
     if (!limit.allowed) {
       return NextResponse.json(
         { error: "Rate limit reached (max 10 demo calls/hour)." },

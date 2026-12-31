@@ -32,9 +32,18 @@ function AuthCard({
   );
 }
 
-function SocialButtons() {
+export interface EnabledSocialProviders {
+  google: boolean;
+  github: boolean;
+}
+
+function SocialButtons({ providers }: { providers: EnabledSocialProviders }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  if (!providers.google && !providers.github) {
+    return null;
+  }
 
   const handleSocial = async (provider: "google" | "github") => {
     setBusy(provider);
@@ -57,22 +66,26 @@ function SocialButtons() {
           {error}
         </div>
       )}
-      <button
-        type="button"
-        disabled={Boolean(busy)}
-        onClick={() => void handleSocial("google")}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
-      >
-        {busy === "google" ? "Redirecting..." : "Continue with Google"}
-      </button>
-      <button
-        type="button"
-        disabled={Boolean(busy)}
-        onClick={() => void handleSocial("github")}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
-      >
-        {busy === "github" ? "Redirecting..." : "Continue with GitHub"}
-      </button>
+      {providers.google && (
+        <button
+          type="button"
+          disabled={Boolean(busy)}
+          onClick={() => void handleSocial("google")}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
+        >
+          {busy === "google" ? "Redirecting..." : "Continue with Google"}
+        </button>
+      )}
+      {providers.github && (
+        <button
+          type="button"
+          disabled={Boolean(busy)}
+          onClick={() => void handleSocial("github")}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-60"
+        >
+          {busy === "github" ? "Redirecting..." : "Continue with GitHub"}
+        </button>
+      )}
       <div className="relative my-4">
         <div className="border-t border-slate-800" />
         <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-900 px-3 text-[11px] uppercase text-slate-500">
@@ -83,7 +96,11 @@ function SocialButtons() {
   );
 }
 
-export function LoginForm() {
+export function LoginForm({
+  socialProviders = { google: false, github: false },
+}: {
+  socialProviders?: EnabledSocialProviders;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -110,7 +127,7 @@ export function LoginForm() {
 
   return (
     <AuthCard title="Sign in to Orbit AI" subtitle="Manage your Hinglish voice agent, hot leads, and usage.">
-      <SocialButtons />
+      <SocialButtons providers={socialProviders} />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 p-2.5 text-xs text-rose-200">
@@ -162,7 +179,11 @@ export function LoginForm() {
   );
 }
 
-export function SignupForm() {
+export function SignupForm({
+  socialProviders = { google: false, github: false },
+}: {
+  socialProviders?: EnabledSocialProviders;
+}) {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -191,7 +212,7 @@ export function SignupForm() {
 
   return (
     <AuthCard title="Create Orbit AI account" subtitle="Launch your single-company voice AI dashboard.">
-      <SocialButtons />
+      <SocialButtons providers={socialProviders} />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div className="rounded-lg border border-rose-500/40 bg-rose-950/40 p-2.5 text-xs text-rose-200">

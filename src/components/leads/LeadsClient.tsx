@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
+  Clock,
   Download,
   Flame,
   PhoneCall,
+  PlayCircle,
   Plus,
   RefreshCw,
   Search,
@@ -36,7 +38,14 @@ interface LeadRow {
     durationSec: number;
     summary: string | null;
     transcript: TranscriptEntry[] | null;
+    recordingUrl?: string | null;
   }>;
+}
+
+interface QueueCounts {
+  pending: number;
+  failed: number;
+  completed: number;
 }
 
 const STATUS_OPTIONS = ["NEW", "QUALIFIED", "VISIT_BOOKED", "NOT_INTERESTED"] as const;
@@ -52,6 +61,12 @@ export function LeadsClient() {
   const [heatFilter, setHeatFilter] = useState("ALL");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [queueCounts, setQueueCounts] = useState<QueueCounts>({
+    pending: 0,
+    failed: 0,
+    completed: 0,
+  });
+  const [processingQueue, setProcessingQueue] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: "ok" | "warn" } | null>(null);
   const [selected, setSelected] = useState<LeadRow | null>(null);
   const [showAdd, setShowAdd] = useState(false);
@@ -68,9 +83,16 @@ export function LeadsClient() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/leads?heat=${encodeURIComponent(heatFilter)}`);
-      const json = await res.json();
-      setLeads(json.leads ?? []);
+      const [leadsRes, queueRes] = await Promise.all([
+        fetch(`/api/leads?heat=${encodeURIComponent(heatFilter)}`),
+        fetch("/api/calls/queue"),
+      ]);
+      const leadsJson = await leadsRes.json();
+      setLeads(leadsJson.leads ?? []);
+      if (queueRes.ok) {
+        const queueJson = await queueRes.json();
+        if (queueJson.counts) setQueueCounts(queueJson.counts);
+      }
     } catch {
       setMessage({ text: "Failed to load leads.", tone: "warn" });
     } finally {
@@ -105,6 +127,51 @@ export function LeadsClient() {
       return;
     }
     setMessage({ text: `AI call dispatched to room ${json.roomName}.`, tone: "ok" });
+  };
+
+  const queueRetry = async (lead: LeadRow) => {
+    setMessage(null);
+    const res = await fetch("/api/calls/queue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ leadId: lead.id, reason: "MANUAL_RETRY" }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setMessage({ text: json.error || "Could not queue call retry.", tone: "warn" });
+      return;
+    }
+    const when = json.job?.scheduledFor
+      ? new Date(json.job.scheduledFor).toLocaleString()
+      : "next available slot";
+    setMessage({
+      text: json.deduplicated
+        ? `${lead.name} is already queued (${when}).`
+        : `Queued ${lead.name} for ${when}.`,
+      tone: "ok",
+    });
+    void load();
+  };
+
+  const processQueue = async () => {
+    setProcessingQueue(true);
+    setMessage(null);
+    const res = await fetch("/api/calls/queue/process", { method: "POST" });
+    const json = await res.json();
+    setProcessingQueue(false);
+    if (!res.ok) {
+      setMessage({ text: json.error || "Queue processing failed.", tone: "warn" });
+      return;
+    }
+    if (json.skippedReason) {
+      setMessage({ text: json.skippedReason, tone: "warn" });
+      return;
+    }
+    setMessage({
+      text: `Queue processed: ${json.dispatched} dispatched, ${json.rescheduled} rescheduled, ${json.cancelled} cancelled, ${json.failed} failed.`,
+      tone: json.failed > 0 ? "warn" : "ok",
+    });
+    void load();
   };
 
   const updateStatus = async (leadId: string, status: string) => {
@@ -245,6 +312,33 @@ export function LeadsClient() {
         </div>
       )}
 
+      {(queueCounts.pending > 0 || queueCounts.failed > 0) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/30 bg-sky-950/20 px-4 py-3 text-xs text-sky-200">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-sky-400" />
+            <span>
+              Call Queue: <strong>{queueCounts.pending}</strong> pending
+              {queueCounts.failed > 0 && (
+                <>
+                  {" "}
+                  • <strong className="text-amber-300">{queueCounts.failed}</strong> failed
+                </>
+              )}
+              {" "}
+              • {queueCounts.completed} completed
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={processingQueue || queueCounts.pending === 0}
+            onClick={() => void processQueue()}
+            className="rounded-lg border border-sky-500/40 bg-sky-900/40 px-3 py-1.5 font-semibold text-sky-100 hover:bg-sky-800/50 disabled:opacity-50"
+          >
+            {processingQueue ? "Processing..." : "Process Due Calls"}
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2">
           {["ALL", "HOT", "WARM", "COLD"].map((tab) => (
@@ -360,13 +454,23 @@ export function LeadsClient() {
                       >
                         <PhoneCall className="h-3 w-3 text-emerald-400" /> Call
                       </button>
-                      {lead.calls[0]?.transcript && (
+                      {lead.status !== "NOT_INTERESTED" && (
+                        <button
+                          type="button"
+                          onClick={() => void queueRetry(lead)}
+                          title="Queue after-hours or retry call"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-sky-300 hover:bg-slate-800"
+                        >
+                          <Clock className="h-3 w-3" /> Queue
+                        </button>
+                      )}
+                      {(lead.calls[0]?.transcript || lead.calls[0]?.recordingUrl) && (
                         <button
                           type="button"
                           onClick={() => setSelected(lead)}
                           className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
                         >
-                          Transcript
+                          {lead.calls[0]?.recordingUrl ? "Audio & Log" : "Transcript"}
                         </button>
                       )}
                       <button
@@ -479,6 +583,24 @@ export function LeadsClient() {
                 <X className="h-4 w-4" />
               </button>
             </div>
+            {selected.calls[0]?.recordingUrl && (
+              <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/70 p-3">
+                <div className="mb-2 flex items-center justify-between text-xs text-slate-300">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-emerald-300">
+                    <PlayCircle className="h-3.5 w-3.5" /> Call Recording
+                  </span>
+                  <a
+                    href={selected.calls[0].recordingUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-sky-400 hover:underline"
+                  >
+                    Open Audio
+                  </a>
+                </div>
+                <audio controls src={selected.calls[0].recordingUrl} className="w-full" />
+              </div>
+            )}
             <div className="mt-4 max-h-80 space-y-2 overflow-y-auto text-sm">
               {(selected.calls[0]?.transcript ?? []).map((line, i) => (
                 <div

@@ -17,6 +17,7 @@
     "deploy:cf": "npm run build:cf && opennextjs-cloudflare deploy",
     "typecheck": "prisma generate && tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "eval:scenarios": "tsx benchmarks/run-eval.ts",
     "prisma:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts"

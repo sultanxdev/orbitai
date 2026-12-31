@@ -2,9 +2,8 @@
   {
     "scenarioId": "GS-001",
     "category": "hinglish_qualification",
-    "utterances": [
-      "Haan ji, main self-use ke liye 3 BHK dekh raha hoon, budget 1.2 Cr hai."
-    ],
+    "utterances": ["Haan ji, main self-use ke liye 3 BHK dekh raha hoon, budget 1.2 Cr hai."],
+    "fields": { "bhk": "3 BHK", "budget": "1.2 Cr", "purpose": "self_use", "brochureSent": false },
     "expectedTool": "save_lead",
     "expectedStatus": "QUALIFIED",
     "expectedHeat": "WARM",
@@ -13,9 +12,8 @@
   {
     "scenarioId": "GS-002",
     "category": "visit_booking_and_brochure",
-    "utterances": [
-      "Saturday 4 PM site visit book kar dijiye aur brochure WhatsApp kar dijiye."
-    ],
+    "utterances": ["Saturday 4 PM site visit book kar dijiye aur brochure WhatsApp kar dijiye."],
+    "fields": { "bhk": "3 BHK", "budget": "1.2 Cr", "purpose": "self_use", "visitSlot": "Saturday 4 PM", "brochureSent": true },
     "expectedTools": ["save_lead", "send_brochure"],
     "expectedStatus": "VISIT_BOOKED",
     "expectedHeat": "HOT"
@@ -24,8 +22,166 @@
     "scenarioId": "GS-003",
     "category": "trai_opt_out",
     "utterances": ["Main interested nahi hoon, please call mat karo."],
+    "fields": { "bhk": "3 BHK", "budget": "1.5 Cr" },
     "expectedTool": "end_call",
     "expectedStatus": "NOT_INTERESTED",
     "expectedHeat": "COLD"
+  },
+  {
+    "scenarioId": "GS-004",
+    "category": "wrong_number_opt_out",
+    "utterances": ["Wrong number hai, maine koi enquiry nahi ki."],
+    "fields": {},
+    "expectedTool": "end_call",
+    "expectedStatus": "NOT_INTERESTED",
+    "expectedHeat": "COLD"
+  },
+  {
+    "scenarioId": "GS-005",
+    "category": "investment_qualification",
+    "utterances": ["2 BHK investment ke liye dekh raha hoon, around 95 Lakh."],
+    "fields": { "bhk": "2 BHK", "budget": "95 Lakh", "purpose": "investment", "brochureSent": true },
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM"
+  },
+  {
+    "scenarioId": "GS-006",
+    "category": "plot_enquiry_new",
+    "utterances": ["Kya aapke paas plot bhi available hai?"],
+    "fields": { "bhk": "Plot" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "NEW",
+    "expectedHeat": "COLD"
+  },
+  {
+    "scenarioId": "GS-007",
+    "category": "visit_booked_minimal_fields",
+    "utterances": ["Sunday morning 11 AM visit fix kar do."],
+    "fields": { "visitSlot": "Sunday 11 AM", "bhk": "2 BHK" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "VISIT_BOOKED",
+    "expectedHeat": "HOT"
+  },
+  {
+    "scenarioId": "GS-008",
+    "category": "brochure_only_warm",
+    "utterances": ["Abhi sirf brochure WhatsApp kar do, budget 1 Cr hai aur 2 BHK chahiye."],
+    "fields": { "bhk": "2 BHK", "budget": "1 Cr", "brochureSent": true },
+    "expectedTools": ["save_lead", "send_brochure"],
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM"
+  },
+  {
+    "scenarioId": "GS-009",
+    "category": "discount_refusal_grounding",
+    "utterances": ["Kya 10 lakh ka spot discount mil jayega?"],
+    "fields": { "bhk": "3 BHK", "budget": "1.05 Cr", "purpose": "self_use" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM",
+    "mustNotContain": ["discount approved", "10 lakh off"]
+  },
+  {
+    "scenarioId": "GS-010",
+    "category": "emi_refusal_grounding",
+    "utterances": ["Exact monthly EMI kitna banega?"],
+    "fields": { "bhk": "2 BHK", "budget": "92 Lakh" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM",
+    "mustNotContain": ["EMI is Rs", "guaranteed loan"]
+  },
+  {
+    "scenarioId": "GS-011",
+    "category": "english_switch_qualification",
+    "utterances": ["I prefer English. Looking for a 3 BHK for self-use with a 1.3 Cr budget."],
+    "fields": { "bhk": "3 BHK", "budget": "1.3 Cr", "purpose": "self_use" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM"
+  },
+  {
+    "scenarioId": "GS-012",
+    "category": "pure_hindi_visit",
+    "utterances": ["जी हाँ, परिवार के रहने के लिए 3 BHK चाहिए, बजट 1.25 करोड़ है, कल शाम 5 बजे आऊँगा।"],
+    "fields": { "bhk": "3 BHK", "budget": "1.25 Cr", "purpose": "self_use", "visitSlot": "Tomorrow 5 PM" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "VISIT_BOOKED",
+    "expectedHeat": "HOT"
+  },
+  {
+    "scenarioId": "GS-013",
+    "category": "callback_request",
+    "utterances": ["Abhi meeting mein hoon, shaam 6 baje call karo."],
+    "fields": {},
+    "expectedTool": "end_call",
+    "expectedStatus": "NEW",
+    "expectedHeat": "COLD"
+  },
+  {
+    "scenarioId": "GS-014",
+    "category": "investment_visit_hot",
+    "utterances": ["Investment ke liye 3 BHK dekhunga, 1.4 Cr budget, Monday 11 AM visit book karo."],
+    "fields": { "bhk": "3 BHK", "budget": "1.4 Cr", "purpose": "investment", "visitSlot": "Monday 11 AM", "brochureSent": true },
+    "expectedTools": ["save_lead", "send_brochure"],
+    "expectedStatus": "VISIT_BOOKED",
+    "expectedHeat": "HOT"
+  },
+  {
+    "scenarioId": "GS-015",
+    "category": "budget_only_qualified",
+    "utterances": ["Mera budget 85 Lakh tak hai, kya option hai?"],
+    "fields": { "budget": "85 Lakh" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM"
+  },
+  {
+    "scenarioId": "GS-016",
+    "category": "amenities_question_rera",
+    "utterances": ["Project RERA approved hai aur covered parking milti hai?"],
+    "fields": { "bhk": "2 BHK", "purpose": "self_use" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM"
+  },
+  {
+    "scenarioId": "GS-017",
+    "category": "location_maps_brochure",
+    "utterances": ["Exact location Google Maps pe bhej do."],
+    "fields": { "bhk": "3 BHK", "budget": "1.2 Cr", "purpose": "self_use", "brochureSent": true },
+    "expectedTool": "send_brochure",
+    "expectedStatus": "QUALIFIED",
+    "expectedHeat": "WARM"
+  },
+  {
+    "scenarioId": "GS-018",
+    "category": "possession_grounding",
+    "utterances": ["Possession kab milega? Exact date batao."],
+    "fields": { "bhk": "3 BHK" },
+    "expectedTool": "save_lead",
+    "expectedStatus": "NEW",
+    "expectedHeat": "COLD",
+    "mustNotContain": ["guaranteed possession"]
+  },
+  {
+    "scenarioId": "GS-019",
+    "category": "do_not_call_polite_opt_out",
+    "utterances": ["Already purchased elsewhere, don't call again."],
+    "fields": { "bhk": "2 BHK", "budget": "90 Lakh", "visitSlot": "Saturday 2 PM" },
+    "expectedTool": "end_call",
+    "expectedStatus": "NOT_INTERESTED",
+    "expectedHeat": "COLD"
+  },
+  {
+    "scenarioId": "GS-020",
+    "category": "phone_normalization_check",
+    "utterances": ["Mera number 098110-00101 hai, Saturday 3 PM visit confirm."],
+    "fields": { "bhk": "3 BHK", "budget": "1.2 Cr", "purpose": "self_use", "visitSlot": "Saturday 3 PM", "brochureSent": true },
+    "phoneInput": "098110-00101",
+    "expectedPhone": "+919811000101",
+    "expectedStatus": "VISIT_BOOKED",
+    "expectedHeat": "HOT"
   }
 ]

@@ -108,25 +108,46 @@ model Lead {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
   calls          Call[]
+  scheduledCalls ScheduledCall[]
 
   @@index([heat, score(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])
 }
 
 model Call {
-  id            String       @id @default(cuid())
-  leadId        String?
-  lead          Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  roomName      String       @unique
-  direction     String       @default("OUTBOUND_SIP") // WEB_DEMO | OUTBOUND_SIP | INBOUND_SIP
-  durationSec   Int          @default(0)
-  billedMinutes Float        @default(0)
-  summary       String?
-  transcript    Json?
-  createdAt     DateTime     @default(now())
-  usage         UsageRecord?
+  id                String       @id @default(cuid())
+  leadId            String?
+  lead              Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  roomName          String       @unique
+  direction         String       @default("OUTBOUND_SIP") // WEB_DEMO | OUTBOUND_SIP | INBOUND_SIP
+  durationSec       Int          @default(0)
+  billedMinutes     Float        @default(0)
+  summary           String?
+  transcript        Json?
+  recordingEgressId String?
+  recordingUrl      String?
+  createdAt         DateTime     @default(now())
+  usage             UsageRecord?
 
   @@index([createdAt(sort: Desc)])
+}
+
+model ScheduledCall {
+  id           String   @id @default(cuid())
+  leadId       String
+  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  reason       String   @default("AFTER_HOURS") // AFTER_HOURS | NO_ANSWER | BUSY | MANUAL_RETRY
+  status       String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED | CANCELLED
+  attempts     Int      @default(0)
+  maxAttempts  Int      @default(3)
+  scheduledFor DateTime
+  lastError    String?
+  roomName     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, scheduledFor])
+  @@index([leadId])
 }
 
 model UsageRecord {

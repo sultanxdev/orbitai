@@ -286,9 +286,9 @@ These values reflect the **actual configured constants and thresholds** in the c
 | Lead Score Range | `0–100` | Clamped integer in `src/lib/domain/lead-scoring.ts`. |
 | Heat Thresholds | `HOT >= 75 · WARM >= 40` | `< 40` is `COLD`; `NOT_INTERESTED` forced to `5`. |
 | Demo Rate Limit | `10 calls / hr / IP` | In-memory `Map` in `src/app/api/demo-token/route.ts`. |
-| Database Models | `8 tables` | 4 Better Auth + 4 Orbit AI models in `prisma/schema.prisma`. |
-| Unit Tests | `12 passing` | `npm test` (`tsx --test tests/*.test.ts`). |
-| App Routes Compiled | `25 routes` | Verified with `npm run build` (Next.js 16.5.3 Turbopack). |
+| Database Models | `9 tables` | 4 Better Auth + 5 Orbit AI models in `prisma/schema.prisma`. |
+| Unit Tests | `20 passing` | `npm test` (`tsx --test tests/*.test.ts`). |
+| App Routes Compiled | `27 routes` | Verified with `npm run build` (Next.js 16.5.3 Turbopack). |
 
 ---
 
@@ -373,16 +373,18 @@ npm run build       # prisma generate && next build
 - [x] **Encrypted Provider Secrets:** AES-256-GCM encryption for `CompanyProfile.waToken` (`ENCRYPTION_KEY`).
 - [x] **Enforce Meta Webhook Age & Opt-Out Check:** Applied 7-day TRAI age guard (`enquiryCreatedAt`) and `NOT_INTERESTED` re-dial block + production fail-fast `BETTER_AUTH_SECRET`.
 - [x] **Complete Owner CRUD & Sync Flows:** Manual Add/Edit/Delete Lead, search, CSV export, webhook key rotation, and Dodo unsynced usage retry.
-- [ ] **Global Distributed Rate Limiting:** Back `demoRateLimiter` with Cloudflare KV, Durable Objects, or Upstash Redis.
-- [ ] **Retry Queue & After-Hours Scheduler:** Queue leads arriving outside `09:00–20:45 IST` and retry `NO_ANSWER` / `BUSY` calls automatically.
-- [ ] **Call Recording Storage:** Add LiveKit Egress recording playback saved to Cloudflare R2 or S3.
-- [ ] **Live Latency & Accuracy Benchmarks:** Run automated evaluations against `benchmarks/datasets/golden-scenarios.json` and publish measured turn-to-turn P50/P95 numbers.
+- [x] **Global Distributed Rate Limiting:** `DistributedRateLimiter` backed by Upstash Redis REST (`UPSTASH_REDIS_REST_URL`/`TOKEN`) with fail-open bounded in-memory fallback.
+- [x] **Retry Queue & After-Hours Scheduler:** `ScheduledCall` Prisma model, auto-queuing outside `09:00–20:45 IST`, `/api/calls/queue` + `/api/calls/queue/process` (`CRON_SECRET` or session), and dashboard controls.
+- [x] **Call Recording Storage:** Optional LiveKit Egress audio-only `.ogg` recording (`src/lib/voice/recording.ts`) to Cloudflare R2 / S3 with `<audio>` playback in the transcript drawer.
+- [x] **Runtime Mid-Call LLM Failover:** `llm.FallbackAdapter` automatically fails over from `gpt-4o-mini` to `sarvam-105b` when both keys are configured.
+- [x] **Offline Golden Scenario Evaluator:** 20 Hinglish real estate scenarios (`benchmarks/datasets/golden-scenarios.json`) runnable via `npm run eval:scenarios`.
+- [ ] **Live PSTN Latency & Accuracy Benchmarks:** Run end-to-end audio evaluations with live LiveKit SIP, Sarvam, and OpenAI credentials and publish measured P50/P95 numbers.
 
 ---
 
 ## Project Status
 
-Orbit AI v1.0 is feature-complete for single-company real estate Hinglish lead qualification. All core flows, security hardening (Dodo webhook verification, AES-256-GCM secret storage, production auth secret check, TRAI guards), owner CRUD/export workflows, and metered billing retry pass `npm run typecheck`, `npm test` (`12/12`), and `npm run build` (`25` routes). Configure your live environment variables from `.env.example` before deploying to `orbitai.sultanx.dev`.
+Orbit AI v1.0 is feature-complete for single-company real estate Hinglish lead qualification. Core flows, security hardening (Dodo webhook verification, AES-256-GCM secret storage, production auth secret check, distributed rate limiting, TRAI guards), after-hours/retry call queue, optional LiveKit Egress call recording, mid-call LLM failover, owner CRUD/export workflows, and metered billing retry pass `npm run typecheck`, `npm test` (`20/20`), `npm run eval:scenarios` (`20/20`), and `npm run build` (`27` routes). Configure your live environment variables from `.env.example` and push the updated Prisma schema (`npm run db:push`) before deploying to `orbitai.sultanx.dev`.
 
 ---
 

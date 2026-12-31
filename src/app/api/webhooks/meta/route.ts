@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
 import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
+import { enqueueScheduledCall } from "@/lib/voice/call-queue";
 import {
+  getNextIstWindowStart,
   isLeadWithinSevenDays,
   isWithinIstCallingWindow,
   normalizeIndianPhone,
@@ -114,26 +116,46 @@ export async function POST(req: NextRequest) {
     });
 
     const shouldDial = parsed.data.triggerCall !== false;
+    const insideIstWindow = isWithinIstCallingWindow();
+
     if (
-      !shouldDial ||
-      !profile.sipTrunkId ||
-      !withinSevenDays ||
-      Boolean(optedOutExisting) ||
-      !isWithinIstCallingWindow()
+      shouldDial &&
+      profile.sipTrunkId &&
+      withinSevenDays &&
+      !optedOutExisting &&
+      !insideIstWindow
     ) {
+      const scheduledFor = getNextIstWindowStart();
+      const { job } = await enqueueScheduledCall({
+        leadId: lead.id,
+        reason: "AFTER_HOURS",
+        scheduledFor,
+      });
+
       return NextResponse.json({
         ok: true,
         leadId: lead.id,
         dialed: false,
+        queued: true,
+        scheduledCallId: job.id,
+        scheduledFor: job.scheduledFor.toISOString(),
+        reason: "Lead saved and queued for the next 09:00 IST calling window.",
+      });
+    }
+
+    if (!shouldDial || !profile.sipTrunkId || !withinSevenDays || Boolean(optedOutExisting)) {
+      return NextResponse.json({
+        ok: true,
+        leadId: lead.id,
+        dialed: false,
+        queued: false,
         reason: optedOutExisting
           ? "Lead saved; phone previously opted out (NOT_INTERESTED)."
           : !withinSevenDays
             ? "Lead saved; TRAI guard blocked auto-dial (>7 days old)."
             : !profile.sipTrunkId
               ? "Lead saved; configure LiveKit SIP trunk ID in Property Data settings."
-              : !isWithinIstCallingWindow()
-                ? "Lead saved; outside 09:00–20:45 IST calling window."
-                : "Lead saved without dialing.",
+              : "Lead saved without dialing.",
       });
     }
 

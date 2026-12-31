@@ -1,14 +1,15 @@
 # Benchmark Report
 
-> **Status:** No live PSTN + Sarvam STT/LLM/TTS benchmarks have been executed yet in `v0.1.0`. Do not publish latency, accuracy, or concurrency numbers until measured under the full pipeline.
+> **Offline Eval:** Ready (`npm run eval:scenarios` runs `benchmarks/run-eval.ts` against 20 Hinglish real estate scenarios in `benchmarks/datasets/golden-scenarios.json`).
+> **Live PSTN + Sarvam Latency:** Not executed yet — requires live `LIVEKIT_*`, `SARVAM_API_KEY`, and SIP trunk credentials. Do not publish latency or accuracy SLAs until measured under the full live pipeline.
 
-## Planned Measurement Protocol
+## Planned Live Measurement Protocol
 
-Every future benchmark entry must record:
+Every future live benchmark entry must record:
 
 - Git commit SHA
 - Agent & workflow version
 - STT / LLM / TTS provider & model versions
-- Dataset version (140-scenario golden set target)
+- Dataset version (`benchmarks/datasets/golden-scenarios.json`, 20 starter scenarios → expand to 140-scenario target)
 - Region, telephony carrier, hardware profile, and concurrency
 - Stage-level p50 / p95 / p99 latencies (end-of-turn, STT, LLM TTFT, tool execution, TTS TTFA)
