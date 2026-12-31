@@ -18,7 +18,7 @@ function FlutedGlassSide({ side }: { side: "left" | "right" }) {
       aria-hidden="true"
       viewBox="0 0 280 584"
       preserveAspectRatio={isRight ? "xMaxYMid slice" : "xMinYMid slice"}
-      className={`pointer-events-none absolute inset-y-0 w-[68px] opacity-65 sm:w-[220px] sm:opacity-100 lg:w-[290px] ${
+      className={`pointer-events-none absolute inset-y-0 h-full w-[76px] opacity-75 sm:w-[220px] sm:opacity-100 lg:w-[290px] ${
         isRight ? "right-0" : "left-0"
       }`}
     >
@@ -115,8 +115,8 @@ function FlutedGlassSide({ side }: { side: "left" | "right" }) {
 
 export function RibbedCtaSection() {
   return (
-    <section className="relative mx-auto w-full max-w-[1200px] px-6 py-12 sm:px-8 sm:py-20 lg:px-10">
-      <div className="relative overflow-hidden rounded-[22px] border border-[#202310] bg-[#121409] px-5 py-14 text-center text-[#F7F6F2] shadow-[0_28px_70px_-32px_rgba(32,35,16,0.55)] ring-1 ring-inset ring-white/[0.08] sm:rounded-[28px] sm:px-16 sm:py-28">
+    <section className="relative mx-auto w-full max-w-[1200px] py-10 sm:px-8 sm:py-20 lg:px-10">
+      <div className="relative overflow-hidden rounded-none border-y border-[#202310] bg-[#121409] px-6 py-16 text-center text-[#F7F6F2] shadow-none ring-1 ring-inset ring-white/[0.06] sm:rounded-[28px] sm:border sm:px-16 sm:py-28 sm:shadow-[0_28px_70px_-32px_rgba(32,35,16,0.55)] sm:ring-white/[0.08]">
         {/* Backlit fluted glass ribs on left & right */}
         <FlutedGlassSide side="left" />
         <FlutedGlassSide side="right" />

@@ -15,7 +15,7 @@ export function FooterSection() {
       {/* Back River Layer 1 (full-bleed, seamlessly looping horizontally) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[175px] overflow-hidden sm:h-[210px] lg:h-[248px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[142px] overflow-hidden sm:h-[205px] lg:h-[270px]"
       >
         <svg
           viewBox="0 0 1440 240"
@@ -53,7 +53,7 @@ export function FooterSection() {
       {/* Front Translucent River Overlay (sits IN FRONT of bottom ~40% of Orbitai so text feels submerged in river) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[48px] overflow-hidden sm:h-[74px] lg:h-[94px]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[56px] overflow-hidden sm:h-[82px] lg:h-[108px]"
       >
         <svg
           viewBox="0 0 1440 120"
@@ -169,39 +169,6 @@ export function FooterSection() {
               />
             </div>
           </div>
-
-          {/* Mobile Top Pipe Rail with Flowing Pulse (single left-to-right flow) */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 420 44"
-            preserveAspectRatio="none"
-            className="pointer-events-none relative z-10 block h-10 w-full lg:hidden"
-            fill="none"
-          >
-            <path
-              d="M -10 18 L 288 18 Q 306 18 306 30 Q 306 36 320 36 L 430 36"
-              stroke="#202310"
-              strokeWidth="12"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d="M -10 18 L 288 18 Q 306 18 306 30 Q 306 36 320 36 L 430 36"
-              stroke="#ECEAE3"
-              strokeWidth="8"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d="M -10 18 L 288 18 Q 306 18 306 30 Q 306 36 320 36 L 430 36"
-              stroke="#F45B2A"
-              strokeWidth="3.8"
-              strokeLinecap="round"
-              strokeDasharray="48 160"
-              vectorEffect="non-scaling-stroke"
-              className="orbit-pipe-pulse"
-            />
-          </svg>
 
           {/* Desktop Left Conical Flask + Live Dripping Drop & Surface Ripple */}
           <svg
@@ -500,12 +467,12 @@ export function FooterSection() {
             </div>
           </div>
 
-          {/* Bigger Orbitai Wordmark sandwiched at z-10 BETWEEN back river (z-0) and translucent front river (z-20) */}
+          {/* Full-length Orbitai Wordmark (+30% bigger) sandwiched at z-10 BETWEEN back river (z-0) and translucent front river (z-20) */}
           <div
             aria-hidden="true"
-            className="relative z-10 mt-10 pb-0 -mb-1 sm:mt-14 sm:-mb-1.5 lg:mt-20 lg:px-36 lg:-mb-2"
+            className="relative z-10 -mx-6 mt-16 pb-0 -mb-1.5 sm:mx-0 sm:mt-20 sm:-mb-2 lg:mt-20 lg:px-32 lg:-mb-2.5"
           >
-            <div className="select-none text-center font-display text-[clamp(3.6rem,16.5vw,11rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310]">
+            <div className="select-none whitespace-nowrap text-center font-display text-[clamp(4.8rem,25.5vw,12rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310] lg:text-[clamp(8rem,12.5vw,13.2rem)]">
               Orbit<span className="text-[#F45B2A]">ai</span>
             </div>
           </div>
