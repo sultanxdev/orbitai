@@ -400,19 +400,7 @@ export default async function HomePage() {
 
           {/* Centered Hero Copy */}
           <div className="relative z-20 mx-auto max-w-4xl px-5 text-center sm:px-8">
-            <Link
-              href="/demo"
-              className="inline-flex items-center gap-2.5 rounded-full border border-[#E5E3DB] bg-white p-1 pr-3.5 text-[11.5px] font-medium text-[#202310] shadow-[0_2px_8px_-4px_rgba(32,35,16,0.08)] transition hover:border-[#202310]/30"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#202310] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#F7F6F2]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
-                Live
-              </span>
-              <span>Hinglish Voice AI for Real Estate Teams</span>
-              <ArrowRight className="h-3 w-3 text-[#73756D]" />
-            </Link>
-
-            <h1 className="mx-auto mt-6 max-w-[820px] font-display text-[38px] font-bold leading-[1.03] tracking-[-0.04em] text-[#202310] sm:text-[56px] lg:text-[66px]">
+            <h1 className="mx-auto mt-2 max-w-[820px] font-display text-[38px] font-bold leading-[1.03] tracking-[-0.04em] text-[#202310] sm:mt-4 sm:text-[56px] lg:text-[66px]">
               <span className="block">A smarter first response</span>
               <span className="block">
                 to every <span className="text-[#F45B2A]">property enquiry.</span>
@@ -441,50 +429,31 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Rising Orange Sun Horizon — full viewport width, silky soft bloom */}
-          <div className="relative mt-16 pb-0 sm:mt-20 lg:mt-24">
-            {/* Full-bleed warm horizon wash spanning edge-to-edge on the left & right sides */}
+          {/* Rising Orange Sun Horizon — soft radial dome dissolving completely before bottom */}
+          <div className="relative mt-16 pb-10 sm:mt-20 sm:pb-14 lg:mt-24">
+            {/* Soft wide outer sunrise glow (fades cleanly to transparent on sides & bottom) */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 top-[-140px] z-0"
+              className="pointer-events-none absolute left-1/2 top-[-175px] z-0 h-[470px] w-[1400px] max-w-[130vw] -translate-x-1/2 rounded-full blur-[48px] sm:top-[-205px] sm:h-[520px]"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, rgba(252, 226, 212, 0.42) 42%, rgba(244, 91, 42, 0.20) 78%, rgba(244, 91, 42, 0.12) 100%)",
+                  "radial-gradient(ellipse 50% 52% at 50% 52%, rgba(244, 91, 42, 0.56) 0%, rgba(244, 91, 42, 0.30) 34%, rgba(252, 214, 196, 0.28) 58%, rgba(247, 246, 242, 0) 76%)",
               }}
             />
-            {/* Wide atmospheric sunrise halo spanning past viewport edges */}
+            {/* Luminous inner sun core peaking right behind the top border of the dashboard */}
             <div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-[-210px] z-0 h-[560px] w-[150vw] min-w-[1600px] -translate-x-1/2 rounded-full blur-[34px] sm:top-[-240px] sm:h-[620px]"
+              className="pointer-events-none absolute left-1/2 top-[-115px] z-0 h-[270px] w-[960px] max-w-[100vw] -translate-x-1/2 rounded-full blur-[36px] sm:top-[-135px] sm:h-[310px]"
               style={{
                 background:
-                  "radial-gradient(ellipse 52% 58% at 50% 60%, rgba(244, 91, 42, 0.62) 0%, rgba(244, 91, 42, 0.36) 30%, rgba(255, 164, 130, 0.26) 54%, rgba(252, 233, 223, 0.22) 70%, rgba(247, 246, 242, 0) 84%)",
-              }}
-            />
-            {/* Smooth wide sun core right behind the dashboard horizon */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute left-1/2 top-[-125px] z-0 h-[320px] w-[115vw] max-w-[1380px] -translate-x-1/2 rounded-full blur-[44px] sm:top-[-150px] sm:h-[380px]"
-              style={{
-                background:
-                  "radial-gradient(ellipse at 50% 56%, rgba(255, 152, 112, 0.85) 0%, rgba(244, 91, 42, 0.72) 42%, rgba(244, 91, 42, 0.28) 72%, rgba(244, 91, 42, 0) 100%)",
-              }}
-            />
-
-            {/* Subtle top mask fading the bottom of the sun smoothly into the next section */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-28"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(247, 246, 242, 0) 0%, #F7F6F2 100%)",
+                  "radial-gradient(ellipse at 50% 55%, rgba(255, 152, 112, 0.85) 0%, rgba(244, 91, 42, 0.72) 44%, rgba(244, 91, 42, 0.20) 72%, rgba(244, 91, 42, 0) 100%)",
               }}
             />
 
             <div className="relative z-10 mx-auto max-w-[1040px] px-4 sm:px-6">
-              {/* Double-bezel frosted outer shell */}
-              <div className="rounded-t-[24px] border border-b-0 border-white/90 bg-white/70 p-1.5 pb-0 shadow-[0_-14px_60px_-20px_rgba(244,91,42,0.34),0_24px_60px_-28px_rgba(32,35,16,0.18)] backdrop-blur-md sm:p-2 sm:pb-0">
-              <div className="overflow-hidden rounded-t-[18px] border border-b-0 border-[#E5E3DB] bg-[#F7F6F2]">
+              {/* Complete 4-sided frosted double-bezel shell */}
+              <div className="rounded-[24px] border border-white/90 bg-white/75 p-1.5 shadow-[0_-12px_50px_-20px_rgba(244,91,42,0.28),0_26px_60px_-28px_rgba(32,35,16,0.18)] backdrop-blur-md sm:p-2">
+              <div className="overflow-hidden rounded-[18px] border border-[#E5E3DB] bg-[#F7F6F2]">
                 <div className="grid md:grid-cols-[216px_1fr]">
                 {/* Real Dashboard Sidebar */}
                 <aside className="hidden flex-col border-r border-[#E5E3DB] bg-white md:flex">
