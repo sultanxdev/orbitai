@@ -367,10 +367,10 @@ export function FooterSection() {
                 </h4>
                 <ul className="mt-3.5 space-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 sm:space-y-3 sm:text-[14px]">
                   <li>
-                    <Link href="/demo" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
+                    <a href="#sample-call" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
                       <Phone className="h-4 w-4 shrink-0 text-[#73756D]" />
-                      Live Demo
-                    </Link>
+                      Sample Call
+                    </a>
                   </li>
                   <li>
                     <Link href="/dashboard" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">

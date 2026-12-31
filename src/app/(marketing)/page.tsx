@@ -331,7 +331,7 @@ export default async function HomePage() {
                 Sign in
               </Link>
               <Link
-                href="/demo"
+                href="#sample-call"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#F45B2A] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#e04c1d]"
               >
                 Try Demo
@@ -397,7 +397,7 @@ export default async function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="/demo"
+                href="#sample-call"
                 className="inline-flex items-center gap-2 rounded-full bg-[#F45B2A] px-6 py-3 text-[13.5px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(244,91,42,0.85)] transition hover:bg-[#e04c1d]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
@@ -481,7 +481,7 @@ export default async function HomePage() {
                       Sandbox
                     </div>
                     <Link
-                      href="/demo"
+                      href="#sample-call"
                       className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] font-medium text-[#73756D] transition hover:bg-[#F7F6F2] hover:text-[#202310]"
                     >
                       <Phone className="h-3.5 w-3.5" />
@@ -521,7 +521,7 @@ export default async function HomePage() {
                         09:00–20:45 IST
                       </span>
                       <Link
-                        href="/demo"
+                        href="#sample-call"
                         className="hidden items-center gap-1 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#202310] transition hover:bg-[#F7F6F2] sm:inline-flex"
                       >
                         <Phone className="h-3 w-3 text-[#F45B2A]" />

@@ -208,12 +208,12 @@ export function RibbedCtaSection() {
         </h2>
 
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-7 sm:flex-row sm:gap-3">
-          <Link
-            href="/demo"
+          <a
+            href="#sample-call"
             className="inline-flex w-full max-w-[240px] items-center justify-center rounded-full bg-[#202310] px-7 py-2.5 text-[13.5px] font-semibold text-[#F7F6F2] shadow-[0_10px_24px_-12px_rgba(32,35,16,0.45)] transition hover:bg-[#313519] sm:w-auto sm:max-w-none"
           >
             Try live demo
-          </Link>
+          </a>
           <Link
             href="/dashboard"
             className="inline-flex w-full max-w-[240px] items-center justify-center rounded-full border border-[#E5E3DB] bg-white px-7 py-2.5 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30 sm:w-auto sm:max-w-none"
