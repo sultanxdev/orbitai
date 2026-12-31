@@ -14,7 +14,6 @@ import {
   Gauge,
   IndianRupee,
   LayoutDashboard,
-  Mail,
   MessageSquareText,
   Phone,
   PhoneCall,
@@ -1028,107 +1027,39 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 07 // FAQ — refined OrbitAI SaaS split with sticky intro & tactile accordion cards */}
+        {/* 07 // FAQ — clean centered accordion stack */}
         <section id="faq" className="relative bg-[#F7F6F2] scroll-mt-24">
-          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
-            <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
-              {/* Left sticky intro & quick contact card */}
-              <div className="lg:sticky lg:top-28 lg:col-span-4">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3 py-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#73756D]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
-                  07 // FAQ
-                </div>
-                <h2 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
-                  Common questions<span className="text-[#F45B2A]">.</span>
-                </h2>
-                <p className="mt-3 text-[14px] leading-[1.65] text-[#73756D]">
-                  Clear answers on Meta &amp; Google Ads webhooks, 30-second callbacks, self-hosted LiveKit VPS, and TRAI guardrails.
-                </p>
-
-                <div className="mt-7 hidden rounded-2xl border border-[#E5E3DB] bg-white p-5 lg:block">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F45B2A]">
-                    Need a walkthrough?
-                  </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#73756D]">
-                    Hear a live Hinglish call in your browser or reach out with your setup questions.
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Link
-                      href="/demo"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#202310] px-4 py-2 text-[12px] font-semibold text-[#F7F6F2] transition hover:bg-[#2e3218]"
-                    >
-                      <Play className="h-3 w-3 fill-[#F45B2A] text-[#F45B2A]" />
-                      Try live demo
-                    </Link>
-                    <a
-                      href="mailto:hello@orbitai.sultanx.dev"
-                      className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-4 py-2 text-[12px] font-semibold text-[#202310] transition hover:border-[#202310]/25"
-                    >
-                      <Mail className="h-3 w-3 text-[#73756D]" />
-                      Email us
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right separated accordion cards */}
-              <div className="space-y-3 lg:col-span-8">
-                {FAQS.map((item, idx) => (
-                  <details
-                    key={item.q}
-                    open={idx === 0}
-                    className="group rounded-2xl border border-[#E5E3DB] bg-white px-5 py-4 transition-all duration-150 hover:border-[#202310]/20 open:border-[#F45B2A]/45 open:shadow-[0_14px_32px_-22px_rgba(32,35,16,0.22)] sm:px-6 sm:py-5"
-                  >
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                      <div className="flex items-start gap-3.5 sm:items-center sm:gap-4">
-                        <span className="mt-0.5 shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#73756D] transition-colors group-open:text-[#F45B2A] sm:mt-0">
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span className="font-display text-[15px] font-semibold leading-snug tracking-[-0.015em] text-[#202310] sm:text-[15.5px]">
-                          {item.q}
-                        </span>
-                      </div>
-                      <span
-                        aria-hidden="true"
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5E3DB] bg-[#F7F6F2] text-[#73756D] transition-all duration-200 group-hover:border-[#202310]/25 group-open:rotate-45 group-open:border-[#F45B2A]/35 group-open:bg-[#FCE9DF] group-open:text-[#F45B2A]"
-                      >
-                        <Plus className="h-4 w-4" />
+          <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
+            <div className="mx-auto max-w-3xl space-y-3">
+              {FAQS.map((item, idx) => (
+                <details
+                  key={item.q}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-[#E5E3DB] bg-white px-5 py-4 transition-all duration-150 hover:border-[#202310]/20 open:border-[#F45B2A]/45 open:shadow-[0_14px_32px_-22px_rgba(32,35,16,0.22)] sm:px-6 sm:py-5"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                    <div className="flex items-start gap-3.5 sm:items-center sm:gap-4">
+                      <span className="mt-0.5 shrink-0 font-mono text-[11px] font-semibold tabular-nums text-[#73756D] transition-colors group-open:text-[#F45B2A] sm:mt-0">
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
-                    </summary>
-                    <div className="mt-3.5 border-t border-[#E5E3DB]/70 pt-3.5 sm:pl-9">
-                      <p className="text-[13.5px] leading-[1.7] text-[#73756D] sm:text-[14px]">
-                        {item.a}
-                      </p>
+                      <span className="font-display text-[15px] font-semibold leading-snug tracking-[-0.015em] text-[#202310] sm:text-[15.5px]">
+                        {item.q}
+                      </span>
                     </div>
-                  </details>
-                ))}
-
-                {/* Mobile quick walkthrough card */}
-                <div className="mt-6 rounded-2xl border border-[#E5E3DB] bg-white p-5 lg:hidden">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F45B2A]">
-                    Need a walkthrough?
-                  </div>
-                  <p className="mt-1.5 text-[13px] leading-relaxed text-[#73756D]">
-                    Hear a live Hinglish call in your browser or email us directly.
-                  </p>
-                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                    <Link
-                      href="/demo"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#202310] px-4 py-2.5 text-[12.5px] font-semibold text-[#F7F6F2] transition hover:bg-[#2e3218] sm:w-auto"
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5E3DB] bg-[#F7F6F2] text-[#73756D] transition-all duration-200 group-hover:border-[#202310]/25 group-open:rotate-45 group-open:border-[#F45B2A]/35 group-open:bg-[#FCE9DF] group-open:text-[#F45B2A]"
                     >
-                      <Play className="h-3.5 w-3.5 fill-[#F45B2A] text-[#F45B2A]" />
-                      Try live demo
-                    </Link>
-                    <a
-                      href="mailto:hello@orbitai.sultanx.dev"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-4 py-2.5 text-[12.5px] font-semibold text-[#202310] transition hover:border-[#202310]/25 sm:w-auto"
-                    >
-                      <Mail className="h-3.5 w-3.5 text-[#73756D]" />
-                      Email us
-                    </a>
+                      <Plus className="h-4 w-4" />
+                    </span>
+                  </summary>
+                  <div className="mt-3.5 border-t border-[#E5E3DB]/70 pt-3.5 sm:pl-9">
+                    <p className="text-[13.5px] leading-[1.7] text-[#73756D] sm:text-[14px]">
+                      {item.a}
+                    </p>
                   </div>
-                </div>
-              </div>
+                </details>
+              ))}
             </div>
           </div>
         </section>

@@ -1,113 +1,147 @@
 import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
 
-const ROWS = [
-  { y: 0, h: 78, widths: [30, 28, 26, 22, 18, 12, 7, 4] },
-  { y: 80, h: 82, widths: [30, 26, 22, 17, 11, 6, 3] },
-  { y: 164, h: 84, widths: [28, 24, 18, 12, 6, 3] },
-  { y: 250, h: 84, widths: [26, 20, 14, 8, 4] },
-  { y: 336, h: 84, widths: [28, 24, 18, 12, 6, 3] },
-  { y: 422, h: 82, widths: [30, 26, 22, 17, 11, 6, 3] },
-  { y: 506, h: 78, widths: [30, 28, 26, 22, 18, 12, 7, 4] },
-];
-
-function FlutedGlassSide({ side }: { side: "left" | "right" }) {
-  const isRight = side === "right";
+function CanyonSunriseIllustration() {
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 280 584"
-      preserveAspectRatio={isRight ? "xMaxYMid slice" : "xMinYMid slice"}
-      className={`pointer-events-none absolute inset-y-0 h-full w-[76px] opacity-75 sm:w-[220px] sm:opacity-100 lg:w-[290px] ${
-        isRight ? "right-0" : "left-0"
-      }`}
+      viewBox="0 0 1440 420"
+      preserveAspectRatio="xMidYMax slice"
+      className="pointer-events-none block h-[220px] w-full sm:h-[300px] lg:h-[380px]"
+      fill="none"
     >
-      <defs>
-        {/* Cylindrical backlit fluted glass gradient */}
-        <linearGradient id={`flute-${side}-a`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#140D08" />
-          <stop offset="28%" stopColor="#7A1A05" />
-          <stop offset="68%" stopColor="#F45B2A" />
-          <stop offset="88%" stopColor="#FF9B71" />
-          <stop offset="100%" stopColor="#3B0F05" />
-        </linearGradient>
-        <linearGradient id={`flute-${side}-b`} x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0%" stopColor="#140D08" />
-          <stop offset="28%" stopColor="#8C1E06" />
-          <stop offset="68%" stopColor="#F45B2A" />
-          <stop offset="88%" stopColor="#FFAD87" />
-          <stop offset="100%" stopColor="#2F0B04" />
-        </linearGradient>
-        <linearGradient
-          id={`flute-vert-${side}`}
-          x1="0"
-          y1="0"
-          x2="0"
-          y2="1"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
-          <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.62" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
-        </linearGradient>
-        <linearGradient
-          id={`flute-horiz-${side}`}
-          x1={isRight ? "1" : "0"}
-          y1="0"
-          x2={isRight ? "0" : "1"}
-          y2="0"
-        >
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
-          <stop offset="58%" stopColor="#FFFFFF" stopOpacity="0.88" />
-          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-        </linearGradient>
-        <mask id={`flute-mask-${side}`}>
-          <rect
-            x="0"
-            y="0"
-            width="280"
-            height="584"
-            fill={`url(#flute-horiz-${side})`}
-          />
-          <rect
-            x="0"
-            y="0"
-            width="280"
-            height="584"
-            fill={`url(#flute-vert-${side})`}
-            style={{ mixBlendMode: "multiply" }}
-          />
-        </mask>
-      </defs>
+      {/* Concentric Orbital Rising Sun in the exact center valley */}
+      <g transform="translate(720, 224)">
+        <circle r="168" fill="#FCE9DF" fillOpacity="0.45" />
+        <circle r="142" stroke="#F45B2A" strokeOpacity="0.28" strokeWidth="14" />
+        <circle r="112" stroke="#F45B2A" strokeOpacity="0.58" strokeWidth="15" />
+        <circle r="80" stroke="#F45B2A" strokeWidth="15" />
+        <circle r="48" stroke="#FF8D63" strokeWidth="13" />
+        <circle r="26" fill="#202310" />
+        <circle r="11" fill="#F7F6F2" />
+      </g>
 
-      <g mask={`url(#flute-mask-${side})`}>
-        {ROWS.map((row, rIdx) => {
-          let cursor = 0;
-          return row.widths.map((w, cIdx) => {
-            const gap = 3;
-            const x = isRight ? 280 - cursor - w : cursor;
-            cursor += w + gap;
-            const isSliver = cIdx >= row.widths.length - 2;
-            const vPad = isSliver ? 10 : 2;
-            const opacity = Math.max(0.22, 1 - cIdx * 0.125);
+      {/* Minimal orange signal dart gliding across the sky (left of sun) */}
+      <g transform="translate(458, 128) rotate(-14)">
+        <path d="M 0 12 L 32 0 L 18 16 L 14 24 Z" fill="#F45B2A" />
+        <path d="M 14 24 L 18 16 L 32 0" stroke="#202310" strokeWidth="1.2" strokeOpacity="0.35" />
+      </g>
 
-            return (
-              <rect
-                key={`${side}-${rIdx}-${cIdx}`}
-                x={x}
-                y={row.y + vPad}
-                width={w}
-                height={row.h - vPad * 2}
-                rx={isSliver ? Math.max(1.5, w / 2) : 6}
-                fill={
-                  (rIdx + cIdx) % 2 === 0
-                    ? `url(#flute-${side}-a)`
-                    : `url(#flute-${side}-b)`
-                }
-                opacity={opacity}
-              />
-            );
-          });
-        })}
+      {/* Soft Distant Mountain Peaks flanking the rising orbital sun */}
+      <path
+        d="M 380 420 L 500 318 L 575 344 L 642 294 L 720 330 L 800 288 L 875 340 L 950 312 L 1080 420 Z"
+        fill="#E5E3DB"
+      />
+      <path
+        d="M 450 420 L 560 332 L 620 356 L 720 316 L 818 354 L 892 326 L 1000 420 Z"
+        fill="#D6D3C7"
+      />
+
+      {/* Left Mid Terrace Ridge (stepped canyon geometry) */}
+      <path
+        d="M 0 112 L 180 112 L 204 146 L 260 156 L 308 196 L 372 204 L 418 248 L 494 268 L 548 314 L 614 334 L 672 370 L 720 378 L 720 420 L 0 420 Z"
+        fill="#393C24"
+      />
+
+      {/* Right Mid Terrace Ridge (stepped canyon geometry) */}
+      <path
+        d="M 1440 112 L 1260 112 L 1236 146 L 1180 156 L 1132 196 L 1068 204 L 1022 248 L 946 268 L 892 314 L 826 334 L 768 370 L 720 378 L 720 420 L 1440 420 Z"
+        fill="#393C24"
+      />
+
+      {/* Left Canyon Highlight Strata Lines */}
+      <path
+        d="M 0 164 L 222 164 L 274 202 L 348 214 L 402 254 L 484 278"
+        stroke="#525638"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 0 232 L 260 232 L 320 264 L 410 278 L 486 318 L 570 338"
+        stroke="#4B4E33"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 0 302 L 290 302 L 356 326 L 470 342 L 560 368"
+        stroke="#45482F"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Right Canyon Highlight Strata Lines */}
+      <path
+        d="M 1440 164 L 1218 164 L 1166 202 L 1092 214 L 1038 254 L 956 278"
+        stroke="#525638"
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 1440 232 L 1180 232 L 1120 264 L 1030 278 L 954 318 L 870 338"
+        stroke="#4B4E33"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 1440 302 L 1150 302 L 1084 326 L 970 342 L 880 368"
+        stroke="#45482F"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+
+      {/* Left Foreground Deep Olive Cliff Silhouette */}
+      <path
+        d="M 0 112 L 164 112 L 176 176 L 236 184 L 278 232 L 342 240 L 386 286 L 464 300 L 528 342 L 614 360 L 680 384 L 720 388 L 720 420 L 0 420 Z"
+        fill="#202310"
+      />
+
+      {/* Right Foreground Deep Olive Cliff Silhouette */}
+      <path
+        d="M 1440 112 L 1276 112 L 1264 176 L 1204 184 L 1162 232 L 1098 240 L 1054 286 L 976 300 L 912 342 L 826 360 L 760 384 L 720 388 L 720 420 L 1440 420 Z"
+        fill="#202310"
+      />
+
+      {/* Minimalist Architectural Archway on Left Ledge */}
+      <path d="M 278 274 A 24 24 0 0 1 326 274 L 326 302 L 278 302 Z" fill="#14160A" />
+      <path d="M 338 282 A 14 14 0 0 1 366 282 L 366 302 L 338 302 Z" fill="#14160A" />
+
+      {/* Minimalist Architectural Archway on Right Ledge */}
+      <path d="M 1114 274 A 24 24 0 0 1 1162 274 L 1162 302 L 1114 302 Z" fill="#14160A" />
+      <path d="M 1074 282 A 14 14 0 0 1 1102 282 L 1102 302 L 1074 302 Z" fill="#14160A" />
+
+      {/* Minimal Trees on Left & Right Canyon Rims */}
+      <g transform="translate(216, 118)" fill="#202310">
+        <rect x="-3" y="20" width="6" height="22" rx="2" />
+        <ellipse cx="0" cy="14" rx="20" ry="11" />
+        <ellipse cx="-11" cy="20" rx="11" ry="7" />
+        <ellipse cx="12" cy="18" rx="12" ry="7" />
+      </g>
+      <g transform="translate(1224, 118)" fill="#202310">
+        <rect x="-3" y="20" width="6" height="22" rx="2" />
+        <ellipse cx="0" cy="14" rx="20" ry="11" />
+        <ellipse cx="-11" cy="20" rx="11" ry="7" />
+        <ellipse cx="12" cy="18" rx="12" ry="7" />
+      </g>
+
+      {/* Subtle Warm Real-Estate Window Dots on Canyon Silhouettes */}
+      <rect x="298" y="256" width="5" height="8" rx="1" fill="#F45B2A" fillOpacity="0.85" />
+      <rect x="1136" y="256" width="5" height="8" rx="1" fill="#F45B2A" fillOpacity="0.85" />
+
+      {/* Tiny Glowing Camp Beacon + Minimal Silhouettes in the Valley Floor */}
+      <g transform="translate(720, 384)">
+        <ellipse cx="0" cy="-2" rx="20" ry="6" fill="#F45B2A" fillOpacity="0.28" />
+        <path d="M 0 -18 C -4 -10 -7 -6 -5 0 L 5 0 C 7 -6 4 -10 0 -18 Z" fill="#F45B2A" />
+        <path d="M 0 -12 C -2 -7 -3 -4 -2 0 L 2 0 C 3 -4 2 -7 0 -12 Z" fill="#FCE9DF" />
+        {/* Left & Right small minimalist figures facing the rising sun */}
+        <circle cx="-26" cy="-14" r="3.5" fill="#F7F6F2" />
+        <path d="M -31 0 C -31 -8 -21 -8 -21 0 Z" fill="#F7F6F2" />
+        <circle cx="28" cy="-12" r="3.2" fill="#F7F6F2" />
+        <path d="M 24 0 C 24 -7 32 -7 32 0 Z" fill="#F7F6F2" />
       </g>
     </svg>
   );
@@ -115,76 +149,34 @@ function FlutedGlassSide({ side }: { side: "left" | "right" }) {
 
 export function RibbedCtaSection() {
   return (
-    <section className="relative mx-auto w-full max-w-[1200px] py-10 sm:px-8 sm:py-20 lg:px-10">
-      <div className="relative overflow-hidden rounded-none border-y border-[#202310] bg-[#121409] px-6 py-16 text-center text-[#F7F6F2] shadow-none ring-1 ring-inset ring-white/[0.06] sm:rounded-[28px] sm:border sm:px-16 sm:py-28 sm:shadow-[0_28px_70px_-32px_rgba(32,35,16,0.55)] sm:ring-white/[0.08]">
-        {/* Backlit fluted glass ribs on left & right */}
-        <FlutedGlassSide side="left" />
-        <FlutedGlassSide side="right" />
+    <section className="relative w-full overflow-hidden bg-[#F7F6F2] pt-16 text-center text-[#202310] sm:pt-24">
+      {/* Clean centered headline & dual pill CTAs on warm OrbitAI background */}
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-6 sm:px-8 lg:px-10">
+        <h2 className="mx-auto max-w-2xl font-display text-[32px] font-extrabold leading-[1.08] tracking-[-0.035em] text-[#202310] sm:text-[46px] lg:text-[52px]">
+          Call every property lead
+          <br />
+          in 30 seconds<span className="text-[#F45B2A]">.</span>
+        </h2>
 
-        {/* Subtle ambient edge warmth so ribs glow into the dark olive canvas */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 top-1/2 h-[380px] w-[300px] -translate-y-1/2 rounded-full opacity-25 blur-[80px]"
-          style={{ background: "#F45B2A" }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 top-1/2 h-[380px] w-[300px] -translate-y-1/2 rounded-full opacity-25 blur-[80px]"
-          style={{ background: "#F45B2A" }}
-        />
-
-        {/* Smooth dark center vignette for effortless text contrast */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 52% 76% at 50% 50%, rgba(18, 20, 9, 0.96) 0%, rgba(18, 20, 9, 0.78) 62%, rgba(18, 20, 9, 0.1) 100%)",
-          }}
-        />
-
-        <div className="relative z-10 mx-auto max-w-2xl">
-          <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#FCE9DF]/70">
-            Ready to deploy
-          </div>
-
-          <h2 className="mt-3.5 font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-white sm:mt-4 sm:text-[48px] sm:leading-[1.08] sm:tracking-[-0.035em] lg:text-[54px]">
-            Call every property lead
-            <br />
-            in 30 seconds<span className="text-[#F45B2A]">.</span>
-          </h2>
-
-          <p className="mx-auto mt-3.5 max-w-lg text-[13.5px] leading-relaxed text-[#E5E3DB]/78 sm:mt-4 sm:text-[16px]">
-            Connect your Meta Ads or Google Ads form, test live in your browser on LiveKit Cloud, and switch to your self-hosted VPS whenever you&apos;re ready.
-          </p>
-
-          <div className="mt-7 flex flex-col items-stretch justify-center gap-2.5 sm:mt-9 sm:flex-row sm:items-center sm:gap-3">
-            <Link
-              href="/demo"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F7F6F2] px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_0_0_1px_rgba(244,91,42,0.55),0_12px_28px_-12px_rgba(244,91,42,0.45)] transition hover:bg-white sm:w-auto"
-            >
-              <Play className="h-3.5 w-3.5 fill-[#F45B2A] text-[#F45B2A]" />
-              Try live demo
-              <ArrowRight className="h-3.5 w-3.5 text-[#202310]" />
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3 text-[13.5px] font-semibold text-[#F7F6F2] backdrop-blur-sm transition hover:border-white/40 hover:bg-white/[0.1] sm:w-auto"
-            >
-              Open dashboard
-            </Link>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 font-mono text-[9.5px] uppercase tracking-[0.11em] text-[#E5E3DB]/60 sm:mt-7 sm:gap-x-4 sm:text-[10px] sm:tracking-[0.12em]">
-            <span>Meta &amp; Google Ads</span>
-            <span className="text-[#F45B2A]">·</span>
-            <span>TRAI 09:00–20:45 IST</span>
-            <span className="text-[#F45B2A]">·</span>
-            <span>180s safety cap</span>
-            <span className="text-[#F45B2A]">·</span>
-            <span>No payment gateway</span>
-          </div>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
+          <Link
+            href="/demo"
+            className="inline-flex items-center justify-center rounded-full bg-[#202310] px-6 py-2.5 text-[13.5px] font-semibold text-[#F7F6F2] transition hover:bg-[#313519]"
+          >
+            Try live demo
+          </Link>
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center justify-center rounded-full border border-[#E5E3DB] bg-white px-6 py-2.5 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30"
+          >
+            Open dashboard
+          </Link>
         </div>
+      </div>
+
+      {/* Full-bleed canyon sunrise landscape */}
+      <div className="relative mt-2 w-full sm:-mt-2">
+        <CanyonSunriseIllustration />
       </div>
     </section>
   );

@@ -11,7 +11,7 @@ import { OrbitMark } from "@/components/brand/OrbitLogo";
 
 export function FooterSection() {
   return (
-    <footer className="relative overflow-hidden bg-[#F7F6F2] pt-8 text-[#202310]">
+    <footer className="relative overflow-hidden bg-[#F7F6F2] pb-0 pt-8 text-[#202310]">
       {/* Back River Layer 1 (full-bleed, seamlessly looping horizontally) */}
       <div
         aria-hidden="true"
@@ -140,7 +140,7 @@ export function FooterSection() {
           {/* Desktop Left Straight Vertical Pipe */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-[154px] left-[5.7143%] top-[82px] z-10 hidden w-[15px] -translate-x-1/2 overflow-hidden border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
+            className="pointer-events-none absolute bottom-[156px] left-[5.7143%] top-[82px] z-10 hidden w-[15px] -translate-x-1/2 overflow-hidden border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
           >
             <div className="relative h-full w-[5px] overflow-hidden">
               {/* Static orange liquid segments inside left pipe */}
@@ -157,7 +157,7 @@ export function FooterSection() {
           {/* Desktop Right Straight Vertical Pipe with Continuous Orange Stream */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-[268px] left-[94.2857%] top-[82px] z-10 hidden w-[15px] -translate-x-1/2 overflow-hidden border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
+            className="pointer-events-none absolute bottom-[270px] left-[94.2857%] top-[82px] z-10 hidden w-[15px] -translate-x-1/2 overflow-hidden border-x-[2.25px] border-[#202310] bg-[#ECEAE3] lg:flex lg:justify-center"
           >
             <div className="relative h-full w-[5px] overflow-hidden bg-[#F45B2A]" />
           </div>
@@ -166,7 +166,7 @@ export function FooterSection() {
           <svg
             aria-hidden="true"
             viewBox="0 0 100 198"
-            className="pointer-events-none absolute bottom-0 left-[5.7143%] z-30 hidden h-[190px] w-[96px] -translate-x-1/2 lg:block"
+            className="pointer-events-none absolute bottom-[2px] left-[5.7143%] z-30 hidden h-[190px] w-[96px] -translate-x-1/2 lg:block"
             fill="none"
           >
             {/* Static viscous orange droplet suspended right above the flask rim */}
@@ -213,12 +213,12 @@ export function FooterSection() {
             />
           </svg>
 
-          {/* Desktop Right S-Bend + Pouring Round Flask with Flowing Liquid Animation */}
+          {/* Desktop Right S-Bend + Pouring Round Flask (overflow-visible lets pouring stream reach bottom edge) */}
           <svg
             aria-hidden="true"
             viewBox="0 0 152 272"
             style={{ left: "calc(94.2857% - 104px)" }}
-            className="pointer-events-none absolute bottom-0 z-30 hidden h-[272px] w-[152px] lg:block"
+            className="pointer-events-none absolute bottom-[2px] z-30 hidden h-[272px] w-[152px] overflow-visible lg:block"
             fill="none"
           >
             {/* S-Bend Pipe */}
@@ -262,9 +262,9 @@ export function FooterSection() {
               strokeWidth="1.8"
             />
 
-            {/* Static pouring stream flowing into the river */}
+            {/* Static pouring stream flowing all the way to bottom edge */}
             <path
-              d="M 48 194 Q 28 214 31 272"
+              d="M 48 194 Q 28 214 31 274"
               stroke="#F45B2A"
               strokeWidth="8.5"
               strokeOpacity="0.86"
@@ -428,12 +428,12 @@ export function FooterSection() {
             </div>
           </div>
 
-          {/* Full-length Orbitai Wordmark filling cleanly left-to-right between both flasks */}
+          {/* Full-length Orbitai Wordmark flush at the bottom with zero empty space & zero clipping */}
           <div
             aria-hidden="true"
-            className="relative z-10 -mx-6 mt-16 pb-0 -mb-1.5 sm:mx-0 sm:mt-20 sm:-mb-2 lg:mt-20 lg:pl-[116px] lg:pr-[144px] lg:-mb-2.5"
+            className="relative z-10 -mx-6 mt-16 pb-[3px] sm:mx-0 sm:mt-20 sm:pb-[4px] lg:mt-20 lg:pb-[4px] lg:pl-[116px] lg:pr-[144px]"
           >
-            <div className="select-none whitespace-nowrap text-center font-display text-[clamp(4.8rem,25.5vw,12rem)] font-extrabold leading-[0.82] tracking-[-0.055em] text-[#202310] lg:text-[clamp(8.4rem,14.5vw,14.8rem)] lg:tracking-[0.04em]">
+            <div className="select-none whitespace-nowrap text-center font-display text-[clamp(4.8rem,25.5vw,12rem)] font-extrabold leading-[0.86] tracking-[-0.055em] text-[#202310] lg:text-[clamp(8.4rem,14.5vw,14.8rem)] lg:tracking-[0.04em]">
               Orbit<span className="text-[#F45B2A]">ai</span>
             </div>
           </div>
