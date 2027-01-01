@@ -1,36 +1,103 @@
-# Deployment Runbook (Orbit AI)
+# OrbitAI Production Deployment Runbook
 
-## 1. Web, Auth, APIs & Dashboard — Cloudflare Workers (`orbitai.sultanx.dev`)
+This runbook covers deploying OrbitAI's **split runtime** architecture:
+- **Cloudflare Workers (`@opennextjs/cloudflare`):** Web UI, marketing site, `/request-access`, `/p/[slug]` Digital Property Kit, owner dashboard, and thin `POST /api/webhooks/meta` edge handler.
+- **Node.js 22 VPS Worker (`src/agent/`):** Persistent LiveKit voice agent, `WebhookEvent` durable polling (`FOR UPDATE SKIP LOCKED`), `ScheduledCall` retry loop, and `pgvector` RAG + Vision-OCR ingestion.
+- **PostgreSQL 16 + `pgvector`:** Neon (recommended for prod) or local Docker (`pgvector/pgvector:pg16`).
 
-- Uses `@opennextjs/cloudflare` configured in `open-next.config.ts` and `wrangler.jsonc`.
-- Build & deploy:
-  ```bash
-  npm run build:cf
-  npm run deploy:cf
-  ```
-- Note: `wrangler@4.176.0` requires **Node.js `>=22.19.0`** for `npm run build:cf`.
-- Required Cloudflare Worker secrets: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`.
-- Recommended/optional secrets: `ENCRYPTION_KEY`, `RESEND_API_KEY`, `META_APP_SECRET`, `META_WEBHOOK_VERIFY_TOKEN`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`, `GOOGLE_CLIENT_ID`/`SECRET`, `GITHUB_CLIENT_ID`/`SECRET`.
-- Verify: `GET https://orbitai.sultanx.dev/api/health` and `GET https://orbitai.sultanx.dev/api/ready`.
+---
 
-## 2. LiveKit Server — Testing vs. Production
+## 1. Environment Variables Checklist
 
-- **Testing (LiveKit Cloud Free):** Create a project at `cloud.livekit.io` and use `LIVEKIT_URL="wss://<project>.livekit.cloud"`.
-- **Production (Self-Hosted LiveKit on VPS):**
-  - Run LiveKit Server via Docker on a Linux VPS behind TLS (e.g. Caddy/Nginx) for `wss://livekit.yourdomain.com`.
-  - Expose LiveKit ports directly (**do NOT proxy media/SIP through Cloudflare orange-cloud**): `7880/tcp` (signal), `7881/tcp` (ICE/TCP), `50000–60000/udp` (WebRTC RTP media), plus SIP `5060/udp` & RTP `10000–20000/udp` on the LiveKit SIP bridge.
-  - Switch `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` on both Web and Voice Worker to your VPS instance — zero code changes required.
+### Required on Both Cloudflare Workers & Node.js 22 Worker
+- `DATABASE_URL` — PostgreSQL 16 connection string with `pgvector` enabled (`CREATE EXTENSION IF NOT EXISTS vector;`)
+- `ENCRYPTION_KEY` — **64-character hex string** (`openssl rand -hex 32`); **fails closed** in production if missing/invalid
+- `BETTER_AUTH_SECRET` — `>= 32` chars
+- `NEXT_PUBLIC_APP_URL` / `BETTER_AUTH_URL` — e.g. `https://orbitai.sultanx.dev`
+- `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
+- `SARVAM_API_KEY` (or configure primary/secondary/tertiary keys inside `/dashboard/settings`)
 
-## 3. LiveKit Hinglish Voice Worker (`src/agent/index.ts`)
+### Security & Access Control
+- `ALLOWED_EMAILS` — comma-separated admin emails (strict allowlist)
+- `ALLOW_SIGNUP="false"` — keeps public registration closed; visitors use `/request-access`
+- `ENABLE_PUBLIC_LIVE_DEMO="false"` — keeps `/api/demo-token` restricted to authenticated admins
+- `CRON_SECRET` — Bearer token for maintenance / cron endpoints
 
-- Cannot run on Cloudflare Workers because Silero VAD uses `onnxruntime-node`.
-- Run via `Dockerfile.agent` (`docker compose -f infra/deployment/docker-compose.prod.yml up -d --build`) on the same/nearby VPS, or on LiveKit Cloud Agents during testing.
-- Required worker secrets: `DATABASE_URL`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `SARVAM_API_KEY`, `OPENAI_API_KEY` (optional if using `sarvam-105b`).
-- Optional worker secrets: `ENCRYPTION_KEY`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`, `RESEND_API_KEY`, `ENABLE_CALL_RECORDING`, `RECORDING_S3_*`, `RECORDING_PUBLIC_BASE_URL`.
+### Alerts, RAG & Optional Integrations
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID` — primary instant owner/sales rep alerts
+- `RESEND_API_KEY`, `RESEND_FROM_EMAIL` — email fallback + Digital Property Kit email
+- `MSG91_AUTH_KEY` / `FAST2SMS_API_KEY` — DLT transactional SMS for buyer Digital Property Kit links (no WhatsApp Business API)
+- `GOOGLE_AI_API_KEY` / `OPENROUTER_API_KEY` / `GROQ_API_KEY` — OpenAI-compatible LLM failover + 768-dim embeddings + Vision-OCR
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — optional distributed rate limiting & instant cross-runtime `configVersion` sync
+- `RECORDING_RETENTION_DAYS="60"` — automated recording cleanup window (`30`, `60`, or `90`)
 
-## 4. Meta Ads, Google Ads & Queue Cron
+---
 
-- **Meta Lead Ads / Website Forms / Google Ads Lead Form Extension:** Point webhook URL to `https://orbitai.sultanx.dev/api/webhooks/leads` (or `/api/webhooks/meta`).
-  - Meta: send `X-Hub-Signature-256` (`META_APP_SECRET`) or `x-api-key` from `/dashboard/property`.
-  - Google Ads: paste your `/dashboard/property` webhook API key into the Lead Form Extension `Key` field (`google_key`).
-- **After-Hours / Retry Queue Cron:** Trigger `POST https://orbitai.sultanx.dev/api/calls/queue/process` with `Authorization: Bearer <CRON_SECRET>` every 15 minutes during `09:00–20:45 IST`.
+## 2. Database Setup & Migrations
+
+```bash
+# Local dev with pgvector
+docker compose -f infra/docker/docker-compose.yml up -d
+
+# Generate Prisma Client & apply schema migrations
+npx prisma generate
+psql "$DATABASE_URL" -f prisma/migrations/20270101000000_phase1_cleanup_access_requests/migration.sql
+psql "$DATABASE_URL" -f prisma/migrations/20270101010000_phase2_multi_project_credentials/migration.sql
+psql "$DATABASE_URL" -f prisma/migrations/20270101020000_phase3_meta_durable_queue/migration.sql
+psql "$DATABASE_URL" -f prisma/migrations/20270101030000_phase4_property_kit_and_tools/migration.sql
+psql "$DATABASE_URL" -f prisma/migrations/20270101040000_phase5_pgvector_rag/migration.sql
+
+# Optional: backfill existing legacy CompanyProfile & Lead data into Workspace/Project/Contact/Enquiry
+npx tsx prisma/backfill-phase2.ts
+```
+
+---
+
+## 3. Deploy Web & Thin Edge API (Cloudflare Workers)
+
+> **Node requirement:** `wrangler@4.176.0` requires **Node.js `>=22.19`** (or deploy via GitHub Actions / WSL).
+
+```bash
+npm run build:cf
+npm run deploy:cf
+```
+
+Verify:
+- `GET https://orbitai.sultanx.dev/api/health` → `200 OK`
+- `GET https://orbitai.sultanx.dev/api/ready` → `200 OK` (DB connected)
+- `GET https://orbitai.sultanx.dev/signup` → redirects to `/request-access`
+
+---
+
+## 4. Deploy Persistent Voice & Durable Worker (Node.js 22 VPS)
+
+```bash
+docker compose -f infra/deployment/docker-compose.prod.yml up -d --build
+```
+
+Confirm logs show:
+- `Starting Node.js durable WebhookEvent & ScheduledCall polling loops`
+- LiveKit agent registered as `orbitai-hinglish-qualifier`
+
+The Node.js worker automatically runs:
+- **Every 3s:** `WebhookEvent(status='PENDING')` via `FOR UPDATE SKIP LOCKED` → Meta Graph API `v22.0` → SIP dispatch
+- **Every 15s:** `KnowledgeDocument` extraction (with Vision-OCR fallback) & approved `pgvector` indexing
+- **Every 60s:** `ScheduledCall` due retries & `09:00 IST` after-hours queue
+
+---
+
+## 5. External Cron (Optional Redundancy & Retention)
+
+Schedule these HTTPS `POST` calls with `Authorization: Bearer $CRON_SECRET`:
+- `POST https://orbitai.sultanx.dev/api/calls/queue/process` (every 2–5 min)
+- `POST https://orbitai.sultanx.dev/api/maintenance/cleanup-recordings` (daily; purges expired recordings past `30/60/90` days)
+
+---
+
+## 6. Post-Launch Smoke Checklist
+
+1. Log in to `/dashboard/settings`, add primary/secondary/tertiary LLM keys, and click **Test Connection** on each.
+2. Confirm **Meta Configuration** callback URL & webhook secrets are saved; click **Send Test Lead** and verify the event moves `PENDING → PROCESSED/IGNORED` with recorded `callbackLatencySec`.
+3. Create projects & map Meta `form_id`s in `/dashboard/projects` (keep one project marked **Fallback** for unmapped ads).
+4. Upload a brochure in **Projects → Knowledge Base**, inspect/edit `EXTRACTED_PREVIEW`, click **Approve & Index**, and confirm `READY` + chunk count.
+5. Run a private live voice test in `/dashboard/demo` and verify `ToolCallLog` entries appear in the call transcript drawer.
