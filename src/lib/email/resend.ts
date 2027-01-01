@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 
-function getResendClient() {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
+function getResendClient(apiKeyOverride?: string | null) {
+  const apiKey = apiKeyOverride?.trim() || process.env.RESEND_API_KEY?.trim();
   if (!apiKey) return null;
   return new Resend(apiKey);
 }
@@ -84,13 +84,15 @@ export async function sendHotLeadAlertEmail(params: {
   to: string;
   leadName: string;
   phone: string;
+  projectName?: string | null;
   bhk?: string | null;
   budget?: string | null;
   visitSlot?: string | null;
   score: number;
   summary: string;
+  apiKey?: string | null;
 }): Promise<{ sent: boolean; skipped?: boolean }> {
-  const resend = getResendClient();
+  const resend = getResendClient(params.apiKey);
   if (!resend) return { sent: false, skipped: true };
 
   await resend.emails.send({
@@ -101,6 +103,7 @@ export async function sendHotLeadAlertEmail(params: {
       <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#0f172a;color:#f1f5f9;border-radius:12px;">
         <h2 style="margin:0 0 12px;color:#fb7185;">🔥 Hot Lead Detected (Score: ${params.score}/100)</h2>
         <ul style="color:#e2e8f0;line-height:1.8;padding-left:18px;">
+          ${params.projectName ? `<li><strong>Project:</strong> ${escapeHtml(params.projectName)}</li>` : ""}
           <li><strong>Name:</strong> ${escapeHtml(params.leadName)}</li>
           <li><strong>Phone:</strong> ${escapeHtml(params.phone)}</li>
           <li><strong>BHK:</strong> ${escapeHtml(params.bhk || "Not specified")}</li>
@@ -108,6 +111,43 @@ export async function sendHotLeadAlertEmail(params: {
           <li><strong>Site Visit:</strong> ${escapeHtml(params.visitSlot || "Not booked")}</li>
         </ul>
         <p style="color:#cbd5e1;background:#1e293b;padding:12px;border-radius:8px;">${escapeHtml(params.summary)}</p>
+      </div>
+    `,
+  });
+
+  return { sent: true };
+}
+
+export async function sendAccessRequestEmail(params: {
+  to: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  city?: string | null;
+  monthlyLeads?: string | null;
+  message?: string | null;
+  apiKey?: string | null;
+}): Promise<{ sent: boolean; skipped?: boolean }> {
+  const resend = getResendClient(params.apiKey);
+  if (!resend) return { sent: false, skipped: true };
+
+  await resend.emails.send({
+    from: getFromAddress(),
+    to: params.to,
+    subject: `New OrbitAI Access Request: ${params.name} (${params.company})`,
+    html: `
+      <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#F7F6F2;color:#202310;border-radius:12px;border:1px solid #E5E3DB;">
+        <h2 style="margin:0 0 12px;color:#F45B2A;">New Access / Demo Request</h2>
+        <ul style="line-height:1.8;padding-left:18px;">
+          <li><strong>Name:</strong> ${escapeHtml(params.name)}</li>
+          <li><strong>Company:</strong> ${escapeHtml(params.company)}</li>
+          <li><strong>Phone / WhatsApp:</strong> ${escapeHtml(params.phone)}</li>
+          <li><strong>Email:</strong> ${escapeHtml(params.email)}</li>
+          ${params.city ? `<li><strong>City:</strong> ${escapeHtml(params.city)}</li>` : ""}
+          ${params.monthlyLeads ? `<li><strong>Monthly Leads:</strong> ${escapeHtml(params.monthlyLeads)}</li>` : ""}
+        </ul>
+        ${params.message ? `<p style="background:#ffffff;padding:12px;border-radius:8px;border:1px solid #E5E3DB;">${escapeHtml(params.message)}</p>` : ""}
       </div>
     `,
   });
