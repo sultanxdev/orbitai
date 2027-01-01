@@ -16,15 +16,24 @@ export function isEncryptionEnabled(): boolean {
   return Boolean(process.env.ENCRYPTION_KEY?.trim());
 }
 
+export function maskSecret(value: string | null | undefined): string {
+  if (!value) return "";
+  if (value.startsWith(PREFIX)) return "••••••••";
+  if (value.length <= 8) return "••••••••";
+  return `${value.slice(0, 4)}••••${value.slice(-4)}`;
+}
+
 export function encryptSecret(plaintext: string): string {
   if (!plaintext) return plaintext;
   if (plaintext.startsWith(PREFIX)) return plaintext;
 
   const key = getEncryptionKey();
   if (!key) {
-    if (process.env.NODE_ENV === "production") {
-      console.warn(
-        "[crypto] ENCRYPTION_KEY is not set in production; storing secret without app-layer encryption."
+    const isProd = process.env.NODE_ENV === "production";
+    const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+    if (isProd && !isBuildPhase) {
+      throw new Error(
+        "ENCRYPTION_KEY (64 hex chars) is required in production before storing encrypted secrets."
       );
     }
     return plaintext;

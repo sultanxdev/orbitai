@@ -67,7 +67,260 @@ model Verification {
   @@map("verification")
 }
 
-// --- Orbit AI Single-Company Models ---
+// --- Layer 1: Workspace (Shared API Keys, Defaults, Kill Switch) ---
+
+model Workspace {
+  id                  String   @id @default("default")
+  name                String
+  slug                String   @unique
+  isDialingPaused     Boolean  @default(false)
+  maxDailyCalls       Int      @default(200)
+  callingStartMin     Int      @default(540)  // 09:00 IST
+  callingEndMin       Int      @default(1245) // 20:45 IST
+  maxCallDurationSec  Int      @default(180)
+  ratePerMinuteInr    Float    @default(4)
+
+  // Branding & theme tokens
+  logoUrl             String?
+  accentColor         String   @default("#F45B2A")
+  defaultAgentName    String   @default("Riya")
+  defaultLanguage     String   @default("hinglish") // hinglish | hindi | english
+  defaultVoiceId      String   @default("priya")
+  ownerAlertEmail     String?
+  ownerTelegramChatId String?
+  ownerWhatsAppNumber String?
+
+  credentials         ProviderCredential[]
+  metaConfig          MetaConfig?
+  projects            Project[]
+  unmappedForms       UnmappedAdForm[]
+  contacts            Contact[]
+  enquiries           Enquiry[]
+  webhookEvents       WebhookEvent[]
+  accessRequests      AccessRequest[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model ProviderCredential {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  provider         String    // openai | sarvam | custom_llm | livekit | whatsapp | resend | telegram | msg91
+  slot             String    // primary | secondary
+  apiKeyEncrypted  String?
+  baseUrl          String?
+  model            String?
+  metaJson         Json?     // e.g. { phoneNumberId, templateName, sipTrunkId }
+  isActive         Boolean   @default(true)
+  lastHealthStatus String?   // ok | error | unknown
+  lastError        String?
+  lastCheckedAt    DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([workspaceId, provider, slot])
+  @@index([workspaceId, provider])
+}
+
+model MetaConfig {
+  id                       String    @id @default("default")
+  workspaceId              String    @unique
+  workspace                Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  pageId                   String?
+  verifyTokenEncrypted     String?
+  appSecretEncrypted       String?
+  pageAccessTokenEncrypted String?
+  webhookApiKey            String    @unique @default(cuid())
+  autoDialEnabled          Boolean   @default(true)
+  updatedAt                DateTime  @updatedAt
+}
+
+// --- Layer 2: Project (Isolated Property Context, Facts & Future RAG) ---
+
+model Project {
+  id                  String   @id @default(cuid())
+  workspaceId         String
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  name                String
+  slug                String
+  isActive            Boolean  @default(true)
+  isDefaultFallback   Boolean  @default(false)
+
+  // Structured facts (SQL tools answer exact prices — never guessed by RAG)
+  location            String
+  reraId              String?
+  minPriceLakhs       Int?
+  maxPriceLakhs       Int?
+  priceDisplayText    String?
+  bhkConfigs          String[]
+  amenities           String?
+  brochureUrl         String?
+  mapsUrl             String?
+
+  // Optional per-project overrides (null -> inherits Workspace defaults)
+  agentNameOverride   String?
+  languageOverride    String?  // hinglish | hindi | english
+  voiceIdOverride     String?
+  pronunciationDictId String?  // Sarvam bulbul:v3 dictId
+  systemPromptExtra   String?
+  salesRepEmail       String?
+  salesRepTelegramId  String?
+
+  adForms             AdFormMapping[]
+  enquiries           Enquiry[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([workspaceId, slug])
+  @@index([workspaceId, isActive])
+}
+
+// --- Layer 3: Ad Form Mapping (Many Meta Forms -> 1 Project) ---
+
+model AdFormMapping {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  metaPageId      String
+  metaFormId      String   @unique
+  campaignName    String
+  openingHook     String?
+  fieldMapJson    Json?
+  autoDialEnabled Boolean  @default(true)
+  isActive        Boolean  @default(true)
+
+  enquiries       Enquiry[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([projectId, isActive])
+}
+
+model UnmappedAdForm {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  metaPageId      String
+  metaFormId      String   @unique
+  sampleLeadgenId String?
+  samplePayload   Json?
+  hitCount        Int      @default(1)
+  resolved        Boolean  @default(false)
+  firstSeenAt     DateTime @default(now())
+  lastSeenAt      DateTime @default(now())
+
+  @@index([workspaceId, resolved])
+}
+
+// --- Contact (Unique Person) vs. Enquiry (Specific Ad/Project Submission) ---
+
+model Contact {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  phoneE164    String
+  name         String?
+  email        String?
+  optedOut     Boolean   @default(false)
+  lastDialedAt DateTime? // 15-min anti-double-dial cooldown
+
+  enquiries    Enquiry[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([workspaceId, phoneE164])
+}
+
+model Enquiry {
+  id              String         @id @default(cuid())
+  workspaceId     String
+  workspace       Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contactId       String
+  contact         Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  projectId       String
+  project         Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  adFormMappingId String?
+  adFormMapping   AdFormMapping? @relation(fields: [adFormMappingId], references: [id], onDelete: SetNull)
+
+  metaLeadgenId   String?        @unique
+  externalLeadId  String?        @unique
+  source          String         @default("meta_lead_ad") // meta_lead_ad | google_ads | website | manual | demo
+  bhk             String?
+  budget          String?
+  purpose         String?        // self_use | investment | unknown
+  visitSlot       String?
+  status          String         @default("NEW") // NEW | QUALIFIED | VISIT_BOOKED | NOT_INTERESTED
+  score           Int            @default(0)
+  heat            String         @default("COLD") // HOT | WARM | COLD
+  brochureSent    Boolean        @default(false)
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  calls           Call[]
+  scheduledCalls  ScheduledCall[]
+
+  @@index([workspaceId, heat, score(sort: Desc)])
+  @@index([projectId, status, createdAt(sort: Desc)])
+}
+
+model WebhookEvent {
+  id                 String    @id @default(cuid())
+  workspaceId        String
+  workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  source             String    @default("meta_lead_ad") // meta_lead_ad | google_ads | website
+  externalEventId    String?   @unique
+  status             String    @default("RECEIVED") // RECEIVED | PROCESSED | QUEUED | FAILED | IGNORED
+  callbackLatencySec Float?
+  errorMessage       String?
+  payloadJson        Json?
+  createdAt          DateTime  @default(now())
+  processedAt        DateTime?
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+}
+
+model ToolCallLog {
+  id         String   @id @default(cuid())
+  callId     String?
+  call       Call?    @relation(fields: [callId], references: [id], onDelete: SetNull)
+  roomName   String
+  toolName   String
+  durationMs Int      @default(0)
+  ok         Boolean  @default(true)
+  argsJson   Json?
+  resultText String?
+  errorText  String?
+  createdAt  DateTime @default(now())
+
+  @@index([roomName, createdAt(sort: Asc)])
+  @@index([callId])
+}
+
+model AccessRequest {
+  id          String    @id @default(cuid())
+  workspaceId String    @default("default")
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name        String
+  email       String
+  phone       String
+  company     String
+  city        String?
+  monthlyLeads String?
+  message     String?
+  status      String    @default("NEW") // NEW | CONTACTED | QUALIFIED | ARCHIVED
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workspaceId, status, createdAt(sort: Desc)])
+}
+
+// --- Legacy Single-Company Models (Kept for zero-downtime additive rollout) ---
 
 model CompanyProfile {
   id               String   @id @default("default")
@@ -91,22 +344,22 @@ model CompanyProfile {
 }
 
 model Lead {
-  id             String   @id @default(cuid())
-  externalLeadId String?  @unique
+  id             String          @id @default(cuid())
+  externalLeadId String?         @unique
   name           String
   phone          String
-  source         String   @default("meta_lead_ad") // meta_lead_ad | website | demo | manual
+  source         String          @default("meta_lead_ad")
   bhk            String?
   budget         String?
-  purpose        String?  // self_use | investment | unknown
+  purpose        String?
   visitSlot      String?
-  status         String   @default("NEW") // NEW | QUALIFIED | VISIT_BOOKED | NOT_INTERESTED
-  score          Int      @default(0)     // 0 - 100 lead score
-  heat           String   @default("COLD") // HOT | WARM | COLD
-  brochureSent   Boolean  @default(false)
+  status         String          @default("NEW")
+  score          Int             @default(0)
+  heat           String          @default("COLD")
+  brochureSent   Boolean         @default(false)
   notes          String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
   calls          Call[]
   scheduledCalls ScheduledCall[]
 
@@ -115,27 +368,33 @@ model Lead {
 }
 
 model Call {
-  id                String       @id @default(cuid())
+  id                String        @id @default(cuid())
   leadId            String?
-  lead              Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  roomName          String       @unique
-  direction         String       @default("OUTBOUND_SIP") // WEB_DEMO | OUTBOUND_SIP | INBOUND_SIP
-  durationSec       Int          @default(0)
-  billedMinutes     Float        @default(0)
+  lead              Lead?         @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  enquiryId         String?
+  enquiry           Enquiry?      @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  roomName          String        @unique
+  direction         String        @default("OUTBOUND_SIP") // WEB_DEMO | OUTBOUND_SIP | INBOUND_SIP
+  durationSec       Int           @default(0)
+  billedMinutes     Float         @default(0)
   summary           String?
   transcript        Json?
   recordingEgressId String?
   recordingUrl      String?
-  createdAt         DateTime     @default(now())
+  createdAt         DateTime      @default(now())
   usage             UsageRecord?
+  toolLogs          ToolCallLog[]
 
   @@index([createdAt(sort: Desc)])
+  @@index([enquiryId])
 }
 
 model ScheduledCall {
   id           String   @id @default(cuid())
-  leadId       String
-  lead         Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId       String?
+  lead         Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  enquiryId    String?
+  enquiry      Enquiry? @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
   reason       String   @default("AFTER_HOURS") // AFTER_HOURS | NO_ANSWER | BUSY | MANUAL_RETRY
   status       String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED | CANCELLED
   attempts     Int      @default(0)
@@ -148,13 +407,14 @@ model ScheduledCall {
 
   @@index([status, scheduledFor])
   @@index([leadId])
+  @@index([enquiryId])
 }
 
 model UsageRecord {
   id             String   @id @default(cuid())
   callId         String   @unique
   call           Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
-  dodoEventId    String   @unique
+  usageEventId   String   @unique @map("dodoEventId")
   customerId     String?
   minutes        Float
   amountInr      Float
