@@ -253,8 +253,8 @@ export function PropertySettingsClient() {
         <section className="saas-card rounded-2xl p-6">
           <SectionHeader
             icon={Phone}
-            title="Telephony, Alerts & WhatsApp"
-            subtitle="Optional integrations—missing tokens fail softly without breaking demo calls."
+            title="Telephony & Alerts (Legacy)"
+            subtitle="Configure shared AI keys, Telegram, DLT SMS, and Meta Ads inside Settings."
           />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <Field
@@ -269,29 +269,6 @@ export function PropertySettingsClient() {
               onChange={(v) => setForm({ ...form, sipTrunkId: v })}
               required={false}
             />
-            <Field
-              label="WhatsApp Phone Number ID (Optional)"
-              value={form.waPhoneId}
-              onChange={(v) => setForm({ ...form, waPhoneId: v })}
-              required={false}
-            />
-            <label className="block">
-              <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
-                WhatsApp Access Token (Optional)
-                {form.hasWaToken && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                    <ShieldCheck className="h-3 w-3" /> Encrypted
-                  </span>
-                )}
-              </span>
-              <input
-                type="password"
-                placeholder={form.hasWaToken ? "Leave blank to keep existing token" : "Paste Meta WABA token"}
-                value={waTokenInput}
-                onChange={(e) => setWaTokenInput(e.target.value)}
-                className="saas-input mt-1.5 font-mono text-xs"
-              />
-            </label>
           </div>
         </section>
 

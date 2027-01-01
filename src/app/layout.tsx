@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     "Google Ads lead form calling agent",
     "LiveKit voice agent",
     "Sarvam AI real estate",
-    "WhatsApp brochure automation",
+    "Digital Property Kit SMS delivery",
     "TRAI compliant AI dialer",
   ],
   authors: [{ name: "OrbitAI" }],

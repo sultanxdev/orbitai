@@ -36,7 +36,7 @@ export default function RequestAccessPage() {
             Request your custom OrbitAI setup<span className="text-[#F45B2A]">.</span>
           </h1>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[#73756D]">
-            Public signup is disabled. Fill in your details below and Sultan Alam will connect via email or WhatsApp to tailor the calling agent for your projects and Meta Ads.
+            Public signup is disabled. Fill in your details below and Sultan Alam will connect via email or phone to tailor the calling agent for your projects and Meta Ads.
           </p>
         </div>
 

@@ -12,7 +12,7 @@ const LAUNCH_STEPS = [
   {
     day: "Day 2",
     title: "Add project facts & brochure",
-    desc: "Configure BHK pricing, location pin, and WhatsApp PDF inside the dashboard.",
+    desc: "Configure BHK pricing, location pin, and Digital Property Kit details inside the dashboard.",
   },
   {
     day: "Day 3",
@@ -323,7 +323,7 @@ export function SetupAndCostsSection() {
 
             {/* Quiet inline footnote of extra items */}
             <p className="relative z-10 mt-5 font-mono text-[10.5px] leading-relaxed text-[#E5E3DB]/58">
-              Also factor: Domain ~₹800/yr &middot; WhatsApp ₹0.12–0.80/msg &middot; Call audio R2 (off by default, ₹0) &middot; Carrier DLT/SIP KYC.
+              Also factor: Domain ~₹800/yr &middot; DLT SMS ~₹0.15–0.25/msg &middot; Telegram alerts (₹0) &middot; Call audio R2 (off by default, ₹0) &middot; Carrier DLT/SIP KYC.
             </p>
           </div>
         </div>

@@ -51,7 +51,7 @@ export default function PrivacyPage() {
                 2. How call data is used
               </h2>
               <p className="mt-2.5">
-                Submitted numbers are used solely to place a follow-up AI qualification call on behalf of the real estate team running the advertisement, score buyer intent (<code>HOT</code>, <code>WARM</code>, or <code>COLD</code>), coordinate site visits, and optionally send a WhatsApp brochure requested during the call. We do not sell, rent, or broker lead contact data to third parties.
+                Submitted numbers are used solely to place a follow-up AI qualification call on behalf of the real estate team running the advertisement, score buyer intent (<code>HOT</code>, <code>WARM</code>, or <code>COLD</code>), coordinate site visits, and optionally send a Digital Property Kit link requested during the call via DLT SMS or email. We do not sell, rent, or broker lead contact data to third parties.
               </p>
             </section>
 

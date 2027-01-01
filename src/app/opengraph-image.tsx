@@ -120,7 +120,7 @@ export default function OpenGraphImage() {
             color: "#73756D",
           }}
         >
-          <span>30s Auto-Callback · Hot Lead Scoring · WhatsApp Brochure</span>
+          <span>30s Auto-Callback · Hot Lead Scoring · Digital Property Kit</span>
           <span style={{ color: "#202310", fontWeight: 600 }}>orbitai.sultanx.dev</span>
         </div>
       </div>

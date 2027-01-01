@@ -63,7 +63,7 @@ function AuthCard({
             <span className="text-[#F45B2A]">property enquiry.</span>
           </h2>
           <p className="mt-3.5 max-w-lg text-[14.5px] leading-[1.65] text-[#E5E3DB]/78">
-            OrbitAI is a custom Hinglish AI calling agent built for Indian residential real estate teams. It saves Meta &amp; Google Ads enquiries first, dials automatically in ~30 seconds, scores buyer intent, and sends WhatsApp brochures mid-call.
+            OrbitAI is a custom Hinglish AI calling agent built for Indian residential real estate teams. It saves Meta &amp; Google Ads enquiries first, dials automatically in ~30 seconds, scores buyer intent, and sends Digital Property Kits mid-call.
           </p>
 
           {/* Compact 2x2 Highlight Grid */}

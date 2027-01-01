@@ -90,9 +90,9 @@ function ActiveCallStage({
         setLeadState((prev) => ({
           ...prev,
           brochureStatus: data.sent
-            ? "Sent on WhatsApp"
+            ? `Sent via ${data.channel || "SMS / Email"}`
             : data.skipped
-              ? "Ready (demo mode)"
+              ? "Ready (manual queue)"
               : "Delivery failed",
         }));
       } else if (data.type === "transcript" && data.text) {
@@ -214,7 +214,7 @@ function ActiveCallStage({
           <InfoTile label="Visit Slot" value={leadState.visitSlot} />
           <div className="col-span-2 rounded-xl border border-white/[0.06] bg-[#06090f]/80 p-3">
             <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500">
-              WhatsApp Brochure
+              Digital Property Kit
             </div>
             <div className="mt-1 flex items-center gap-1.5 text-sm font-medium text-emerald-300">
               {leadState.brochureStatus ? (

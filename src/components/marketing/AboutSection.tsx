@@ -44,7 +44,7 @@ export function AboutSection() {
               Most Meta and Google Ads property leads go cold simply because nobody calls back in time. Sales teams spend hours chasing stale numbers instead of talking to serious buyers.
             </p>
             <p className="mt-3 text-[14.5px] leading-[1.7] text-[#73756D] sm:text-[15px]">
-              OrbitAI was built to solve that first 30 seconds for one residential developer, broker, or project sales team—combining real-time Hinglish voice AI, WhatsApp brochure delivery, and clean lead scoring without bloated multi-tenant SaaS complexity.
+              OrbitAI was built to solve that first 30 seconds for residential developers, brokers, and sales teams—combining real-time Hinglish voice AI, tracked Digital Property Kits, Telegram alerts, and clean lead scoring.
             </p>
 
             {/* Compact Builder Signature Row */}

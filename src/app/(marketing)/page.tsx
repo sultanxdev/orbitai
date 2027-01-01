@@ -57,8 +57,8 @@ const CAPABILITIES = [
   {
     icon: MessageSquareText,
     code: "04",
-    title: "WhatsApp Brochure & Maps",
-    desc: "Triggers Meta WhatsApp Cloud API templates mid-call so interested homebuyers get the project PDF and Google Maps pin instantly.",
+    title: "Digital Property Kit & Maps",
+    desc: "Sends a tracked Digital Property Kit link (/p/[slug]) via DLT SMS or email mid-call with PDF brochure, RERA ID, EMI estimator, and Maps pin.",
   },
   {
     icon: Server,
@@ -88,7 +88,7 @@ const RELIABILITY_ITEMS = [
   {
     icon: ShieldCheck,
     title: "Encrypted Secrets & Webhook Auth",
-    desc: "AES-256-GCM encryption for stored WhatsApp tokens, HMAC-SHA256 Meta signature check, google_key validation, and Better Auth login.",
+    desc: "AES-256-GCM encryption for stored API keys and Meta tokens, HMAC-SHA256 signature verification, google_key validation, and Better Auth login.",
   },
   {
     icon: Server,
@@ -154,14 +154,14 @@ const JSON_LD = {
       operatingSystem: "Web",
       url: SITE_URL,
       description:
-        "Custom Hinglish AI calling agent that receives Meta Lead Ads and Google Ads form submissions, saves them to PostgreSQL, dials within 30 seconds, scores HOT/WARM/COLD leads, and sends WhatsApp brochures.",
+        "Custom Hinglish AI calling agent that receives Meta Lead Ads and Google Ads form submissions, saves them to PostgreSQL, dials within 30 seconds, scores HOT/WARM/COLD leads, and delivers tracked Digital Property Kits via DLT SMS or email.",
       areaServed: "IN",
       featureList: [
         "Meta Lead Ads and Google Ads Lead Form webhooks",
         "30-second outbound Hinglish AI callback",
         "TRAI 09:00–20:45 IST calling window and opt-out protection",
         "Deterministic 0–100 HOT/WARM/COLD lead scoring",
-        "WhatsApp Cloud API brochure and Google Maps pin delivery",
+        "Tracked Digital Property Kit delivery via DLT SMS and email",
         "LiveKit Cloud testing and self-hosted VPS production support",
       ],
     },
@@ -222,7 +222,7 @@ const SAMPLE_SNAPSHOT: HeroDashboardSnapshot = {
     score: 95,
     heat: "HOT",
     summary:
-      "Interested in 3 BHK for self-use under 1.2 Cr. Site visit booked for Saturday 4:00 PM. Brochure sent on WhatsApp.",
+      "Interested in 3 BHK for self-use under 1.2 Cr. Site visit booked for Saturday 4:00 PM. Digital Property Kit sent via SMS.",
   },
 };
 
@@ -378,7 +378,7 @@ export default async function HomePage() {
             </span>
             <span className="absolute right-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <MessageSquareText className="h-3 w-3 text-[#202310]" />
-              WhatsApp Brochure
+              Digital Property Kit
             </span>
           </div>
 
@@ -942,14 +942,14 @@ export default async function HomePage() {
                     Qualified &amp; handed off
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#73756D]">
-                    Scores buyer intent, sends the brochure on WhatsApp mid-call, logs transcript, and alerts your sales team.
+                    Scores buyer intent, sends the Digital Property Kit via DLT SMS/email mid-call, logs transcript, and alerts your sales team on Telegram.
                   </p>
                 </div>
 
                 <div className="mt-6 grid grid-cols-3 gap-2">
                   {[
                     { k: "Score", v: "HOT 95" },
-                    { k: "Brochure", v: "WhatsApp" },
+                    { k: "Brochure", v: "Property Kit" },
                     { k: "Action", v: "Visit Set" },
                   ].map((out) => (
                     <div
@@ -1093,7 +1093,7 @@ export default async function HomePage() {
                     "Enquiry saved to PostgreSQL first, then dialed automatically in ~30s",
                     "Natural Hinglish call verifies budget, 2/3 BHK fit, and timeline",
                     "Scores every buyer HOT, WARM, or COLD—sales talks only to serious leads",
-                    "Sends the property brochure on WhatsApp right during the call",
+                    "Sends the tracked Digital Property Kit via DLT SMS or email during the call",
                     "After-hours leads auto-queue cleanly for 09:00 IST with retry backoff",
                     "Full transcript, site-visit slot, and optional recording logged live",
                   ].map((point) => (
