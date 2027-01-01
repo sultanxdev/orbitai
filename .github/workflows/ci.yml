@@ -1,10 +1,11 @@
-name: OrbitAI CI
+name: OrbitAI CI & Deploy
 
 on:
   push:
     branches: ["main", "feat/**"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -49,3 +50,48 @@ jobs:
 
       - name: Next.js production build
         run: pnpm exec next build
+
+  deploy:
+    needs: verify
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NEXT_PUBLIC_APP_URL: https://orbitai.sultanx.dev
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Check Cloudflare deploy secrets
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::Skipping Cloudflare deployment because CLOUDFLARE_API_TOKEN is not configured in GitHub Actions secrets. Add it at https://github.com/sultanxdev/orbitai/settings/secrets/actions"
+            exit 0
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::CLOUDFLARE_ACCOUNT_ID secret is not set. Set it if your token can access multiple Cloudflare accounts."
+          fi
+
+      - name: Build & Deploy via OpenNext Cloudflare
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: pnpm exec prisma generate && pnpm exec opennextjs-cloudflare build && pnpm exec opennextjs-cloudflare deploy
+
+      - name: Verify live health endpoint
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: curl -fsS https://orbitai.sultanx.dev/api/health

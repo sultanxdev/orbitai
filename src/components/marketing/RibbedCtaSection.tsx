@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 function CanyonSunriseIllustration() {
   return (
@@ -208,18 +209,19 @@ export function RibbedCtaSection() {
         </h2>
 
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:mt-7 sm:flex-row sm:gap-3">
+          <Link
+            href="/request-access"
+            className="group inline-flex w-full max-w-[240px] items-center justify-center gap-2.5 rounded-[14px] border border-white/15 bg-[#202310] px-7 py-3 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_26px_-12px_rgba(32,35,16,0.55)] transition hover:bg-[#2c3017] sm:w-auto sm:max-w-none"
+          >
+            Request early access
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
           <a
             href="#sample-call"
-            className="inline-flex w-full max-w-[240px] items-center justify-center rounded-full bg-[#202310] px-7 py-2.5 text-[13.5px] font-semibold text-[#F7F6F2] shadow-[0_10px_24px_-12px_rgba(32,35,16,0.45)] transition hover:bg-[#313519] sm:w-auto sm:max-w-none"
+            className="inline-flex w-full max-w-[240px] items-center justify-center rounded-[14px] border border-[#E5E3DB] bg-white px-7 py-3 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30 sm:w-auto sm:max-w-none"
           >
-            Try live demo
+            Try sample call
           </a>
-          <Link
-            href="/dashboard"
-            className="inline-flex w-full max-w-[240px] items-center justify-center rounded-full border border-[#E5E3DB] bg-white px-7 py-2.5 text-[13.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30 sm:w-auto sm:max-w-none"
-          >
-            Open dashboard
-          </Link>
         </div>
 
         <p className="mt-4 text-[11.5px] font-medium tracking-[0.04em] text-[#73756D]">

@@ -331,11 +331,11 @@ export default async function HomePage() {
                 Sign in
               </Link>
               <Link
-                href="#sample-call"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#F45B2A] px-4 py-1.5 text-[12.5px] font-semibold text-white transition hover:bg-[#e04c1d]"
+                href="/request-access"
+                className="group inline-flex items-center gap-2 rounded-[12px] border border-white/15 bg-[#202310] px-4 py-2 text-[12.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_6px_16px_-10px_rgba(32,35,16,0.5)] transition hover:bg-[#2c3017]"
               >
-                Try Demo
-                <ArrowRight className="h-3 w-3" />
+                Request early access
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
@@ -397,18 +397,18 @@ export default async function HomePage() {
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
-                href="#sample-call"
-                className="inline-flex items-center gap-2 rounded-full bg-[#F45B2A] px-6 py-3 text-[13.5px] font-semibold text-white shadow-[0_12px_28px_-10px_rgba(244,91,42,0.85)] transition hover:bg-[#e04c1d]"
+                href="/request-access"
+                className="group inline-flex items-center gap-2.5 rounded-[14px] border border-white/15 bg-[#202310] px-6 py-3 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_26px_-12px_rgba(32,35,16,0.55)] transition hover:bg-[#2c3017]"
               >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                Try Live Demo
+                Request early access
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_2px_8px_-4px_rgba(32,35,16,0.06)] transition hover:border-[#202310]/30"
+                href="#sample-call"
+                className="inline-flex items-center gap-2 rounded-[14px] border border-[#E5E3DB] bg-white px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_2px_8px_-4px_rgba(32,35,16,0.06)] transition hover:border-[#202310]/30"
               >
-                Open Dashboard
-                <ArrowRight className="h-3.5 w-3.5 text-[#73756D]" />
+                <Play className="h-3.5 w-3.5 fill-current" />
+                Try Sample Call
               </Link>
             </div>
           </div>

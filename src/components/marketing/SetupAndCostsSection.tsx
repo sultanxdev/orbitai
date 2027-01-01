@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, KeyRound, Mail, Play } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, KeyRound, Play } from "lucide-react";
 
 const LAUNCH_STEPS = [
   {
@@ -352,14 +353,13 @@ export function SetupAndCostsSection() {
               <Play className="h-3 w-3 fill-[#202310] text-[#202310]" />
               Sample Call
             </a>
-            <a
-              href="mailto:hello@orbitai.sultanx.dev?subject=OrbitAI%20Custom%20Setup"
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#202310] px-5 py-2.5 text-[12.5px] font-semibold text-[#F7F6F2] transition hover:bg-[#313519]"
+            <Link
+              href="/request-access"
+              className="group inline-flex items-center justify-center gap-2 rounded-[14px] border border-white/15 bg-[#202310] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_8px_18px_-10px_rgba(32,35,16,0.5)] transition hover:bg-[#2c3017]"
             >
-              <Mail className="h-3.5 w-3.5 text-white" />
-              Request Setup
-              <ArrowRight className="h-3.5 w-3.5" />
-            </a>
+              Request early access
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
         </div>
       </div>
