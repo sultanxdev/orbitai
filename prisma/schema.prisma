@@ -104,26 +104,42 @@ model Workspace {
   updatedAt           DateTime @updatedAt
 }
 
-model ProviderCredential {
-  id               String    @id @default(cuid())
-  workspaceId      String
-  workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+enum CredentialRole {
+  LLM_VOICE
+  LLM_VISION
+  EMBEDDING
+  RERANKER
+  STT
+  TTS
+}
 
-  provider         String    // google_ai | openrouter | groq | openai | sarvam | custom_llm | livekit | msg91 | fast2sms | resend | telegram
-  slot             String    // primary | secondary | tertiary
+enum CredentialSlot {
+  PRIMARY
+  SECONDARY
+  TERTIARY
+}
+
+model ProviderCredential {
+  id               String         @id @default(cuid())
+  workspaceId      String
+  workspace        Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  role             CredentialRole @default(LLM_VOICE)
+  slot             CredentialSlot @default(PRIMARY)
+  provider         String         // google_ai_studio | openrouter | groq | sarvam | voyage | cloudflare_ai | openai_compatible | msg91 | fast2sms | resend | telegram
   apiKeyEncrypted  String?
   baseUrl          String?
-  model            String?
-  extraConfigJson  Json?     // e.g. { senderId, dltTemplateId, sipTrunkId, disableReasoning }
-  isActive         Boolean   @default(true)
-  lastHealthStatus String?   // ok | error | unknown
+  model            String         @default("")
+  extraConfigJson  Json?          // { cloudflareAccountId, disableReasoning, dimensions, headers, senderId, dltTemplateId }
+  isActive         Boolean        @default(true)
+  lastHealthStatus String?        // OK | RATE_LIMITED | AUTH_ERROR | ERROR
   lastError        String?
   lastCheckedAt    DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
-  @@unique([workspaceId, provider, slot])
-  @@index([workspaceId, provider])
+  @@unique([workspaceId, role, slot])
+  @@index([workspaceId, role, isActive])
 }
 
 model MetaConfig {
@@ -194,6 +210,8 @@ model KnowledgeDocument {
   storageUrl           String
   status               String           @default("UPLOADED") // UPLOADED | EXTRACTED_PREVIEW | INDEXING | READY | FAILED
   usedVisionOcr        Boolean          @default(false)
+  embeddingProvider    String?
+  embeddingModel       String?
   extractedTextPreview String?
   approvedText         String?
   chunkCount           Int              @default(0)
@@ -207,18 +225,18 @@ model KnowledgeDocument {
 }
 
 model KnowledgeChunk {
-  id           String                    @id @default(cuid())
+  id           String                     @id @default(cuid())
   documentId   String
-  document     KnowledgeDocument         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  document     KnowledgeDocument          @relation(fields: [documentId], references: [id], onDelete: Cascade)
   projectId    String
-  project      Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project      Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
   chunkIndex   Int
   content      String
-  tokenCount   Int                       @default(0)
-  embedding    Unsupported("vector(768)")?
+  tokenCount   Int                        @default(0)
+  embedding    Unsupported("vector(1024)")?
   contentTsv   Unsupported("tsvector")?
   metadataJson Json?
-  createdAt    DateTime                  @default(now())
+  createdAt    DateTime                   @default(now())
 
   @@index([projectId])
   @@index([documentId, chunkIndex])
