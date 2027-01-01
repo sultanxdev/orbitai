@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
@@ -366,40 +366,80 @@ export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = window.setTimeout(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
+    return () => window.clearTimeout(id);
+  }, [cooldown]);
+
+  const sendLink = async () => {
     setLoading(true);
     setError(null);
+    const redirectTo =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/reset-password`
+        : "/reset-password";
+
     const { error: authErr } = await authClient.requestPasswordReset({
-      email,
-      redirectTo: "/reset-password",
+      email: email.trim(),
+      redirectTo,
     });
     if (authErr) {
-      setError(authErr.message || "Could not send reset email");
+      setError(authErr.message || "Could not send reset email. Please try again.");
       setLoading(false);
       return;
     }
     setSent(true);
+    setCooldown(30);
     setLoading(false);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await sendLink();
   };
 
   return (
     <AuthCard
-      title="Reset password"
-      subtitle="Enter your work email and we'll send you a reset link."
+      title={sent ? "Check your email" : "Reset password"}
+      subtitle={
+        sent
+          ? "If an account exists for that email, a password reset link is on its way."
+          : "Enter your work email and we'll send you a reset link."
+      }
     >
       {sent ? (
         <div className="space-y-4">
-          <div className="rounded-xl border border-[#F45B2A]/30 bg-[#FCE9DF] p-4 text-sm text-[#202310]">
-            Check your inbox at <strong>{email}</strong> for your password reset link.
+          <div className="rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] p-4 text-sm leading-relaxed text-[#202310]">
+            Sent to <strong>{email}</strong>. Links expire in <strong>60 minutes</strong> — check your Spam or Promotions folder if you don&apos;t see it right away.
           </div>
-          <Link
-            href="/login"
-            className="block text-center text-xs font-semibold text-[#202310] hover:text-[#F45B2A]"
+          {error && (
+            <div className="rounded-xl border border-[#F45B2A]/35 bg-[#FCE9DF] p-2.5 text-xs font-medium text-[#202310]">
+              {error}
+            </div>
+          )}
+          <button
+            type="button"
+            disabled={loading || cooldown > 0}
+            onClick={() => void sendLink()}
+            className="w-full rounded-xl border border-[#E5E3DB] bg-white px-4 py-2.5 text-sm font-semibold text-[#202310] transition hover:border-[#202310]/30 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Back to Sign In
-          </Link>
+            {loading
+              ? "Sending..."
+              : cooldown > 0
+                ? `Resend link in ${cooldown}s`
+                : "Resend reset link"}
+          </button>
+          <p className="text-center text-xs text-[#73756D]">
+            <Link
+              href="/login"
+              className="font-semibold text-[#202310] hover:text-[#F45B2A]"
+            >
+              Back to Sign In
+            </Link>
+          </p>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -423,7 +463,7 @@ export function ForgotPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
+            className="w-full rounded-xl bg-[#202310] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2c3017] disabled:opacity-60"
           >
             {loading ? "Sending link..." : "Send Reset Link"}
           </button>
@@ -445,15 +485,27 @@ export function ResetPasswordForm() {
   const router = useRouter();
   const params = useSearchParams();
   const token = params.get("token") || "";
+  const urlError = params.get("error") || "";
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const isInvalidLink = Boolean(urlError) || !token;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) {
-      setError("Reset token is missing or invalid.");
+    if (isInvalidLink) {
+      setError("Reset link is missing or expired. Request a new one below.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
       return;
     }
     setLoading(true);
@@ -469,8 +521,34 @@ export function ResetPasswordForm() {
     }
     setDone(true);
     setLoading(false);
-    setTimeout(() => router.push("/login"), 1200);
+    setTimeout(() => router.push("/login"), 1800);
   };
+
+  if (isInvalidLink) {
+    return (
+      <AuthCard
+        title="Reset link expired"
+        subtitle="This password reset link is invalid or has already been used."
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[#F45B2A]/35 bg-[#FCE9DF] p-3.5 text-xs leading-relaxed text-[#202310]">
+            For your security, password reset links expire after 60 minutes and work only once.
+          </div>
+          <Link
+            href="/forgot-password"
+            className="block w-full rounded-xl bg-[#202310] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#2c3017]"
+          >
+            Request a new reset link
+          </Link>
+          <p className="text-center text-xs text-[#73756D]">
+            <Link href="/login" className="font-medium text-[#202310] hover:text-[#F45B2A]">
+              Back to Sign In
+            </Link>
+          </p>
+        </div>
+      </AuthCard>
+    );
+  }
 
   return (
     <AuthCard
@@ -478,8 +556,16 @@ export function ResetPasswordForm() {
       subtitle="Enter a strong password for your OrbitAI account."
     >
       {done ? (
-        <div className="rounded-xl border border-[#F45B2A]/30 bg-[#FCE9DF] p-4 text-sm text-[#202310]">
-          Password updated. Redirecting to Sign In...
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] p-4 text-sm text-[#202310]">
+            Password updated and older sessions signed out. Redirecting to Sign In...
+          </div>
+          <Link
+            href="/login"
+            className="block w-full rounded-xl bg-[#202310] px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-[#2c3017]"
+          >
+            Go to Sign In
+          </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -494,10 +580,20 @@ export function ResetPasswordForm() {
             </label>
             <PasswordInput value={password} onChange={setPassword} minLength={8} />
           </div>
+          <div>
+            <label className="text-xs font-medium text-[#202310]">
+              Confirm new password
+            </label>
+            <PasswordInput
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              minLength={8}
+            />
+          </div>
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
+            className="w-full rounded-xl bg-[#202310] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2c3017] disabled:opacity-60"
           >
             {loading ? "Updating..." : "Update Password"}
           </button>

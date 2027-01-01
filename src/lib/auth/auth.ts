@@ -2,7 +2,12 @@ import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "../db/prisma";
-import { sendPasswordResetEmail, sendWelcomeEmail } from "../email/resend";
+import {
+  sendPasswordChangedEmail,
+  sendPasswordResetEmail,
+  sendWelcomeEmail,
+} from "../email/resend";
+import { logger } from "../observability/logger";
 import { isEmailAllowedForSignup } from "./allowlist";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
@@ -32,12 +37,34 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
+    resetPasswordTokenExpiresIn: 3600,
+    revokeSessionsOnPasswordReset: true,
     async sendResetPassword({ user, url }) {
-      await sendPasswordResetEmail({
+      const result = await sendPasswordResetEmail({
         to: user.email,
         name: user.name,
         url,
+        expiresInMinutes: 60,
       });
+      if (!result.sent && !result.skipped) {
+        logger.error("Failed to deliver password reset email via Resend", {
+          userId: user.id,
+          error: result.error,
+        });
+      }
+    },
+    async onPasswordReset({ user }) {
+      try {
+        await sendPasswordChangedEmail({
+          to: user.email,
+          name: user.name,
+        });
+      } catch (err) {
+        logger.warn("Password changed confirmation email failed", {
+          userId: user.id,
+          error: err instanceof Error ? err.message : "unknown",
+        });
+      }
     },
   },
   socialProviders: {
