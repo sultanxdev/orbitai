@@ -38,6 +38,9 @@ jobs:
     needs: verify
     if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -52,23 +55,19 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Check Cloudflare deploy secrets
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
-            echo "::error::Missing GitHub Actions repository secret CLOUDFLARE_API_TOKEN. Add it at https://github.com/sultanxdev/orbitai/settings/secrets/actions"
-            exit 1
+            echo "::warning::Skipping Cloudflare deployment because the GitHub Actions repository secret CLOUDFLARE_API_TOKEN is not configured. Add it at https://github.com/sultanxdev/orbitai/settings/secrets/actions to enable deployment."
+            exit 0
           fi
           if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::warning::CLOUDFLARE_ACCOUNT_ID secret is not set. Set it if your token has access to multiple Cloudflare accounts."
           fi
 
       - name: Build & Deploy via OpenNext Cloudflare
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm run deploy:cf
 
       - name: Verify live health endpoint
+        if: env.CLOUDFLARE_API_TOKEN != ''
         run: curl -fsS https://orbitai.sultanx.dev/api/health
