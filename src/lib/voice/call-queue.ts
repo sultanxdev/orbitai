@@ -79,6 +79,20 @@ export async function processDueScheduledCalls(options?: {
     };
   }
 
+  const workspace = await prisma.workspace
+    .findUnique({ where: { id: "default" }, select: { isDialingPaused: true } })
+    .catch(() => null);
+  if (workspace?.isDialingPaused) {
+    return {
+      processed: 0,
+      dispatched: 0,
+      rescheduled: 0,
+      cancelled: 0,
+      failed: 0,
+      skippedReason: "Global outbound dialing kill switch is paused.",
+    };
+  }
+
   const profile = await prisma.companyProfile.findUnique({
     where: { id: "default" },
   });

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/db/prisma";
+import { ensureDefaultWorkspace } from "@/lib/config/runtime-config";
 import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
 import { getServerSession } from "@/lib/auth/session";
 import { decryptSecret } from "@/lib/security/crypto";
@@ -24,10 +25,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "leadId is required" }, { status: 400 });
     }
 
-    const [lead, profile] = await Promise.all([
+    const [workspace, lead, profile] = await Promise.all([
+      ensureDefaultWorkspace(),
       prisma.lead.findUnique({ where: { id: parsed.data.leadId } }),
       prisma.companyProfile.findUnique({ where: { id: "default" } }),
     ]);
+
+    if (workspace.isDialingPaused) {
+      return NextResponse.json(
+        {
+          ok: false,
+          reason: "Global outbound kill switch is active. Resume dialing in the dashboard header to place calls.",
+        },
+        { status: 409 }
+      );
+    }
 
     if (!lead) return NextResponse.json({ error: "Lead not found" }, { status: 404 });
     if (!profile) return NextResponse.json({ error: "Company profile missing" }, { status: 400 });
