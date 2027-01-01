@@ -187,7 +187,7 @@ export function DashboardShell({
       >
         <span className="flex items-center gap-2.5">
           <item.icon
-            className={`h-4 w-4 ${active ? "accent-text" : "text-slate-500 group-hover:text-slate-300"}`}
+            className={`h-4 w-4 ${active ? "text-white" : "text-slate-400 group-hover:text-white"}`}
           />
           {item.label}
         </span>
@@ -251,7 +251,7 @@ export function DashboardShell({
 
         <div className="hidden border-t border-white/[0.06] p-4 md:block">
           <div className="flex items-center gap-2.5">
-            <span className="accent-border accent-bg-soft accent-text inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/[0.14] bg-white/[0.08] text-xs font-semibold text-white">
               {getInitials(userName)}
             </span>
             <div className="min-w-0">
@@ -326,7 +326,7 @@ export function DashboardShell({
               href="/dashboard/demo"
               className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/[0.2] hover:bg-white/[0.06] sm:inline-flex"
             >
-              <Phone className="accent-text h-3.5 w-3.5" />
+              <Phone className="h-3.5 w-3.5 text-white" />
               Test Demo
             </Link>
           </div>

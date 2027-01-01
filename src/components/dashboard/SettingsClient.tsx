@@ -460,7 +460,7 @@ export function SettingsClient() {
         <div className="space-y-5">
           <div className="saas-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
             <div className="flex items-start gap-3">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-emerald-300">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.12] bg-white/[0.08] text-white">
                 <ShieldAlert className="h-4 w-4" />
               </span>
               <div>
@@ -865,7 +865,7 @@ function CopyBox({ label, value, copied, onCopy }: { label: string; value: strin
       <div className="mt-1.5 flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#06090f]/90 px-3 py-2 font-mono text-slate-200">
         <span className="truncate">{value}</span>
         <button type="button" onClick={onCopy} className="ml-auto shrink-0 text-slate-400 hover:text-white">
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? <Check className="h-3.5 w-3.5 text-white" /> : <Copy className="h-3.5 w-3.5" />}
         </button>
       </div>
     </div>

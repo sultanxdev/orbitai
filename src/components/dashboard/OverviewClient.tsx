@@ -298,7 +298,7 @@ export function OverviewClient() {
         <div className="saas-card rounded-2xl p-5">
           <div className="mb-3 flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-              <TrendingUp className="accent-text h-3.5 w-3.5" />
+              <TrendingUp className="h-3.5 w-3.5 text-white" />
               Lead Conversion Funnel
             </span>
             <span className="text-slate-500 tabular-nums">
@@ -453,12 +453,12 @@ export function OverviewClient() {
 }
 
 const TONE_MAP = {
-  emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  rose: "border-rose-500/20 bg-rose-500/10 text-rose-400",
-  sky: "border-sky-500/20 bg-sky-500/10 text-sky-400",
-  indigo: "border-indigo-500/20 bg-indigo-500/10 text-indigo-400",
-  amber: "border-amber-500/20 bg-amber-500/10 text-amber-400",
-  slate: "border-white/[0.08] bg-white/[0.04] text-slate-300",
+  emerald: "border-white/[0.12] bg-white/[0.08] text-white",
+  rose: "border-white/[0.12] bg-white/[0.08] text-white",
+  sky: "border-white/[0.12] bg-white/[0.08] text-white",
+  indigo: "border-white/[0.12] bg-white/[0.08] text-white",
+  amber: "border-white/[0.12] bg-white/[0.08] text-white",
+  slate: "border-white/[0.12] bg-white/[0.08] text-white",
 } as const;
 
 function StatCard({

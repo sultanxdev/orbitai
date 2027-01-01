@@ -503,7 +503,7 @@ export function ProjectsClient() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Building2 className="accent-text h-4 w-4" />
+                  <Building2 className="h-4 w-4 text-white" />
                   <h2 className="text-base font-semibold text-white">{p.name}</h2>
                   {p.isDefaultFallback && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">

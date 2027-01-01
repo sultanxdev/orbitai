@@ -46,7 +46,7 @@ export function RequestAccessForm() {
   if (submitted) {
     return (
       <div className="rounded-3xl border border-[#E5E3DB] bg-white p-8 text-center shadow-[0_24px_60px_-32px_rgba(32,35,16,0.16)] sm:p-11">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FCE9DF] text-[#F45B2A]">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#202310] text-white">
           <CheckCircle2 className="h-6 w-6" />
         </div>
         <h2 className="mt-4 font-display text-2xl font-bold tracking-[-0.02em] text-[#202310]">

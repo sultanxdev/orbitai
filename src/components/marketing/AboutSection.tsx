@@ -55,7 +55,7 @@ export function AboutSection() {
                 className="flex h-full flex-col rounded-2xl border border-[#E5E3DB] bg-white p-6 transition hover:-translate-y-0.5 hover:border-[#202310]/20"
               >
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FCE9DF] text-[#F45B2A]">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#202310] text-white">
                     <pillar.icon className="h-4.5 w-4.5" />
                   </span>
                   <h3 className="font-display text-[16px] font-bold tracking-[-0.015em] text-[#202310]">

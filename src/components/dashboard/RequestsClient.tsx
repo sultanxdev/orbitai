@@ -102,14 +102,14 @@ export function RequestsClient() {
                     href={`tel:${r.phone}`}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/[0.08]"
                   >
-                    <Phone className="h-3.5 w-3.5 text-emerald-400" />
+                    <Phone className="h-3.5 w-3.5 text-white" />
                     Call
                   </a>
                   <a
                     href={`mailto:${r.email}?subject=${encodeURIComponent(`OrbitAI demo for ${r.companyName}`)}`}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/[0.08]"
                   >
-                    <Mail className="h-3.5 w-3.5 text-sky-400" />
+                    <Mail className="h-3.5 w-3.5 text-white" />
                     Email
                   </a>
                   <select

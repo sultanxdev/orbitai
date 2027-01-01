@@ -331,7 +331,7 @@ export function SetupAndCostsSection() {
         {/* Clean Full-Width Ownership & Action Bar */}
         <div className="mt-5 flex flex-col items-start justify-between gap-5 rounded-2xl border border-[#E5E3DB] bg-white px-6 py-5 sm:flex-row sm:items-center sm:px-8">
           <div className="flex items-start gap-3.5 sm:items-center">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FCE9DF] text-[#F45B2A]">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#202310] text-white">
               <KeyRound className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -349,14 +349,14 @@ export function SetupAndCostsSection() {
               href="#sample-call"
               className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-5 py-2.5 text-[12.5px] font-semibold text-[#202310] transition hover:border-[#202310]/30"
             >
-              <Play className="h-3 w-3 fill-[#F45B2A] text-[#F45B2A]" />
+              <Play className="h-3 w-3 fill-[#202310] text-[#202310]" />
               Sample Call
             </a>
             <a
               href="mailto:hello@orbitai.sultanx.dev?subject=OrbitAI%20Custom%20Setup"
               className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#202310] px-5 py-2.5 text-[12.5px] font-semibold text-[#F7F6F2] transition hover:bg-[#313519]"
             >
-              <Mail className="h-3.5 w-3.5 text-[#F45B2A]" />
+              <Mail className="h-3.5 w-3.5 text-white" />
               Request Setup
               <ArrowRight className="h-3.5 w-3.5" />
             </a>

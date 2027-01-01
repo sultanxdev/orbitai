@@ -185,7 +185,7 @@ export function PropertySettingsClient() {
                   aria-label="Copy webhook URL"
                 >
                   {copied === "url" ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    <Check className="h-3.5 w-3.5 text-white" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -203,7 +203,7 @@ export function PropertySettingsClient() {
                   aria-label="Copy webhook API key"
                 >
                   {copied === "key" ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    <Check className="h-3.5 w-3.5 text-white" />
                   ) : (
                     <Copy className="h-3.5 w-3.5" />
                   )}
@@ -276,7 +276,7 @@ export function PropertySettingsClient() {
         <section className="saas-card flex flex-wrap items-end justify-between gap-4 rounded-2xl p-6">
           <div className="w-full sm:w-64">
             <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
-              <CreditCard className="h-4 w-4 text-emerald-400" />
+              <CreditCard className="h-4 w-4 text-white" />
               Estimated Cost Rate
             </div>
             <Field

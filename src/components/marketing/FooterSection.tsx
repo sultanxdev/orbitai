@@ -1,12 +1,4 @@
 import Link from "next/link";
-import {
-  FileText,
-  LayoutDashboard,
-  Phone,
-  Scale,
-  Send,
-  ShieldCheck,
-} from "lucide-react";
 import { OrbitMark } from "@/components/brand/OrbitLogo";
 
 export function FooterSection() {
@@ -339,11 +331,6 @@ export function FooterSection() {
                 </h4>
                 <ul className="mt-3.5 space-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 sm:space-y-3 sm:text-[14px]">
                   <li>
-                    <a href="#top" className="transition hover:text-[#F45B2A]">
-                      Home
-                    </a>
-                  </li>
-                  <li>
                     <a href="#capabilities" className="transition hover:text-[#F45B2A]">
                       Capabilities
                     </a>
@@ -363,33 +350,29 @@ export function FooterSection() {
 
               <div className="col-span-1 md:col-span-3">
                 <h4 className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#73756D]">
-                  Connect
+                  Company
                 </h4>
                 <ul className="mt-3.5 space-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 sm:space-y-3 sm:text-[14px]">
                   <li>
-                    <a href="#sample-call" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
-                      <Phone className="h-4 w-4 shrink-0 text-[#73756D]" />
+                    <a href="#sample-call" className="transition hover:text-[#F45B2A]">
                       Sample Call
                     </a>
                   </li>
                   <li>
-                    <Link href="/dashboard" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
-                      <LayoutDashboard className="h-4 w-4 shrink-0 text-[#73756D]" />
-                      Dashboard
+                    <Link href="/request-access" className="transition hover:text-[#F45B2A]">
+                      Request a Demo
                     </Link>
                   </li>
                   <li>
-                    <Link href="/request-access" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
-                      <FileText className="h-4 w-4 shrink-0 text-[#73756D]" />
-                      Request a Demo
+                    <Link href="/login" className="transition hover:text-[#F45B2A]">
+                      Sign In
                     </Link>
                   </li>
                   <li>
                     <a
                       href="mailto:hello@orbitai.sultanx.dev"
-                      className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5"
+                      className="transition hover:text-[#F45B2A]"
                     >
-                      <Send className="h-4 w-4 shrink-0 text-[#73756D]" />
                       Contact
                     </a>
                   </li>
@@ -402,25 +385,13 @@ export function FooterSection() {
                 </h4>
                 <ul className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-[13.5px] font-medium text-[#202310] sm:mt-4 md:block md:space-y-3 md:text-[14px]">
                   <li>
-                    <Link href="/privacy" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A]">
-                      <ShieldCheck className="h-4 w-4 shrink-0 text-[#73756D]" />
+                    <Link href="/privacy" className="transition hover:text-[#F45B2A]">
                       Privacy
                     </Link>
                   </li>
                   <li>
-                    <Link href="/terms" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A]">
-                      <Scale className="h-4 w-4 shrink-0 text-[#73756D]" />
+                    <Link href="/terms" className="transition hover:text-[#F45B2A]">
                       Terms
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/terms#trai-compliance" className="transition hover:text-[#F45B2A]">
-                      TRAI &amp; DND
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/privacy#opt-out" className="transition hover:text-[#F45B2A]">
-                      Opt-Out Policy
                     </Link>
                   </li>
                 </ul>

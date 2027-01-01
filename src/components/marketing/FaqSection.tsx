@@ -67,8 +67,8 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
                       aria-hidden="true"
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-200 ${
                         isOpen
-                          ? "rotate-45 border-[#F45B2A]/35 bg-[#FCE9DF] text-[#F45B2A]"
-                          : "border-[#E5E3DB] bg-[#F7F6F2] text-[#73756D]"
+                          ? "rotate-45 border-[#202310] bg-[#202310] text-white"
+                          : "border-[#E5E3DB] bg-[#F7F6F2] text-[#202310]"
                       }`}
                     >
                       <Plus className="h-3.5 w-3.5" />

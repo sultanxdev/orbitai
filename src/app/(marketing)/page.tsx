@@ -373,7 +373,7 @@ export default async function HomePage() {
               Google Ads Forms
             </span>
             <span className="absolute left-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
-              <PhoneCall className="h-3 w-3 text-[#F45B2A]" />
+              <PhoneCall className="h-3 w-3 text-[#202310]" />
               30s Callback
             </span>
             <span className="absolute right-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
@@ -519,7 +519,7 @@ export default async function HomePage() {
 
                   <div className="border-t border-[#E5E3DB] p-3">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FCE9DF] text-[10px] font-bold text-[#F45B2A]">
+                      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#202310] text-[10px] font-bold text-white">
                         OW
                       </span>
                       <div className="min-w-0 leading-tight">
@@ -544,15 +544,15 @@ export default async function HomePage() {
                       <span className="font-display font-semibold text-[#202310]">Overview</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#F45B2A]/20 bg-[#FCE9DF] px-2.5 font-mono text-[10px] font-medium text-[#202310]">
-                        <Clock className="h-3 w-3 text-[#F45B2A]" />
+                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-2.5 font-mono text-[10px] font-medium text-[#202310]">
+                        <Clock className="h-3 w-3 text-[#202310]" />
                         09:00–20:45 IST
                       </span>
                       <Link
                         href="#sample-call"
                         className="hidden h-7 items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-2.5 text-[11px] font-medium text-[#202310] transition hover:border-[#202310]/25 hover:bg-[#F7F6F2] sm:inline-flex"
                       >
-                        <Phone className="h-3 w-3 text-[#F45B2A]" />
+                        <Phone className="h-3 w-3 text-[#202310]" />
                         Test Demo
                       </Link>
                     </div>
@@ -576,7 +576,7 @@ export default async function HomePage() {
                         className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-3 text-[11px] font-medium text-[#202310] transition hover:border-[#202310]/30 hover:bg-[#FCE9DF]/40"
                       >
                         Open live
-                        <ArrowRight className="h-3 w-3 text-[#F45B2A]" />
+                        <ArrowRight className="h-3 w-3 text-[#202310]" />
                       </Link>
                     </div>
 
@@ -628,7 +628,7 @@ export default async function HomePage() {
                             <span className="text-[11px] font-medium text-[#73756D]">
                               {kpi.label}
                             </span>
-                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#202310] text-white">
                               <kpi.icon className="h-3.5 w-3.5" />
                             </span>
                           </div>
@@ -647,7 +647,7 @@ export default async function HomePage() {
                       <div className="flex h-full flex-col justify-between rounded-xl border border-[#E5E3DB] bg-white p-4">
                         <div className="flex items-center justify-between gap-2 text-[11.5px]">
                           <span className="inline-flex items-center gap-1.5 font-semibold text-[#202310]">
-                            <TrendingUp className="h-3.5 w-3.5 text-[#F45B2A]" />
+                            <TrendingUp className="h-3.5 w-3.5 text-[#202310]" />
                             Conversion Funnel
                           </span>
                           <span className="rounded-md bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] text-[#73756D] tabular-nums">
@@ -681,7 +681,7 @@ export default async function HomePage() {
                       <div className="flex h-full flex-col justify-between rounded-xl border border-[#202310] bg-[#202310] p-4 text-[#F7F6F2]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#FCE9DF]">
-                            <Crown className="h-3.5 w-3.5 text-[#F45B2A]" />
+                            <Crown className="h-3.5 w-3.5 text-white" />
                             Best Lead Right Now
                             {!dash.isLive && (
                               <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-normal uppercase tracking-wider text-[#E5E3DB]/75">
@@ -761,7 +761,7 @@ export default async function HomePage() {
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E3DB] bg-[#FCE9DF] text-[#F45B2A] transition-colors group-hover:border-[#F45B2A]/40">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#202310] text-white">
                       <cap.icon className="h-4 w-4" />
                     </span>
                     <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
@@ -800,7 +800,7 @@ export default async function HomePage() {
                     <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
                       STEP 01
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#202310] text-white">
                       <Webhook className="h-4 w-4" />
                     </span>
                   </div>
@@ -841,7 +841,7 @@ export default async function HomePage() {
                     <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
                       STEP 02
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#202310] text-white">
                       <Database className="h-4 w-4" />
                     </span>
                   </div>
@@ -865,7 +865,7 @@ export default async function HomePage() {
                       className="rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-3 py-2.5"
                     >
                       <div className="flex items-center gap-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-[#73756D]">
-                        <Check className="h-3 w-3 text-[#F45B2A]" strokeWidth={2.5} />
+                        <Check className="h-3 w-3 text-[#202310]" strokeWidth={2.5} />
                         {check.label}
                       </div>
                       <div className="mt-1 font-mono text-[11.5px] font-semibold text-[#202310]">
@@ -887,7 +887,7 @@ export default async function HomePage() {
                     <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
                       STEP 03
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F45B2A]/20 text-[#F45B2A]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white">
                       <PhoneCall className="h-4 w-4" />
                     </span>
                   </div>
@@ -933,7 +933,7 @@ export default async function HomePage() {
                     <span className="font-mono text-[11px] font-semibold text-[#F45B2A]">
                       STEP 04
                     </span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#202310] text-white">
                       <Flame className="h-4 w-4" />
                     </span>
                   </div>
@@ -1099,7 +1099,7 @@ export default async function HomePage() {
                     <li key={point} className="flex items-start gap-3">
                       <span
                         aria-hidden="true"
-                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F45B2A]/20 text-[#F45B2A]"
+                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"
                       >
                         <Check className="h-3 w-3 stroke-[2.5]" />
                       </span>

@@ -101,7 +101,7 @@ export default function RequestAccessPage() {
             <div className="mt-8 space-y-2.5 border-t border-[#E5E3DB] pt-6">
               {ENTERPRISE_POINTS.map((item) => (
                 <div key={item.label} className="flex items-center gap-2.5 text-xs font-medium text-[#202310]/85">
-                  <item.icon className="h-4 w-4 shrink-0 text-[#F45B2A]" />
+                  <item.icon className="h-4 w-4 shrink-0 text-[#202310]" />
                   <span>{item.label}</span>
                 </div>
               ))}

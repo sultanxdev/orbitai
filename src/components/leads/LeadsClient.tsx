@@ -340,7 +340,7 @@ export function LeadsClient() {
       {(queueCounts.pending > 0 || queueCounts.failed > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-500/25 bg-sky-950/25 px-4 py-3 text-xs text-sky-200">
           <div className="flex items-center gap-2">
-            <Clock className="h-4 w-4 text-sky-400" />
+            <Clock className="h-4 w-4 text-white" />
             <span className="tabular-nums">
               Call Queue: <strong>{queueCounts.pending}</strong> pending
               {queueCounts.failed > 0 && (
