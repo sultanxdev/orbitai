@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { AnalyticsOverviewSection } from "./AnalyticsOverviewSection";
 import {
   AlertTriangle,
   ArrowRight,
@@ -240,6 +241,9 @@ export function OverviewClient() {
           </Link>
         </div>
       )}
+
+      {/* Analytics Overview 3-Card Charts Row */}
+      <AnalyticsOverviewSection />
 
       {/* KPI Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
