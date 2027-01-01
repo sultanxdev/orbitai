@@ -30,7 +30,7 @@
     "@livekit/components-react": "^2.9.26",
     "@neondatabase/serverless": "^1.2.2",
     "@opennextjs/cloudflare": "^1.21.2",
-    "@prisma/adapter-neon": "^6.19.3",
+    "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^6.19.3",
     "better-auth": "^1.7.31",
     "dotenv": "^16.4.7",
