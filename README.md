@@ -61,7 +61,7 @@ Indian real estate channel partners and regional builders lose high-value ad lea
 
 Orbit AI separates the **edge web/API control plane** from the **real-time voice worker** inside one clean repository:
 
-- **Next.js 16.5 on Cloudflare Workers (`@opennextjs/cloudflare`)** handles the marketing site, `/demo` browser voice call, owner dashboard, Better Auth, Meta/Dodo webhooks, and outbound SIP triggers.
+- **Next.js 16.5 on Cloudflare Workers (`@opennextjs/cloudflare`)** handles the marketing site, `/request-access`, protected admin live voice test (`/dashboard/demo`), owner dashboard, Better Auth, Meta webhooks, and outbound SIP triggers.
 - **LiveKit Voice Worker (`src/agent/`) on Node.js 22 / LiveKit Cloud** runs the persistent audio loop (`Silero VAD → Sarvam saaras:v3 → gpt-4o-mini / sarvam-105b → Sarvam bulbul:v3`) with mid-call tool execution.
 - **Neon PostgreSQL + Prisma** stores auth tables alongside a single `CompanyProfile`, `Lead`, `Call`, and `UsageRecord`.
 
@@ -101,7 +101,7 @@ Orbit AI keeps the web/API layer at the Cloudflare edge while running the persis
 | LiveKit Cloud & SIP Bridge | LiveKit Cloud | Hosts WebRTC rooms, browser `/demo` audio, and outbound PSTN SIP dialing. |
 | Hinglish Voice Worker | Node.js 22 (`src/agent/`) | Runs Silero VAD, Sarvam STT/TTS, LLM fallback, 180s cap, tools, and post-call hooks. |
 | Neon PostgreSQL + Prisma | Serverless Postgres | Stores 4 Better Auth models + 4 Orbit AI models via `@prisma/adapter-neon`. |
-| Dodo Payments | External API | Receives metered `usageEvents.ingest()` pulses and creates checkout sessions. |
+| Usage Tracker | PostgreSQL (`UsageRecord`) | Stores 30-second pulse call minutes and estimated INR cost locally (**no payment gateway**). |
 | WhatsApp Cloud API & Resend | External APIs | Sends project PDF/Maps brochure templates, welcome/reset emails, and `HOT` lead alerts. |
 | Owner Dashboard | React 19 + Tailwind CSS 4 | Displays ranked leads, transcripts, call summaries, property editor, and billing totals. |
 
@@ -117,7 +117,7 @@ Runs **outside** Cloudflare Workers on Node.js 22 because persistent LiveKit Web
 
 **Data & Billing Layer**
 
-Persists calls, transcripts, qualification fields, and metered usage records in PostgreSQL. Uses unique constraints (`roomName`, `dodoEventId`, `callId`, `externalLeadId`) for idempotent writes.
+Persists calls, transcripts, qualification fields, and local usage records in PostgreSQL. Uses unique constraints (`roomName`, `usageEventId`, `callId`, `externalLeadId`) for idempotent writes.
 
 **Presentation Layer**
 
@@ -143,7 +143,7 @@ The diagram below traces a lead from initial webhook submission through real-tim
 8. **Lead Qualification Tool:** LLM invokes `save_lead()` to score and update the buyer in PostgreSQL and stream live updates over LiveKit data topic `lead-events`.
 9. **WhatsApp Brochure Tool:** LLM invokes `send_brochure()` to send the PDF brochure and Google Maps pin via Meta WhatsApp Cloud API (if configured).
 10. **Post-Call Persistence:** Shutdown callback upserts `Call` (duration, `billedMinutes`, summary, transcript) and `UsageRecord`.
-11. **Metering & Alerts:** Worker reports metered minutes to Dodo Payments (`call.minute`) and emails `ownerAlertEmail` via Resend when `heat === "HOT"`.
+11. **Alerts & Local Metering:** Worker records local `UsageRecord` (`usageEventId`) and alerts the owner via Telegram (primary) and Resend email (fallback) when `heat === "HOT"`.
 12. **Dashboard Read:** Authenticated owner loads `/dashboard`, `/dashboard/leads`, and `/dashboard/billing`.
 13. **Ranked Visibility:** PostgreSQL returns leads ordered by heat/score, call transcripts, and metered usage totals.
 
@@ -206,7 +206,7 @@ To prevent runaway API bills during testing or live traffic, `src/agent/index.ts
 
 Implementation: [src/agent/index.ts](./src/agent/index.ts)
 
-### 4. 30-Second Pulse Billing & Dodo Usage Ingestion
+### 4. 30-Second Pulse Local Usage Tracking
 
 Call durations are rounded up to the nearest 30-second (`0.5 min`) pulse:
 
@@ -218,9 +218,9 @@ $$
 amountInr = billedMinutes \times ratePerMinuteInr
 $$
 
-At shutdown, the worker builds an idempotent event ID (`call_${roomName}`), calls `reportCallUsageToDodo()`, and upserts `UsageRecord` keyed on unique `callId` and `dodoEventId`.
+At shutdown, the worker builds an idempotent local event ID (`call_${roomName}`) and upserts `UsageRecord` keyed on unique `callId` and `usageEventId`.
 
-Implementations: [src/lib/domain/time-guard.ts](./src/lib/domain/time-guard.ts), [src/lib/billing/dodo.ts](./src/lib/billing/dodo.ts)
+Implementation: [src/lib/domain/time-guard.ts](./src/lib/domain/time-guard.ts)
 
 ### 5. Dual-Mode Prisma Client (Neon Adapter + Standard Postgres)
 
@@ -230,7 +230,7 @@ Implementation: [src/lib/db/prisma.ts](./src/lib/db/prisma.ts)
 
 ### 6. Graceful Degradation for Optional Integrations
 
-WhatsApp Cloud API (`src/agent/whatsapp.ts`), Resend (`src/lib/email/resend.ts`), and Dodo Payments (`src/lib/billing/dodo.ts`) detect missing credentials and return `{ skipped: true }` cleanly instead of crashing calls during local or zero-budget demos.
+Telegram (`src/lib/notifications/telegram.ts`) and Resend (`src/lib/email/resend.ts`) detect missing credentials and return `{ skipped: true }` cleanly instead of crashing calls during local demos.
 
 ---
 
@@ -239,10 +239,8 @@ WhatsApp Cloud API (`src/agent/whatsapp.ts`), Resend (`src/lib/email/resend.ts`)
 ### Implemented Controls
 
 - **Owner Authentication (Better Auth):** Email/password auth with optional Google & GitHub OAuth, password reset flow via Resend, production fail-fast check for `BETTER_AUTH_SECRET` (`>= 32` chars outside build phase), and dynamic `trustedOrigins`.
-- **Dodo Webhook Signature Verification (`POST /api/webhooks/dodo`):** Fail-closed (`503` if `DODO_PAYMENTS_WEBHOOK_KEY` missing, `401` if headers/signature invalid) using the official SDK's `client.webhooks.unwrap()`.
-- **Meta Webhook Verification & Guards (`POST /api/webhooks/meta`):** Timing-safe `x-api-key` and `hub.verify_token` checks, HMAC-SHA256 `X-Hub-Signature-256` verification, optional 7-day enquiry age guard (`enquiryCreatedAt`), and automatic opt-out blocking for previously `NOT_INTERESTED` phone numbers.
-- **Encrypted Provider Secrets (`src/lib/security/crypto.ts`):** AES-256-GCM (`enc:v1:...`) encryption/decryption for `CompanyProfile.waToken` when `ENCRYPTION_KEY` (64 hex chars) is configured, with transparent backward compatibility for legacy plaintext values.
-- **Idempotency Constraints:** Unique database keys on `Lead.externalLeadId`, `Call.roomName`, `UsageRecord.callId`, and `UsageRecord.dodoEventId`.
+- **Fail-Closed Encryption (`src/lib/security/crypto.ts`):** AES-256-GCM (`enc:v1:...`) throws in production if `ENCRYPTION_KEY` (64 hex chars) is missing or invalid.
+- **Idempotency Constraints:** Unique database keys on `Lead.externalLeadId`, `Enquiry.metaLeadgenId`, `Call.roomName`, `UsageRecord.callId`, and `UsageRecord.usageEventId`.
 - **Bounded Demo Rate Limiting (`src/lib/security/rate-limit.ts`):** `FixedWindowRateLimiter` (`10 calls/hr/IP`) with automatic expired-key pruning and `Retry-After` headers.
 - **Prompt Grounding:** `buildHinglishPrompt()` restricts the agent strictly to `CompanyProfile` facts, forbids markdown/bullets/emojis, and instructs immediate opt-out termination.
 - **Health & Readiness Endpoints:** `GET /api/health` and `GET /api/ready` support uptime and database readiness checks.
@@ -268,7 +266,7 @@ The authenticated dashboard (`/dashboard/*`) uses Next.js 16.5 App Router, React
 | `/dashboard` | KPI overview cards, current IST window status, and top-ranked active lead. |
 | `/dashboard/leads` | Filterable & searchable lead table, manual Add Lead modal, inline status selector (re-scores automatically), delete lead, formula-safe CSV export, transcripts, and manual outbound dial trigger. |
 | `/dashboard/property` | Live editor for `CompanyProfile` (project facts, pricing, brochure/Maps URLs, SIP trunk ID, write-only encrypted WhatsApp token, rate/min) plus webhook copy & key rotation. |
-| `/dashboard/billing` | Metered call usage summary (`billedMinutes`, `amountInr`, Dodo sync status), checkout return banner, checkout launcher, and **Sync Pending** retry action (`POST /api/billing/retry`). |
+| `/dashboard/billing` | Local call usage & cost estimator (`billedMinutes`, `amountInr`) tracked internally in PostgreSQL (**no payment gateway**). |
 
 ---
 
@@ -302,7 +300,7 @@ These values reflect the **actual configured constants and thresholds** in the c
 | Cloudflare Workers + separate Node 22 worker | Free/low-cost global edge web hosting with persistent WebRTC/VAD audio execution. | Two deployment targets (`wrangler` + LiveKit Cloud / Docker) and Node `>=22.19` requirement for `build:cf`. |
 | In-memory demo rate limiter | Zero Redis cost or setup overhead for `/demo`. | Resets per Worker isolate and restart; needs Cloudflare KV / Durable Objects / Upstash for strict global limits. |
 | Deterministic lead scoring | Transparent, testable, zero extra LLM call latency or cost. | Less nuanced than semantic transcript scoring when buyers speak indirectly. |
-| Synchronous post-call DB write | Simple architecture with no broker/queue to operate. | If Neon or Dodo is momentarily down during room shutdown, failed writes are logged rather than retried from a durable queue. |
+| Synchronous post-call DB write | Simple architecture with no broker/queue to operate. | If PostgreSQL is momentarily down during room shutdown, failed writes are logged rather than retried from a durable queue. |
 
 ### Why Split Next.js (Cloudflare) and the Voice Worker (Node.js 22)?
 
@@ -370,10 +368,8 @@ npm run build       # prisma generate && next build
 
 ## Future Roadmap
 
-- [x] **Dodo Webhook Signature Verification:** Validated with `client.webhooks.unwrap()` (`DODO_PAYMENTS_WEBHOOK_KEY`).
-- [x] **Encrypted Provider Secrets:** AES-256-GCM encryption for `CompanyProfile.waToken` (`ENCRYPTION_KEY`).
-- [x] **Enforce Meta Webhook Age & Opt-Out Check:** Applied 7-day TRAI age guard (`enquiryCreatedAt`) and `NOT_INTERESTED` re-dial block + production fail-fast `BETTER_AUTH_SECRET`.
-- [x] **Complete Owner CRUD & Sync Flows:** Manual Add/Edit/Delete Lead, search, CSV export, webhook key rotation, and Dodo unsynced usage retry.
+- [x] **No Payment Gateway / Clean Local Usage:** Removed `dodopayments` dependency and legacy Dodo columns in favor of local `usageEventId` tracking.
+- [x] **Complete Owner CRUD & Export Flows:** Manual Add/Edit/Delete Lead, search, CSV export, and webhook key rotation.
 - [x] **Global Distributed Rate Limiting:** `DistributedRateLimiter` backed by Upstash Redis REST (`UPSTASH_REDIS_REST_URL`/`TOKEN`) with fail-open bounded in-memory fallback.
 - [x] **Retry Queue & After-Hours Scheduler:** `ScheduledCall` Prisma model, auto-queuing outside `09:00–20:45 IST`, `/api/calls/queue` + `/api/calls/queue/process` (`CRON_SECRET` or session), and dashboard controls.
 - [x] **Call Recording Storage:** Optional LiveKit Egress audio-only `.ogg` recording (`src/lib/voice/recording.ts`) to Cloudflare R2 / S3 with `<audio>` playback in the transcript drawer.
@@ -385,7 +381,7 @@ npm run build       # prisma generate && next build
 
 ## Project Status
 
-Orbit AI v1.0 is feature-complete for single-company real estate Hinglish lead qualification. Core flows, security hardening (Dodo webhook verification, AES-256-GCM secret storage, production auth secret check, distributed rate limiting, TRAI guards), after-hours/retry call queue, optional LiveKit Egress call recording, mid-call LLM failover, owner CRUD/export workflows, and metered billing retry pass `npm run typecheck`, `npm test` (`20/20`), `npm run eval:scenarios` (`20/20`), and `npm run build` (`27` routes). Configure your live environment variables from `.env.example` and push the updated Prisma schema (`npm run db:push`) before deploying to `orbitai.sultanx.dev`.
+Orbit AI v1.0 is upgraded with fail-closed encryption, invite-only auth + public `/request-access`, global outbound kill switch, Telegram alerts, structured JSON logging, and a 3-layer multi-project foundation.
 
 ---
 
@@ -393,6 +389,6 @@ Orbit AI v1.0 is feature-complete for single-company real estate Hinglish lead q
 
 **Orbit AI — Hinglish Real Estate Voice AI Agent**
 
-Built with Next.js 16.5, TypeScript, Node.js 22, LiveKit, Sarvam AI, Neon PostgreSQL, Better Auth, Resend, Dodo Payments, and Cloudflare Workers.
+Built with Next.js 16.5, TypeScript, Node.js 22, LiveKit, Sarvam AI, Neon PostgreSQL, Better Auth, Resend, Telegram, and Cloudflare Workers.
 
 </div>

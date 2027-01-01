@@ -125,11 +125,13 @@ export async function routeAndProcessEnquiry(params: {
         },
       });
 
-      await sendTelegramAlert({
-        botToken: keys.telegram.primary,
-        chatId: workspace.ownerTelegramChatId,
-        text: `Unmapped Meta Form ID ${params.metaFormId} received (page ${params.metaPageId || "unknown"}). Routed safely to "${project.name}". Map it in Dashboard → Projects.`,
-      });
+      await sendTelegramAlert(
+        `Unmapped Meta Form ID ${params.metaFormId} received (page ${params.metaPageId || "unknown"}). Routed safely to "${project.name}". Map it in Dashboard → Projects.`,
+        {
+          botToken: keys.telegram.primary,
+          chatId: workspace.ownerTelegramChatId,
+        }
+      );
     }
   }
 

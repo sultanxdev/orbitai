@@ -314,11 +314,13 @@ export function createScopedAgentTools(params: {
       execute: async ({ reason }) => {
         const startedAt = Date.now();
         state.humanCallbackRequested = true;
-        await sendTelegramAlert({
-          botToken: keys.telegram.primary,
-          chatId: runtime.alertTelegramChatId,
-          text: `Callback requested for ${contact.name} (${contact.phoneE164})\nProject: ${project.name}\nReason: ${reason}`,
-        });
+        await sendTelegramAlert(
+          `Callback requested for ${contact.name} (${contact.phoneE164})\nProject: ${project.name}\nReason: ${reason}`,
+          {
+            botToken: keys.telegram.primary,
+            chatId: runtime.alertTelegramChatId,
+          }
+        );
         const resultText = JSON.stringify({ escalated: true, reason });
         await logToolExecution({
           roomName,

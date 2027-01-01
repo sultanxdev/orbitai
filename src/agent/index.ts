@@ -350,11 +350,13 @@ export default defineAgent({
             }).catch((err) => console.warn("[agent] Hot lead email failed:", err));
           }
 
-          await sendTelegramAlert({
-            botToken: runtime.keys.telegram.primary,
-            chatId: runtime.alertTelegramChatId,
-            text: `HOT LEAD (${state.score}/100)\nProject: ${runtime.project.name}\nBuyer: ${runtime.contact.name} (${runtime.contact.phoneE164})\n${summary}`,
-          });
+          await sendTelegramAlert(
+            `HOT LEAD (${state.score}/100)\nProject: ${runtime.project.name}\nBuyer: ${runtime.contact.name} (${runtime.contact.phoneE164})\n${summary}`,
+            {
+              botToken: runtime.keys.telegram.primary,
+              chatId: runtime.alertTelegramChatId,
+            }
+          );
         }
       });
 

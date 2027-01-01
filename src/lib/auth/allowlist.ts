@@ -21,15 +21,12 @@ export function getAllowedEmailsFromEnv(
 
 /**
  * Controls whether the public /signup page and registration UI are open.
- * Defaults to closed in production unless ALLOW_SIGNUP="true".
+ * Strictly gated behind ALLOW_SIGNUP="true" (defaults to false in all environments).
  */
 export function isSignupEnabled(
   env: Record<string, string | undefined> = process.env
 ): boolean {
-  const flag = env.ALLOW_SIGNUP?.trim().toLowerCase();
-  if (flag === "true") return true;
-  if (flag === "false") return false;
-  return env.NODE_ENV !== "production";
+  return env.ALLOW_SIGNUP?.trim().toLowerCase() === "true";
 }
 
 /**

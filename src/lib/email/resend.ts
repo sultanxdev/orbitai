@@ -123,10 +123,10 @@ export async function sendAccessRequestEmail(params: {
   name: string;
   email: string;
   phone: string;
-  company: string;
+  companyName: string;
   city?: string | null;
-  monthlyLeads?: string | null;
-  message?: string | null;
+  monthlyLeadVolume?: string | null;
+  notes?: string | null;
   apiKey?: string | null;
 }): Promise<{ sent: boolean; skipped?: boolean }> {
   const resend = getResendClient(params.apiKey);
@@ -135,19 +135,19 @@ export async function sendAccessRequestEmail(params: {
   await resend.emails.send({
     from: getFromAddress(),
     to: params.to,
-    subject: `New OrbitAI Access Request: ${params.name} (${params.company})`,
+    subject: `New OrbitAI Access Request: ${params.name} (${params.companyName})`,
     html: `
       <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#F7F6F2;color:#202310;border-radius:12px;border:1px solid #E5E3DB;">
         <h2 style="margin:0 0 12px;color:#F45B2A;">New Access / Demo Request</h2>
         <ul style="line-height:1.8;padding-left:18px;">
           <li><strong>Name:</strong> ${escapeHtml(params.name)}</li>
-          <li><strong>Company:</strong> ${escapeHtml(params.company)}</li>
-          <li><strong>Phone / WhatsApp:</strong> ${escapeHtml(params.phone)}</li>
+          <li><strong>Company:</strong> ${escapeHtml(params.companyName)}</li>
+          <li><strong>Phone:</strong> ${escapeHtml(params.phone)}</li>
           <li><strong>Email:</strong> ${escapeHtml(params.email)}</li>
           ${params.city ? `<li><strong>City:</strong> ${escapeHtml(params.city)}</li>` : ""}
-          ${params.monthlyLeads ? `<li><strong>Monthly Leads:</strong> ${escapeHtml(params.monthlyLeads)}</li>` : ""}
+          ${params.monthlyLeadVolume ? `<li><strong>Monthly Leads:</strong> ${escapeHtml(params.monthlyLeadVolume)}</li>` : ""}
         </ul>
-        ${params.message ? `<p style="background:#ffffff;padding:12px;border-radius:8px;border:1px solid #E5E3DB;">${escapeHtml(params.message)}</p>` : ""}
+        ${params.notes ? `<p style="background:#ffffff;padding:12px;border-radius:8px;border:1px solid #E5E3DB;">${escapeHtml(params.notes)}</p>` : ""}
       </div>
     `,
   });
