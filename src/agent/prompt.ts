@@ -28,6 +28,7 @@ export interface DispatchCallMetadata {
   adFormMappingId?: string | null;
   enquiryId: string;
   contactId?: string;
+  configVersion?: number;
   mode: "web_demo" | "sip";
 }
 

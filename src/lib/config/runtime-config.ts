@@ -1,32 +1,75 @@
 import { prisma } from "@/lib/db/prisma";
+import { logger } from "@/lib/observability/logger";
 import { decryptSecret } from "@/lib/security/crypto";
 
 export const DEFAULT_WORKSPACE_ID = "default";
 
-export interface ResolvedKeyPair {
+export type CredentialSlot = "primary" | "secondary" | "tertiary";
+
+export type ProviderId =
+  | "google_ai"
+  | "openrouter"
+  | "groq"
+  | "openai"
+  | "custom_llm"
+  | "sarvam"
+  | "livekit"
+  | "msg91"
+  | "fast2sms"
+  | "resend"
+  | "telegram";
+
+export const SLOT_ORDER: readonly CredentialSlot[] = [
+  "primary",
+  "secondary",
+  "tertiary",
+] as const;
+
+export interface ResolvedCredentialSlot {
+  id?: string;
+  provider: ProviderId | string;
+  slot: CredentialSlot;
+  apiKey: string | null;
+  baseUrl?: string;
+  model?: string;
+  extraConfig: Record<string, unknown> | null;
+}
+
+export interface ResolvedKeySet {
   primary: string | null;
   secondary: string | null;
+  tertiary: string | null;
   model?: string;
   baseUrl?: string;
-  meta: Record<string, unknown> | null;
+  extraConfig: Record<string, unknown> | null;
+  slots: ResolvedCredentialSlot[];
 }
 
 export interface ResolvedWorkspaceKeys {
-  openai: ResolvedKeyPair;
-  customLlm: ResolvedKeyPair;
-  sarvam: ResolvedKeyPair;
-  livekit: ResolvedKeyPair;
-  whatsapp: ResolvedKeyPair;
-  resend: ResolvedKeyPair;
-  telegram: ResolvedKeyPair;
+  google_ai: ResolvedKeySet;
+  openrouter: ResolvedKeySet;
+  groq: ResolvedKeySet;
+  openai: ResolvedKeySet;
+  custom_llm: ResolvedKeySet;
+  sarvam: ResolvedKeySet;
+  livekit: ResolvedKeySet;
+  msg91: ResolvedKeySet;
+  fast2sms: ResolvedKeySet;
+  resend: ResolvedKeySet;
+  telegram: ResolvedKeySet;
 }
 
 export interface CallRuntimeConfig {
+  configVersion: number;
   workspace: {
     id: string;
     name: string;
+    accentColor: string;
+    logoUrl: string | null;
     isDialingPaused: boolean;
     maxDailyCalls: number;
+    maxDailyCallMinutes: number;
+    maxConcurrentCalls: number;
     callingStartMin: number;
     callingEndMin: number;
     maxCallDurationSec: number;
@@ -36,7 +79,6 @@ export interface CallRuntimeConfig {
     defaultVoiceId: string;
     ownerAlertEmail: string | null;
     ownerTelegramChatId: string | null;
-    ownerWhatsAppNumber: string | null;
   };
   project: {
     id: string;
@@ -68,6 +110,7 @@ export interface CallRuntimeConfig {
     source: string;
     status: string;
     score: number;
+    tier: string;
     heat: string;
     bhk: string | null;
     budget: string | null;
@@ -88,15 +131,13 @@ export interface CallRuntimeConfig {
   openingHook: string;
   alertEmail: string | null;
   alertTelegramChatId: string | null;
-  keys: ResolvedKeyPairMap;
+  keys: ResolvedWorkspaceKeys;
 }
-
-type ResolvedKeyPairMap = ResolvedWorkspaceKeys;
 
 const CACHE_TTL_MS = 30_000;
 const workspaceCredCache = new Map<
   string,
-  { expiresAt: number; keys: ResolvedWorkspaceKeys }
+  { expiresAt: number; configVersion: number; keys: ResolvedWorkspaceKeys }
 >();
 
 export function invalidateRuntimeConfigCache(workspaceId?: string) {
@@ -120,60 +161,249 @@ export function mapLanguageToSarvamCode(language: string | null | undefined): st
   }
 }
 
-export async function loadWorkspaceKeys(
+/**
+ * Pure inheritance resolver: Env Fallback -> Workspace -> Project Override -> AdForm Override.
+ * Exported for deterministic unit testing without a database.
+ */
+export function resolveEffectiveCallConfig(input: {
+  env: Record<string, string | undefined>;
+  workspace: {
+    defaultAgentName?: string | null;
+    defaultLanguage?: string | null;
+    defaultVoiceId?: string | null;
+    ownerAlertEmail?: string | null;
+    ownerTelegramChatId?: string | null;
+  };
+  project: {
+    name: string;
+    isDefaultFallback?: boolean;
+    agentNameOverride?: string | null;
+    languageOverride?: string | null;
+    voiceIdOverride?: string | null;
+    salesRepEmail?: string | null;
+    salesRepTelegramId?: string | null;
+  };
+  adForm?: { openingHook?: string | null } | null;
+}) {
+  const effectiveAgentName =
+    input.project.agentNameOverride?.trim() ||
+    input.workspace.defaultAgentName?.trim() ||
+    input.env.DEFAULT_AGENT_NAME?.trim() ||
+    "Riya";
+
+  const effectiveLanguage =
+    input.project.languageOverride?.trim() ||
+    input.workspace.defaultLanguage?.trim() ||
+    input.env.DEFAULT_LANGUAGE?.trim() ||
+    "hinglish";
+
+  const effectiveVoiceId =
+    input.project.voiceIdOverride?.trim() ||
+    input.workspace.defaultVoiceId?.trim() ||
+    input.env.DEFAULT_VOICE_ID?.trim() ||
+    "priya";
+
+  const openingHook =
+    input.adForm?.openingHook?.trim() ||
+    (input.project.isDefaultFallback
+      ? "Aapne abhi hamare property ad par enquiry ki thi."
+      : `Aapne abhi ${input.project.name} ke liye enquiry ki thi.`);
+
+  const alertEmail =
+    input.project.salesRepEmail?.trim() ||
+    input.workspace.ownerAlertEmail?.trim() ||
+    null;
+
+  const alertTelegramChatId =
+    input.project.salesRepTelegramId?.trim() ||
+    input.workspace.ownerTelegramChatId?.trim() ||
+    input.env.TELEGRAM_ADMIN_CHAT_ID?.trim() ||
+    null;
+
+  return {
+    effectiveAgentName,
+    effectiveLanguage,
+    effectiveLanguageCode: mapLanguageToSarvamCode(effectiveLanguage),
+    effectiveVoiceId,
+    openingHook,
+    alertEmail,
+    alertTelegramChatId,
+  };
+}
+
+function getRedisRestConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!url || !token) return null;
+  return { url: url.replace(/\/+$/, ""), token };
+}
+
+async function readRedisConfigVersion(workspaceId: string): Promise<number | null> {
+  const redis = getRedisRestConfig();
+  if (!redis) return null;
+  try {
+    const key = `orbitai:config_version:${workspaceId}`;
+    const res = await fetch(`${redis.url}/get/${encodeURIComponent(key)}`, {
+      headers: { Authorization: `Bearer ${redis.token}` },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { result?: string | number | null };
+    const n = Number(json?.result);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeRedisConfigVersion(workspaceId: string, version: number): Promise<void> {
+  const redis = getRedisRestConfig();
+  if (!redis) return;
+  try {
+    const key = `orbitai:config_version:${workspaceId}`;
+    await fetch(`${redis.url}/set/${encodeURIComponent(key)}/${version}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${redis.token}` },
+    });
+  } catch (err) {
+    logger.warn("Failed to publish configVersion to Redis", {
+      workspaceId,
+      version,
+      error: err instanceof Error ? err.message : "unknown",
+    });
+  }
+}
+
+/**
+ * Call after saving Settings / Credentials / Kill Switch so both Cloudflare Workers
+ * and the persistent Node.js LiveKit voice worker invalidate stale config caches.
+ */
+export async function bumpWorkspaceConfigVersion(
   workspaceId: string = DEFAULT_WORKSPACE_ID
+): Promise<number> {
+  const updated = await prisma.workspace.update({
+    where: { id: workspaceId },
+    data: { configVersion: { increment: 1 } },
+    select: { configVersion: true },
+  });
+  invalidateRuntimeConfigCache(workspaceId);
+  await writeRedisConfigVersion(workspaceId, updated.configVersion);
+  return updated.configVersion;
+}
+
+export function buildEmptyKeySet(): ResolvedKeySet {
+  return {
+    primary: null,
+    secondary: null,
+    tertiary: null,
+    extraConfig: null,
+    slots: [],
+  };
+}
+
+export async function loadWorkspaceKeys(
+  workspaceId: string = DEFAULT_WORKSPACE_ID,
+  options?: { knownConfigVersion?: number }
 ): Promise<ResolvedWorkspaceKeys> {
   const cached = workspaceCredCache.get(workspaceId);
-  if (cached && cached.expiresAt > Date.now()) {
-    return cached.keys;
+  const now = Date.now();
+
+  if (cached && cached.expiresAt > now) {
+    const versionMismatch =
+      options?.knownConfigVersion !== undefined &&
+      options.knownConfigVersion > cached.configVersion;
+
+    if (!versionMismatch) {
+      const redisVersion = await readRedisConfigVersion(workspaceId);
+      if (redisVersion === null || redisVersion <= cached.configVersion) {
+        return cached.keys;
+      }
+    }
   }
 
-  const creds = await prisma.providerCredential
-    .findMany({ where: { workspaceId, isActive: true } })
-    .catch(() => []);
+  const [workspaceRow, creds] = await Promise.all([
+    prisma.workspace
+      .findUnique({ where: { id: workspaceId }, select: { configVersion: true } })
+      .catch(() => null),
+    prisma.providerCredential
+      .findMany({ where: { workspaceId, isActive: true } })
+      .catch(() => []),
+  ]);
 
   const safeDecrypt = (val: string | null | undefined): string | null => {
     if (!val) return null;
     try {
       return decryptSecret(val);
     } catch (err) {
-      console.warn("[runtime-config] Failed to decrypt credential:", err);
+      logger.warn("Failed to decrypt provider credential", {
+        workspaceId,
+        error: err instanceof Error ? err.message : "unknown",
+      });
       return null;
     }
   };
 
-  const pick = (provider: string, envFallback?: string): ResolvedKeyPair => {
-    const primary = creds.find((c) => c.provider === provider && c.slot === "primary");
-    const secondary = creds.find((c) => c.provider === provider && c.slot === "secondary");
+  const pick = (provider: ProviderId, envFallback?: string): ResolvedKeySet => {
+    const orderedSlots: ResolvedCredentialSlot[] = [];
+
+    for (const slot of SLOT_ORDER) {
+      const row = creds.find((c) => c.provider === provider && c.slot === slot);
+      if (!row) continue;
+      orderedSlots.push({
+        id: row.id,
+        provider,
+        slot,
+        apiKey: safeDecrypt(row.apiKeyEncrypted),
+        baseUrl: row.baseUrl ?? undefined,
+        model: row.model ?? undefined,
+        extraConfig:
+          row.extraConfigJson && typeof row.extraConfigJson === "object"
+            ? (row.extraConfigJson as Record<string, unknown>)
+            : null,
+      });
+    }
+
+    const primarySlot = orderedSlots.find((s) => s.slot === "primary");
+    const secondarySlot = orderedSlots.find((s) => s.slot === "secondary");
+    const tertiarySlot = orderedSlots.find((s) => s.slot === "tertiary");
+
     return {
-      primary: safeDecrypt(primary?.apiKeyEncrypted) || envFallback?.trim() || null,
-      secondary: safeDecrypt(secondary?.apiKeyEncrypted) || null,
-      model: primary?.model ?? secondary?.model ?? undefined,
-      baseUrl: primary?.baseUrl ?? secondary?.baseUrl ?? undefined,
-      meta:
-        (primary?.metaJson && typeof primary.metaJson === "object"
-          ? (primary.metaJson as Record<string, unknown>)
-          : null) ??
-        (secondary?.metaJson && typeof secondary.metaJson === "object"
-          ? (secondary.metaJson as Record<string, unknown>)
-          : null),
+      primary: primarySlot?.apiKey || envFallback?.trim() || null,
+      secondary: secondarySlot?.apiKey || null,
+      tertiary: tertiarySlot?.apiKey || null,
+      model: primarySlot?.model ?? secondarySlot?.model ?? tertiarySlot?.model,
+      baseUrl: primarySlot?.baseUrl ?? secondarySlot?.baseUrl ?? tertiarySlot?.baseUrl,
+      extraConfig:
+        primarySlot?.extraConfig ??
+        secondarySlot?.extraConfig ??
+        tertiarySlot?.extraConfig ??
+        null,
+      slots: orderedSlots,
     };
   };
 
   const keys: ResolvedWorkspaceKeys = {
+    google_ai: pick("google_ai", process.env.GOOGLE_AI_API_KEY),
+    openrouter: pick("openrouter", process.env.OPENROUTER_API_KEY),
+    groq: pick("groq", process.env.GROQ_API_KEY),
     openai: pick("openai", process.env.OPENAI_API_KEY),
-    customLlm: pick(
+    custom_llm: pick(
       "custom_llm",
       process.env.LLM_BASE_URL ? process.env.OPENAI_API_KEY || process.env.SARVAM_API_KEY : undefined
     ),
     sarvam: pick("sarvam", process.env.SARVAM_API_KEY),
     livekit: pick("livekit", process.env.LIVEKIT_API_SECRET),
-    whatsapp: pick("whatsapp", process.env.WHATSAPP_ACCESS_TOKEN),
+    msg91: pick("msg91", process.env.MSG91_AUTH_KEY),
+    fast2sms: pick("fast2sms", process.env.FAST2SMS_API_KEY),
     resend: pick("resend", process.env.RESEND_API_KEY),
     telegram: pick("telegram", process.env.TELEGRAM_BOT_TOKEN),
   };
 
-  workspaceCredCache.set(workspaceId, { expiresAt: Date.now() + CACHE_TTL_MS, keys });
+  const configVersion = workspaceRow?.configVersion ?? options?.knownConfigVersion ?? 1;
+  workspaceCredCache.set(workspaceId, {
+    expiresAt: now + CACHE_TTL_MS,
+    configVersion,
+    keys,
+  });
   return keys;
 }
 
@@ -194,6 +424,7 @@ export async function ensureDefaultWorkspace() {
       id: DEFAULT_WORKSPACE_ID,
       name: legacy?.companyName || "OrbitAI Real Estate",
       slug: "default",
+      configVersion: 1,
       defaultAgentName: legacy?.agentName || "Riya",
       ownerAlertEmail: legacy?.ownerAlertEmail || null,
       ratePerMinuteInr: legacy?.ratePerMinuteInr ?? Number(process.env.PRICE_PER_MINUTE_INR || 4),
@@ -245,10 +476,13 @@ export async function loadCallRuntimeConfig(params: {
   projectId: string;
   adFormMappingId?: string | null;
   enquiryId: string;
+  expectedConfigVersion?: number;
 }): Promise<CallRuntimeConfig> {
   const [workspace, keys, project, adForm, enquiry] = await Promise.all([
     prisma.workspace.findUniqueOrThrow({ where: { id: params.workspaceId } }),
-    loadWorkspaceKeys(params.workspaceId),
+    loadWorkspaceKeys(params.workspaceId, {
+      knownConfigVersion: params.expectedConfigVersion,
+    }),
     prisma.project.findUniqueOrThrow({ where: { id: params.projectId } }),
     params.adFormMappingId
       ? prisma.adFormMapping.findUnique({ where: { id: params.adFormMappingId } })
@@ -259,19 +493,24 @@ export async function loadCallRuntimeConfig(params: {
     }),
   ]);
 
-  const effectiveLanguage = project.languageOverride || workspace.defaultLanguage || "hinglish";
-  const openingHook =
-    adForm?.openingHook?.trim() ||
-    (project.isDefaultFallback
-      ? "Aapne abhi hamare property ad par enquiry ki thi."
-      : `Aapne abhi ${project.name} ke liye enquiry ki thi.`);
+  const effective = resolveEffectiveCallConfig({
+    env: process.env,
+    workspace,
+    project,
+    adForm,
+  });
 
   return {
+    configVersion: workspace.configVersion,
     workspace: {
       id: workspace.id,
       name: workspace.name,
+      accentColor: workspace.accentColor,
+      logoUrl: workspace.logoUrl,
       isDialingPaused: workspace.isDialingPaused,
       maxDailyCalls: workspace.maxDailyCalls,
+      maxDailyCallMinutes: workspace.maxDailyCallMinutes,
+      maxConcurrentCalls: workspace.maxConcurrentCalls,
       callingStartMin: workspace.callingStartMin,
       callingEndMin: workspace.callingEndMin,
       maxCallDurationSec: workspace.maxCallDurationSec,
@@ -281,7 +520,6 @@ export async function loadCallRuntimeConfig(params: {
       defaultVoiceId: workspace.defaultVoiceId,
       ownerAlertEmail: workspace.ownerAlertEmail,
       ownerTelegramChatId: workspace.ownerTelegramChatId,
-      ownerWhatsAppNumber: workspace.ownerWhatsAppNumber,
     },
     project: {
       id: project.id,
@@ -315,6 +553,7 @@ export async function loadCallRuntimeConfig(params: {
       source: enquiry.source,
       status: enquiry.status,
       score: enquiry.score,
+      tier: enquiry.tier || enquiry.heat,
       heat: enquiry.heat,
       bhk: enquiry.bhk,
       budget: enquiry.budget,
@@ -328,13 +567,7 @@ export async function loadCallRuntimeConfig(params: {
       phoneE164: enquiry.contact.phoneE164,
       optedOut: enquiry.contact.optedOut,
     },
-    effectiveAgentName: project.agentNameOverride || workspace.defaultAgentName || "Riya",
-    effectiveLanguage,
-    effectiveLanguageCode: mapLanguageToSarvamCode(effectiveLanguage),
-    effectiveVoiceId: project.voiceIdOverride || workspace.defaultVoiceId || "priya",
-    openingHook,
-    alertEmail: project.salesRepEmail || workspace.ownerAlertEmail,
-    alertTelegramChatId: project.salesRepTelegramId || workspace.ownerTelegramChatId,
+    ...effective,
     keys,
   };
 }

@@ -135,7 +135,7 @@ export async function routeAndProcessEnquiry(params: {
     }
   }
 
-  // Upsert Contact (person-level opt-out + anti-double-dial cooldown)
+  // Upsert Contact (person-level opt-out + consent audit + anti-double-dial cooldown)
   const contact = await prisma.contact.upsert({
     where: {
       workspaceId_phoneE164: { workspaceId, phoneE164: params.phoneE164 },
@@ -149,6 +149,9 @@ export async function routeAndProcessEnquiry(params: {
       phoneE164: params.phoneE164,
       name: params.name,
       email: params.email ?? null,
+      consentSource: params.source,
+      metaFormId: params.metaFormId ?? null,
+      consentCapturedAt: params.enquiryCreatedAt ?? new Date(),
     },
   });
 
@@ -222,7 +225,8 @@ export async function routeAndProcessEnquiry(params: {
   }
 
   const sipTrunkId =
-    (typeof keys.livekit.meta?.sipTrunkId === "string" && keys.livekit.meta.sipTrunkId.trim()) ||
+    (typeof keys.livekit.extraConfig?.sipTrunkId === "string" &&
+      keys.livekit.extraConfig.sipTrunkId.trim()) ||
     (
       await prisma.companyProfile
         .findUnique({ where: { id: "default" }, select: { sipTrunkId: true } })
@@ -296,6 +300,7 @@ export async function routeAndProcessEnquiry(params: {
       adFormMappingId: adForm?.id ?? null,
       enquiryId: enquiry.id,
       contactId: contact.id,
+      configVersion: workspace.configVersion,
       mode: "sip",
     },
   });

@@ -4,30 +4,33 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { getServerSession } from "@/lib/auth/session";
 import {
+  bumpWorkspaceConfigVersion,
   DEFAULT_WORKSPACE_ID,
   ensureDefaultWorkspace,
-  invalidateRuntimeConfigCache,
 } from "@/lib/config/runtime-config";
 import { prisma } from "@/lib/db/prisma";
 import { encryptSecret, isEncryptionEnabled } from "@/lib/security/crypto";
 
 const credentialItemSchema = z.object({
   provider: z.enum([
+    "google_ai",
+    "openrouter",
+    "groq",
     "openai",
-    "sarvam",
     "custom_llm",
+    "sarvam",
     "livekit",
-    "whatsapp",
+    "msg91",
+    "fast2sms",
     "resend",
     "telegram",
-    "msg91",
   ]),
-  slot: z.enum(["primary", "secondary"]),
+  slot: z.enum(["primary", "secondary", "tertiary"]),
   apiKey: z.string().trim().max(600).optional(),
   clearKey: z.boolean().optional(),
   baseUrl: z.string().trim().max(300).optional().or(z.literal("")),
   model: z.string().trim().max(120).optional().or(z.literal("")),
-  metaJson: z.record(z.unknown()).optional(),
+  extraConfigJson: z.record(z.unknown()).optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -39,6 +42,8 @@ const putSettingsSchema = z.object({
       logoUrl: z.string().trim().url().optional().or(z.literal("")),
       isDialingPaused: z.boolean().optional(),
       maxDailyCalls: z.number().int().min(1).max(5000).optional(),
+      maxDailyCallMinutes: z.number().int().min(10).max(50000).optional(),
+      maxConcurrentCalls: z.number().int().min(1).max(100).optional(),
       maxCallDurationSec: z.number().int().min(60).max(600).optional(),
       ratePerMinuteInr: z.number().min(0).max(500).optional(),
       defaultAgentName: z.string().trim().min(1).max(50).optional(),
@@ -46,7 +51,6 @@ const putSettingsSchema = z.object({
       defaultVoiceId: z.string().trim().min(1).max(60).optional(),
       ownerAlertEmail: z.string().trim().email().optional().or(z.literal("")),
       ownerTelegramChatId: z.string().trim().max(80).optional().or(z.literal("")),
-      ownerWhatsAppNumber: z.string().trim().max(25).optional().or(z.literal("")),
     })
     .optional(),
   credentials: z.array(credentialItemSchema).optional(),
@@ -104,7 +108,7 @@ export async function GET() {
       hasKey: Boolean(c.apiKeyEncrypted),
       baseUrl: c.baseUrl ?? "",
       model: c.model ?? "",
-      metaJson: c.metaJson ?? null,
+      extraConfigJson: c.extraConfigJson ?? null,
       isActive: c.isActive,
       lastHealthStatus: c.lastHealthStatus,
       lastError: c.lastError,
@@ -147,6 +151,8 @@ export async function PUT(req: NextRequest) {
           logoUrl: w.logoUrl === "" ? null : w.logoUrl,
           isDialingPaused: w.isDialingPaused,
           maxDailyCalls: w.maxDailyCalls,
+          maxDailyCallMinutes: w.maxDailyCallMinutes,
+          maxConcurrentCalls: w.maxConcurrentCalls,
           maxCallDurationSec: w.maxCallDurationSec,
           ratePerMinuteInr: w.ratePerMinuteInr,
           defaultAgentName: w.defaultAgentName,
@@ -155,8 +161,6 @@ export async function PUT(req: NextRequest) {
           ownerAlertEmail: w.ownerAlertEmail === "" ? null : w.ownerAlertEmail,
           ownerTelegramChatId:
             w.ownerTelegramChatId === "" ? null : w.ownerTelegramChatId,
-          ownerWhatsAppNumber:
-            w.ownerWhatsAppNumber === "" ? null : w.ownerWhatsAppNumber,
         },
       });
     }
@@ -191,10 +195,10 @@ export async function PUT(req: NextRequest) {
             apiKeyEncrypted: nextEncrypted,
             baseUrl: cred.baseUrl === "" ? null : cred.baseUrl ?? existing?.baseUrl,
             model: cred.model === "" ? null : cred.model ?? existing?.model,
-            metaJson:
-              cred.metaJson !== undefined
-                ? (cred.metaJson as Prisma.InputJsonValue)
-                : existing?.metaJson ?? Prisma.JsonNull,
+            extraConfigJson:
+              cred.extraConfigJson !== undefined
+                ? (cred.extraConfigJson as Prisma.InputJsonValue)
+                : existing?.extraConfigJson ?? Prisma.JsonNull,
             isActive: cred.isActive ?? existing?.isActive ?? true,
           },
           create: {
@@ -204,9 +208,9 @@ export async function PUT(req: NextRequest) {
             apiKeyEncrypted: nextEncrypted,
             baseUrl: cred.baseUrl || null,
             model: cred.model || null,
-            metaJson:
-              cred.metaJson !== undefined
-                ? (cred.metaJson as Prisma.InputJsonValue)
+            extraConfigJson:
+              cred.extraConfigJson !== undefined
+                ? (cred.extraConfigJson as Prisma.InputJsonValue)
                 : Prisma.JsonNull,
             isActive: cred.isActive ?? true,
           },
@@ -258,8 +262,8 @@ export async function PUT(req: NextRequest) {
       });
     }
 
-    invalidateRuntimeConfigCache(DEFAULT_WORKSPACE_ID);
-    return NextResponse.json({ ok: true });
+    const configVersion = await bumpWorkspaceConfigVersion(DEFAULT_WORKSPACE_ID);
+    return NextResponse.json({ ok: true, configVersion });
   } catch (err) {
     console.error("[PUT /api/settings] Error:", err);
     return NextResponse.json(

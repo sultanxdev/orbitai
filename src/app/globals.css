@@ -21,10 +21,18 @@
 
 :root {
   color-scheme: dark;
-  --bg: #06090f;
-  --surface: #0b1019;
-  --border: rgba(255, 255, 255, 0.08);
-  --text: #f1f5f9;
+  --orbit-accent: #F45B2A;
+  --orbit-accent-soft: rgba(244, 91, 42, 0.14);
+  --orbit-bg: #06090f;
+  --orbit-surface: #0b1019;
+  --orbit-border: rgba(255, 255, 255, 0.08);
+  --orbit-text: #f1f5f9;
+  --orbit-muted: #94a3b8;
+
+  --bg: var(--orbit-bg);
+  --surface: var(--orbit-surface);
+  --border: var(--orbit-border);
+  --text: var(--orbit-text);
 }
 
 html,

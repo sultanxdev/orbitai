@@ -89,6 +89,7 @@ export function createScopedAgentTools(params: {
           visitSlot: state.visitSlot,
           status: state.status,
           score: scored.score,
+          tier: scored.heat,
           heat: scored.heat,
           brochureSent: state.brochureSent,
         },
@@ -97,7 +98,7 @@ export function createScopedAgentTools(params: {
       if (state.status === "NOT_INTERESTED") {
         await prisma.contact.update({
           where: { id: contact.id },
-          data: { optedOut: true },
+          data: { optedOut: true, optOutAt: new Date() },
         });
       }
     } catch (err) {
@@ -264,19 +265,15 @@ export function createScopedAgentTools(params: {
           return skipped;
         }
 
-        const waPhoneId =
-          typeof keys.whatsapp.meta?.phoneNumberId === "string"
-            ? keys.whatsapp.meta.phoneNumberId
-            : process.env.WHATSAPP_PHONE_NUMBER_ID;
-
+        // Phase 2: buyer-facing brochure delivery transitions to DLT SMS + Digital Property Kit in Phase 4.
         const result = await sendWhatsAppBrochure({
           toPhone: contact.phoneE164,
           leadName: contact.name,
           projectName: project.name,
           brochureUrl: project.brochureUrl || "https://orbitai.sultanx.dev/meta/twitter-card.jpg",
           mapsUrl: project.mapsUrl || "https://maps.google.com",
-          waPhoneId,
-          waToken: keys.whatsapp.primary,
+          waPhoneId: process.env.WHATSAPP_PHONE_NUMBER_ID,
+          waToken: process.env.WHATSAPP_ACCESS_TOKEN,
         });
 
         if (result.sent) {

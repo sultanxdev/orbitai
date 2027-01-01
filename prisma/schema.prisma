@@ -73,8 +73,11 @@ model Workspace {
   id                  String   @id @default("default")
   name                String
   slug                String   @unique
+  configVersion       Int      @default(1) // Incremented on every settings change for cross-runtime cache invalidation
   isDialingPaused     Boolean  @default(false)
   maxDailyCalls       Int      @default(200)
+  maxDailyCallMinutes Int      @default(600)
+  maxConcurrentCalls  Int      @default(5)
   callingStartMin     Int      @default(540)  // 09:00 IST
   callingEndMin       Int      @default(1245) // 20:45 IST
   maxCallDurationSec  Int      @default(180)
@@ -88,7 +91,6 @@ model Workspace {
   defaultVoiceId      String   @default("priya")
   ownerAlertEmail     String?
   ownerTelegramChatId String?
-  ownerWhatsAppNumber String?
 
   credentials         ProviderCredential[]
   metaConfig          MetaConfig?
@@ -107,12 +109,12 @@ model ProviderCredential {
   workspaceId      String
   workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
-  provider         String    // openai | sarvam | custom_llm | livekit | whatsapp | resend | telegram | msg91
-  slot             String    // primary | secondary
+  provider         String    // google_ai | openrouter | groq | openai | sarvam | custom_llm | livekit | msg91 | fast2sms | resend | telegram
+  slot             String    // primary | secondary | tertiary
   apiKeyEncrypted  String?
   baseUrl          String?
   model            String?
-  metaJson         Json?     // e.g. { phoneNumberId, templateName, sipTrunkId }
+  extraConfigJson  Json?     // e.g. { senderId, dltTemplateId, sipTrunkId, disableReasoning }
   isActive         Boolean   @default(true)
   lastHealthStatus String?   // ok | error | unknown
   lastError        String?
@@ -220,18 +222,22 @@ model UnmappedAdForm {
 // --- Contact (Unique Person) vs. Enquiry (Specific Ad/Project Submission) ---
 
 model Contact {
-  id           String    @id @default(cuid())
-  workspaceId  String
-  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  phoneE164    String
-  name         String?
-  email        String?
-  optedOut     Boolean   @default(false)
-  lastDialedAt DateTime? // 15-min anti-double-dial cooldown
+  id                String    @id @default(cuid())
+  workspaceId       String
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  phoneE164         String
+  name              String?
+  email             String?
+  optedOut          Boolean   @default(false)
+  optOutAt          DateTime?
+  lastDialedAt      DateTime? // 15-min anti-double-dial cooldown
+  consentSource     String?   // meta_lead_ad | google_ads | website | manual
+  metaFormId        String?
+  consentCapturedAt DateTime?
 
-  enquiries    Enquiry[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  enquiries         Enquiry[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@unique([workspaceId, phoneE164])
 }
@@ -256,7 +262,8 @@ model Enquiry {
   visitSlot       String?
   status          String         @default("NEW") // NEW | QUALIFIED | VISIT_BOOKED | NOT_INTERESTED
   score           Int            @default(0)
-  heat            String         @default("COLD") // HOT | WARM | COLD
+  tier            String         @default("COLD") // HOT | WARM | COLD
+  heat            String         @default("COLD") // Legacy alias kept in sync with tier
   brochureSent    Boolean        @default(false)
   notes           String?
   createdAt       DateTime       @default(now())

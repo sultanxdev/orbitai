@@ -9,6 +9,7 @@ import {
   ServerOptions,
   voice,
 } from "@livekit/agents";
+import OpenAI from "openai";
 import * as openai from "@livekit/agents-plugin-openai";
 import * as sarvam from "@livekit/agents-plugin-sarvam";
 import * as silero from "@livekit/agents-plugin-silero";
@@ -20,7 +21,15 @@ import { prisma } from "../lib/db/prisma";
 import { calculateBilledMinutes } from "../lib/domain/time-guard";
 import { sendHotLeadAlertEmail } from "../lib/email/resend";
 import { sendTelegramAlert } from "../lib/notifications/telegram";
+import { logger } from "../lib/observability/logger";
 import { decryptSecret } from "../lib/security/crypto";
+import {
+  buildLlmCandidateChain,
+  buildVoiceNoReasoningBody,
+  classifyFailoverError,
+  recordCredentialHealth,
+  selectHealthySarvamKey,
+} from "../lib/voice/failover";
 import { startCallRecording, stopCallRecording } from "../lib/voice/recording";
 import {
   buildHinglishPrompt,
@@ -33,76 +42,132 @@ import { createAgentTools, createScopedAgentTools, type SessionState } from "./t
 const DEFAULT_MAX_CALL_DURATION_MS = 180_000;
 
 /**
- * Multi-provider + multi-key LLM failover chain:
- * custom_llm -> openai (primary -> secondary) -> sarvam-105b (primary -> secondary)
+ * Builds an OpenAI-compatible client that strips thinking/reasoning tokens on live
+ * voice calls (`reasoning_effort: "none"` and OpenRouter `reasoning: { enabled: false }`),
+ * classifies HTTP 401/403/429/timeout failures, updates ProviderCredential health,
+ * and fires a Telegram alert when failing over.
  */
-function createFailoverLlm(keys?: ResolvedWorkspaceKeys): llm.LLM {
-  const providers: llm.LLM[] = [];
-  const configuredModel = process.env.LLM_MODEL?.trim();
-  const envBaseUrl = process.env.LLM_BASE_URL?.trim();
+function createVoiceLlmClient(params: {
+  credentialId?: string;
+  provider: string;
+  slot: string;
+  apiKey: string;
+  baseURL: string;
+  model: string;
+  useOpenRouterReasoningObject: boolean;
+  alertTelegramChatId?: string | null;
+  telegramBotToken?: string | null;
+}): OpenAI {
+  const healthTrackingFetch: typeof fetch = async (input, init) => {
+    let nextInit = init;
+    if (init?.body && typeof init.body === "string") {
+      try {
+        const parsed = JSON.parse(init.body) as Record<string, unknown>;
+        const patched = buildVoiceNoReasoningBody(parsed, {
+          useOpenRouterReasoningObject: params.useOpenRouterReasoningObject,
+        });
+        nextInit = { ...init, body: JSON.stringify(patched) };
+      } catch {
+        // Leave non-JSON bodies unchanged
+      }
+    }
 
-  const customBaseUrl = keys?.customLlm.baseUrl || envBaseUrl;
-  const customKey = keys?.customLlm.primary;
-  if (customBaseUrl && customKey) {
-    providers.push(
-      new openai.LLM({
-        model: keys?.customLlm.model || configuredModel || "sarvam-105b",
-        apiKey: customKey,
-        baseURL: customBaseUrl,
-        temperature: 0.3,
-      })
-    );
-  }
+    try {
+      const response = await fetch(input, nextInit);
+      if (response.ok) {
+        void recordCredentialHealth({ credentialId: params.credentialId, status: "ok" });
+      } else if ([401, 403, 429, 500, 502, 503, 504].includes(response.status)) {
+        const errMsg = `HTTP ${response.status}`;
+        void recordCredentialHealth({
+          credentialId: params.credentialId,
+          status: "error",
+          error: errMsg,
+        });
+        void sendTelegramAlert(
+          `LLM failover triggered: ${params.provider} (${params.slot}, ${params.model}) returned ${errMsg}. Falling back to next configured slot.`,
+          { chatId: params.alertTelegramChatId, botToken: params.telegramBotToken }
+        );
+      }
+      return response;
+    } catch (err) {
+      const info = classifyFailoverError(err);
+      if (info.failoverEligible) {
+        void recordCredentialHealth({
+          credentialId: params.credentialId,
+          status: "error",
+          error: info.reason,
+        });
+        void sendTelegramAlert(
+          `LLM failover triggered: ${params.provider} (${params.slot}, ${params.model}) failed (${info.reason}). Falling back to next configured slot.`,
+          { chatId: params.alertTelegramChatId, botToken: params.telegramBotToken }
+        );
+      }
+      throw err;
+    }
+  };
 
-  const openAiKeys = [
-    keys?.openai.primary || process.env.OPENAI_API_KEY?.trim(),
-    keys?.openai.secondary,
-  ].filter((k): k is string => Boolean(k));
+  return new OpenAI({
+    apiKey: params.apiKey,
+    baseURL: params.baseURL,
+    fetch: healthTrackingFetch,
+    maxRetries: 0,
+  });
+}
 
-  for (const key of new Set(openAiKeys)) {
-    providers.push(
-      new openai.LLM({
-        model: keys?.openai.model || configuredModel || "gpt-4o-mini",
-        apiKey: key,
-        baseURL: keys?.openai.baseUrl,
-        temperature: 0.3,
-      })
-    );
-  }
+/**
+ * Multi-provider + multi-key (primary -> secondary -> tertiary) LLM failover chain
+ * across Google AI Studio, OpenRouter, Groq, OpenAI, Custom LLM, and Sarvam AI.
+ */
+function createFailoverLlm(
+  keys?: ResolvedWorkspaceKeys,
+  alertOptions?: { chatId?: string | null; botToken?: string | null }
+): llm.LLM {
+  const candidates = buildLlmCandidateChain(keys);
+  const providers: llm.LLM[] = candidates.map((c) => {
+    const client = createVoiceLlmClient({
+      credentialId: c.credentialId,
+      provider: c.provider,
+      slot: c.slot,
+      apiKey: c.apiKey,
+      baseURL: c.baseUrl,
+      model: c.model,
+      useOpenRouterReasoningObject: c.useOpenRouterReasoningObject,
+      alertTelegramChatId: alertOptions?.chatId,
+      telegramBotToken: alertOptions?.botToken,
+    });
 
-  const sarvamKeys = [
-    keys?.sarvam.primary || process.env.SARVAM_API_KEY?.trim(),
-    keys?.sarvam.secondary,
-  ].filter((k): k is string => Boolean(k));
-
-  for (const key of new Set(sarvamKeys)) {
-    if (customBaseUrl === "https://api.sarvam.ai/v1" && key === customKey) continue;
-    providers.push(
-      new openai.LLM({
-        model: "sarvam-105b",
-        apiKey: key,
-        baseURL: "https://api.sarvam.ai/v1",
-        temperature: 0.3,
-      })
-    );
-  }
+    return new openai.LLM({
+      model: c.model,
+      apiKey: c.apiKey,
+      baseURL: c.baseUrl,
+      client,
+      temperature: 0.3,
+      reasoningEffort: "none",
+    });
+  });
 
   if (providers.length === 0) {
     return new openai.LLM({
-      model: configuredModel || "sarvam-105b",
+      model: process.env.LLM_MODEL?.trim() || "sarvam-105b",
       apiKey: process.env.SARVAM_API_KEY?.trim(),
       baseURL: "https://api.sarvam.ai/v1",
       temperature: 0.3,
+      reasoningEffort: "none",
     });
   }
 
   if (providers.length === 1) return providers[0];
 
+  logger.info("Initialized LLM failover chain", {
+    count: candidates.length,
+    chain: candidates.map((c) => `${c.provider}:${c.slot}:${c.model}`).join(" -> "),
+  });
+
   return new llm.FallbackAdapter({
     llms: providers,
     attemptTimeout: 8.0,
     maxRetryPerLLM: 1,
-    retryInterval: 0.5,
+    retryInterval: 0.4,
   });
 }
 
@@ -160,12 +225,19 @@ export default defineAgent({
         projectId: rawMeta.projectId,
         adFormMappingId: rawMeta.adFormMappingId,
         enquiryId: rawMeta.enquiryId,
+        expectedConfigVersion: rawMeta.configVersion,
       });
 
       if (runtime.workspace.isDialingPaused && rawMeta.mode === "sip") {
         ctx.shutdown("Workspace dialing paused by kill switch");
         return;
       }
+
+      const sarvamSelection = await selectHealthySarvamKey({
+        keys: runtime.keys,
+        alertTelegramChatId: runtime.alertTelegramChatId,
+        telegramBotToken: runtime.keys.telegram.primary,
+      });
 
       const state: SessionState = {
         enquiryId: runtime.enquiry.id,
@@ -192,7 +264,8 @@ export default defineAgent({
         brochureSent: runtime.enquiry.brochureSent,
       };
 
-      const sarvamApiKey = runtime.keys.sarvam.primary || process.env.SARVAM_API_KEY?.trim();
+      const sarvamApiKey =
+        sarvamSelection.apiKey || process.env.SARVAM_API_KEY?.trim();
       const sttPrompt = `${runtime.project.name}, ${runtime.project.location}, ${runtime.project.bhkConfigs.join(", ")}, RERA, Lakh, Crore`;
 
       const agent = new voice.Agent({
@@ -222,7 +295,10 @@ export default defineAgent({
           mode: runtime.effectiveLanguage === "english" ? "transcribe" : "codemix",
           prompt: sttPrompt,
         }),
-        llm: createFailoverLlm(runtime.keys),
+        llm: createFailoverLlm(runtime.keys, {
+          chatId: runtime.alertTelegramChatId,
+          botToken: runtime.keys.telegram.primary,
+        }),
         tts: new sarvam.TTS({
           apiKey: sarvamApiKey,
           model: "bulbul:v3",
