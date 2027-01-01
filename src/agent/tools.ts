@@ -16,6 +16,7 @@ import { prisma } from "../lib/db/prisma";
 import { scoreLead } from "../lib/domain/lead-scoring";
 import { buildPropertyKitUrl } from "../lib/notifications/property-kit-token";
 import { deliverPropertyKit } from "../lib/notifications/router";
+import { searchProjectKnowledge } from "../lib/rag/search";
 import type { CallMetadata } from "./prompt";
 
 export interface SessionState {
@@ -191,6 +192,24 @@ export function createScopedAgentTools(params: {
           await persistEnquiryState();
           return { saved: true, status: state.status, score: state.score, heat: state.heat };
         }),
+    }),
+
+    search_knowledge_base: llm.tool({
+      description:
+        "Search this project's verified brochure, RERA, payment-plan, and FAQ knowledge base (strictly isolated to the current project).",
+      parameters: z.object({
+        query: z.string().min(2).max(200).describe("Buyer question keywords, e.g. possession date, clubhouse, payment plan"),
+      }),
+      execute: (args) =>
+        runLogged("search_knowledge_base", args, () =>
+          searchProjectKnowledge({
+            projectId: project.id,
+            knowledgeVersion: project.knowledgeVersion,
+            query: args.query,
+            keys,
+            limit: 3,
+          })
+        ),
     }),
 
     search_properties: llm.tool({

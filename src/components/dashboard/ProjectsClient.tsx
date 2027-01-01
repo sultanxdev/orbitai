@@ -1,7 +1,28 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertTriangle, Building2, Plus, Star, Trash2, Webhook } from "lucide-react";
+import {
+  AlertTriangle,
+  BookOpen,
+  Building2,
+  CheckCircle2,
+  Plus,
+  Star,
+  Trash2,
+  Upload,
+  Webhook,
+} from "lucide-react";
+
+interface KnowledgeDocItem {
+  id: string;
+  filename: string;
+  mimeType: string;
+  status: string;
+  usedVisionOcr: boolean;
+  extractedTextPreview: string | null;
+  chunkCount: number;
+  errorMessage: string | null;
+}
 
 interface AdFormItem {
   id: string;
@@ -64,6 +85,83 @@ export function ProjectsClient() {
     openingHook: "",
   });
   const [notice, setNotice] = useState<string | null>(null);
+  const [kbProjectId, setKbProjectId] = useState<string | null>(null);
+  const [kbDocs, setKbDocs] = useState<KnowledgeDocItem[]>([]);
+  const [kbStorageUrl, setKbStorageUrl] = useState("");
+  const [kbFilename, setKbFilename] = useState("");
+  const [previewEdits, setPreviewEdits] = useState<Record<string, string>>({});
+
+  const loadKnowledgeDocs = useCallback(async (projectId: string) => {
+    const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/knowledge`);
+    if (!res.ok) return;
+    const json = await res.json();
+    setKbDocs(json.documents || []);
+  }, []);
+
+  const uploadKnowledgeFile = async (projectId: string, file: File) => {
+    const buf = await file.arrayBuffer();
+    const b64 = btoa(
+      new Uint8Array(buf).reduce((acc, byte) => acc + String.fromCharCode(byte), "")
+    );
+    const dataUrl = `data:${file.type || "application/pdf"};base64,${b64}`;
+    const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/knowledge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: file.name,
+        mimeType: file.type || "application/pdf",
+        storageUrl: dataUrl,
+      }),
+    });
+    if (res.ok) {
+      setNotice(`Uploaded "${file.name}" — worker will extract text preview shortly.`);
+      await loadKnowledgeDocs(projectId);
+    }
+  };
+
+  const submitKnowledgeUrl = async (projectId: string) => {
+    if (!kbFilename.trim() || !kbStorageUrl.trim()) return;
+    const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/knowledge`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: kbFilename.trim(),
+        mimeType: kbFilename.toLowerCase().endsWith(".md") ? "text/markdown" : "application/pdf",
+        storageUrl: kbStorageUrl.trim(),
+      }),
+    });
+    if (res.ok) {
+      setKbFilename("");
+      setKbStorageUrl("");
+      setNotice("Knowledge document queued for extraction on the Node.js worker.");
+      await loadKnowledgeDocs(projectId);
+    }
+  };
+
+  const approveAndIndexDoc = async (projectId: string, doc: KnowledgeDocItem) => {
+    const text = (previewEdits[doc.id] ?? doc.extractedTextPreview ?? "").trim();
+    if (text.length < 10) return;
+    const res = await fetch(
+      `/api/projects/${encodeURIComponent(projectId)}/knowledge/${encodeURIComponent(doc.id)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approvedText: text, action: "approve_and_index" }),
+      }
+    );
+    if (res.ok) {
+      setNotice(`"${doc.filename}" approved and queued for chunking + pgvector indexing.`);
+      await loadKnowledgeDocs(projectId);
+    }
+  };
+
+  const deleteKnowledgeDoc = async (projectId: string, docId: string) => {
+    await fetch(
+      `/api/projects/${encodeURIComponent(projectId)}/knowledge/${encodeURIComponent(docId)}`,
+      { method: "DELETE" }
+    );
+    await loadKnowledgeDocs(projectId);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -395,17 +493,149 @@ export function ProjectsClient() {
                   {p.languageOverride ? ` · Voice lang: ${p.languageOverride}` : ""}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setFormTargetProjectId(p.id);
-                  setAdFormDraft({ metaPageId: "", metaFormId: "", campaignName: "", openingHook: "" });
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-500/20"
-              >
-                <Webhook className="h-3.5 w-3.5" /> Add Ad Form
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (kbProjectId === p.id) {
+                      setKbProjectId(null);
+                    } else {
+                      setKbProjectId(p.id);
+                      void loadKnowledgeDocs(p.id);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20"
+                >
+                  <BookOpen className="h-3.5 w-3.5" /> Knowledge Base
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormTargetProjectId(p.id);
+                    setAdFormDraft({ metaPageId: "", metaFormId: "", campaignName: "", openingHook: "" });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-500/20"
+                >
+                  <Webhook className="h-3.5 w-3.5" /> Add Ad Form
+                </button>
+              </div>
             </div>
+
+            {kbProjectId === p.id && (
+              <div className="mt-4 space-y-4 rounded-xl border border-emerald-500/20 bg-[#06090f]/80 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-semibold text-emerald-300">
+                      Project RAG Knowledge Base (pgvector + tsvector)
+                    </h3>
+                    <p className="text-[11px] text-slate-500">
+                      Upload PDF/MD/TXT brochures. Node worker extracts text (with Vision-OCR fallback) and pauses at EXTRACTED_PREVIEW for your approval before indexing.
+                    </p>
+                  </div>
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400">
+                    <Upload className="h-3.5 w-3.5" /> Upload PDF / MD / TXT
+                    <input
+                      type="file"
+                      accept=".pdf,.md,.txt"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void uploadKnowledgeFile(p.id, file);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
+                  <input
+                    type="text"
+                    placeholder="Filename (e.g. brochure.pdf)"
+                    value={kbFilename}
+                    onChange={(e) => setKbFilename(e.target.value)}
+                    className="saas-input text-xs"
+                  />
+                  <input
+                    type="url"
+                    placeholder="Or paste R2/S3 PDF URL (https://...)"
+                    value={kbStorageUrl}
+                    onChange={(e) => setKbStorageUrl(e.target.value)}
+                    className="saas-input font-mono text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void submitKnowledgeUrl(p.id)}
+                    className="rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-2 text-xs font-medium text-slate-200 hover:bg-white/[0.08]"
+                  >
+                    Add URL
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {kbDocs.length === 0 ? (
+                    <p className="text-xs text-slate-500">No documents uploaded for this project yet.</p>
+                  ) : (
+                    kbDocs.map((doc) => (
+                      <div
+                        key={doc.id}
+                        className="rounded-xl border border-white/[0.06] bg-[#0b1019] p-3.5 text-xs"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-semibold text-white">{doc.filename}</span>
+                            <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                              {doc.status}
+                            </span>
+                            {doc.usedVisionOcr && (
+                              <span className="rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                                Vision-OCR
+                              </span>
+                            )}
+                            {doc.status === "READY" && (
+                              <span className="font-mono text-[10px] text-emerald-300">
+                                {doc.chunkCount} chunks
+                              </span>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void deleteKnowledgeDoc(p.id, doc.id)}
+                            className="text-slate-500 hover:text-rose-400"
+                            aria-label="Delete knowledge document"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+
+                        {doc.errorMessage && (
+                          <p className="mt-2 text-[11px] text-rose-300">{doc.errorMessage}</p>
+                        )}
+
+                        {doc.status === "EXTRACTED_PREVIEW" && (
+                          <div className="mt-3 space-y-2">
+                            <textarea
+                              rows={5}
+                              value={previewEdits[doc.id] ?? doc.extractedTextPreview ?? ""}
+                              onChange={(e) =>
+                                setPreviewEdits({ ...previewEdits, [doc.id]: e.target.value })
+                              }
+                              className="saas-input font-mono text-[11px]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => void approveAndIndexDoc(p.id, doc)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" /> Approve &amp; Index
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
 
             <div className="mt-4 space-y-2 border-t border-white/[0.06] pt-4">
               {p.adForms.length === 0 ? (

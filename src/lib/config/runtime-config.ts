@@ -85,6 +85,7 @@ export interface CallRuntimeConfig {
     name: string;
     slug: string;
     isDefaultFallback: boolean;
+    knowledgeVersion: number;
     location: string;
     reraId: string | null;
     minPriceLakhs: number | null;
@@ -526,6 +527,7 @@ export async function loadCallRuntimeConfig(params: {
       name: project.name,
       slug: project.slug,
       isDefaultFallback: project.isDefaultFallback,
+      knowledgeVersion: project.knowledgeVersion,
       location: project.location,
       reraId: project.reraId,
       minPriceLakhs: project.minPriceLakhs,
