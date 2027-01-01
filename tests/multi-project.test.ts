@@ -93,7 +93,9 @@ test("isScopedDispatchMetadata validates ID-only dispatch payload", () => {
   assert.equal(isScopedDispatchMetadata({ leadName: "Aarav" }), false);
 });
 
-test("isSignupEnabled defaults closed in production and obeys ALLOW_SIGNUP", () => {
+test("isSignupEnabled defaults false everywhere and obeys ALLOW_SIGNUP=true", () => {
+  assert.equal(isSignupEnabled({}), false);
+  assert.equal(isSignupEnabled({ NODE_ENV: "development" }), false);
   assert.equal(isSignupEnabled({ NODE_ENV: "production" }), false);
   assert.equal(isSignupEnabled({ NODE_ENV: "production", ALLOW_SIGNUP: "true" }), true);
   assert.equal(isSignupEnabled({ NODE_ENV: "development", ALLOW_SIGNUP: "false" }), false);

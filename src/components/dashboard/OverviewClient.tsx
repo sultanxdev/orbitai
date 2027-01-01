@@ -252,8 +252,8 @@ export function OverviewClient() {
         ) : (
           <p className="mt-3 text-sm text-slate-400">
             No active leads yet. Run a live call in{" "}
-            <Link href="/demo" className="font-medium text-emerald-400 hover:underline">
-              /demo
+            <Link href="/dashboard/demo" className="font-medium text-emerald-400 hover:underline">
+              Live Voice Demo
             </Link>{" "}
             or connect your Meta / Google Ads lead webhook.
           </p>

@@ -12,7 +12,9 @@ import {
   LayoutDashboard,
   Layers,
   LogOut,
+  PauseCircle,
   Phone,
+  PlayCircle,
   Settings,
   Users,
 } from "lucide-react";
@@ -35,6 +37,7 @@ function getPageLabel(pathname: string): string {
   if (pathname.startsWith("/dashboard/property")) return "Property Data";
   if (pathname.startsWith("/dashboard/settings")) return "Settings";
   if (pathname.startsWith("/dashboard/billing")) return "Usage & Costs";
+  if (pathname.startsWith("/dashboard/demo")) return "Live Voice Demo";
   return "Dashboard";
 }
 
@@ -80,12 +83,43 @@ export function DashboardShell({
   const pathname = usePathname();
   const router = useRouter();
   const [ist, setIst] = useState<{ open: boolean; label: string } | null>(null);
+  const [dialingPaused, setDialingPaused] = useState<boolean | null>(null);
+  const [togglingDial, setTogglingDial] = useState(false);
 
   useEffect(() => {
     setIst(getIstStatus());
     const id = setInterval(() => setIst(getIstStatus()), 30_000);
     return () => clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const res = await fetch("/api/workspace/dialing");
+        if (!res.ok) return;
+        const json = await res.json();
+        setDialingPaused(Boolean(json.isDialingPaused));
+      } catch {
+        // leave unknown silently
+      }
+    })();
+  }, []);
+
+  const toggleKillSwitch = async () => {
+    if (dialingPaused === null || togglingDial) return;
+    setTogglingDial(true);
+    try {
+      const next = !dialingPaused;
+      const res = await fetch("/api/workspace/dialing", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isDialingPaused: next }),
+      });
+      if (res.ok) setDialingPaused(next);
+    } finally {
+      setTogglingDial(false);
+    }
+  };
 
   const handleLogout = async () => {
     await onSignOut();
@@ -146,7 +180,7 @@ export function DashboardShell({
             Sandbox
           </div>
           <Link
-            href="/demo"
+            href="/dashboard/demo"
             className="flex shrink-0 items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
           >
             <Phone className="h-4 w-4 text-slate-500" />
@@ -186,6 +220,32 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2.5">
+            {dialingPaused !== null && (
+              <button
+                type="button"
+                disabled={togglingDial}
+                onClick={() => void toggleKillSwitch()}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition disabled:opacity-60 ${
+                  dialingPaused
+                    ? "border-rose-500/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
+                    : "border-emerald-500/25 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
+                }`}
+              >
+                {dialingPaused ? (
+                  <>
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Dialing Paused · Resume</span>
+                    <span className="sm:hidden">Paused</span>
+                  </>
+                ) : (
+                  <>
+                    <PauseCircle className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Dialing Active</span>
+                    <span className="sm:hidden">Active</span>
+                  </>
+                )}
+              </button>
+            )}
             {ist && (
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium tabular-nums ${
@@ -202,7 +262,7 @@ export function DashboardShell({
               </span>
             )}
             <Link
-              href="/demo"
+              href="/dashboard/demo"
               className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/[0.2] hover:bg-white/[0.06] sm:inline-flex"
             >
               <Phone className="h-3.5 w-3.5 text-emerald-400" />
@@ -210,6 +270,12 @@ export function DashboardShell({
             </Link>
           </div>
         </header>
+
+        {dialingPaused && (
+          <div className="border-b border-rose-500/30 bg-rose-950/50 px-4 py-2 text-center text-xs text-rose-100 sm:px-8">
+            Global outbound kill switch is <strong>PAUSED</strong>. Incoming leads are still saved safely, but no outbound SIP calls will be placed until resumed.
+          </div>
+        )}
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-7 sm:px-8">{children}</main>
       </div>

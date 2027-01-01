@@ -2,29 +2,29 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Send } from "lucide-react";
 
 export function RequestAccessForm() {
   const [form, setForm] = useState({
     name: "",
-    email: "",
     phone: "",
-    company: "",
+    email: "",
+    companyName: "",
     city: "",
-    monthlyLeads: "100–500 / month",
-    message: "",
-    website: "", // honeypot
+    monthlyLeadVolume: "100–500 / month",
+    notes: "",
+    website: "", // hidden honeypot field
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ whatsappUrl: string | null } | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/request-access", {
+      const res = await fetch("/api/access-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -35,7 +35,7 @@ export function RequestAccessForm() {
         setSubmitting(false);
         return;
       }
-      setDone({ whatsappUrl: json.whatsappUrl ?? null });
+      setSubmitted(true);
     } catch {
       setError("Network error. Please try again.");
     } finally {
@@ -43,7 +43,7 @@ export function RequestAccessForm() {
     }
   };
 
-  if (done) {
+  if (submitted) {
     return (
       <div className="rounded-3xl border border-[#E5E3DB] bg-white p-8 text-center shadow-[0_24px_60px_-32px_rgba(32,35,16,0.16)] sm:p-10">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#FCE9DF] text-[#F45B2A]">
@@ -53,21 +53,10 @@ export function RequestAccessForm() {
           Request Received
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#73756D]">
-          Thank you, {form.name}. Your enquiry has been sent directly to Sultan Alam. We&apos;ll reach out to discuss a custom OrbitAI setup for {form.company}.
+          Thank you, {form.name}. Your enquiry for <strong>{form.companyName}</strong> has been delivered directly to Sultan Alam via Telegram &amp; email. We will reach out shortly to set up a private demo.
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          {done.whatsappUrl && (
-            <a
-              href={done.whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-95"
-            >
-              <MessageCircle className="h-4 w-4" />
-              Message on WhatsApp
-            </a>
-          )}
+        <div className="mt-6 flex justify-center">
           <Link
             href="/"
             className="inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-[#F7F6F2] px-6 py-2.5 text-sm font-semibold text-[#202310] transition hover:border-[#202310]/30"
@@ -98,7 +87,7 @@ export function RequestAccessForm() {
           />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-[#202310]">Phone / WhatsApp *</span>
+          <span className="text-xs font-medium text-[#202310]">Phone number *</span>
           <input
             type="tel"
             required
@@ -124,8 +113,8 @@ export function RequestAccessForm() {
           <input
             type="text"
             required
-            value={form.company}
-            onChange={(e) => setForm({ ...form, company: e.target.value })}
+            value={form.companyName}
+            onChange={(e) => setForm({ ...form, companyName: e.target.value })}
             placeholder="Skyline Properties"
             className="orbit-input mt-1.5"
           />
@@ -143,8 +132,8 @@ export function RequestAccessForm() {
         <label className="block">
           <span className="text-xs font-medium text-[#202310]">Monthly Meta/Google leads</span>
           <select
-            value={form.monthlyLeads}
-            onChange={(e) => setForm({ ...form, monthlyLeads: e.target.value })}
+            value={form.monthlyLeadVolume}
+            onChange={(e) => setForm({ ...form, monthlyLeadVolume: e.target.value })}
             className="orbit-input mt-1.5"
           >
             <option value="Under 100 / month">Under 100 / month</option>
@@ -157,8 +146,8 @@ export function RequestAccessForm() {
           <span className="text-xs font-medium text-[#202310]">Projects / requirement</span>
           <textarea
             rows={3}
-            value={form.message}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
+            value={form.notes}
+            onChange={(e) => setForm({ ...form, notes: e.target.value })}
             placeholder="Tell us about your active projects, ad campaigns, or preferred languages (Hinglish / Hindi / English)..."
             className="orbit-input mt-1.5"
           />
