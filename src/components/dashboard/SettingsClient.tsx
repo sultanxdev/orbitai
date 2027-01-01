@@ -178,6 +178,14 @@ export function SettingsClient() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    if (workspace?.accentColor && /^#[0-9a-fA-F]{6}$/.test(workspace.accentColor)) {
+      const shell = document.querySelector<HTMLElement>("[data-orbit-shell]");
+      if (shell) shell.style.setProperty("--orbit-accent", workspace.accentColor);
+      document.documentElement.style.setProperty("--orbit-accent", workspace.accentColor);
+    }
+  }, [workspace?.accentColor]);
+
   const getCred = (role: AiRole, slot: AiSlot) =>
     creds.find((c) => c.role === role && c.slot === slot);
 
@@ -435,10 +443,10 @@ export function SettingsClient() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id as TabKey)}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+            className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
               tab === t.id
-                ? "border border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
-                : "border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                ? "accent-border accent-bg-soft accent-text"
+                : "border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-white"
             }`}
           >
             <t.icon className="h-3.5 w-3.5" />
@@ -528,6 +536,44 @@ export function SettingsClient() {
               <Field label="Admin Telegram Chat ID" value={workspace.ownerTelegramChatId ?? ""} onChange={(v) => setWorkspace({ ...workspace, ownerTelegramChatId: v })} />
               <Field label="Owner Alert Email" value={workspace.ownerAlertEmail ?? ""} onChange={(v) => setWorkspace({ ...workspace, ownerAlertEmail: v })} />
             </div>
+
+            <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#06090f]/80 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Live Theme Preview
+                </span>
+                <span className="font-mono text-[10px] text-slate-500">
+                  {workspace.accentColor}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <span
+                  className="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold"
+                  style={{
+                    borderColor: `${workspace.accentColor}55`,
+                    backgroundColor: `${workspace.accentColor}20`,
+                    color: workspace.accentColor,
+                  }}
+                >
+                  {workspace.name || "OrbitAI"} · Active
+                </span>
+                <span
+                  className="inline-flex items-center rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white"
+                  style={{ backgroundColor: workspace.accentColor || "#F45B2A" }}
+                >
+                  Primary Action
+                </span>
+                <input
+                  readOnly
+                  value="Focused input preview"
+                  className="max-w-[200px] rounded-lg bg-[#0b1019] px-3 py-1.5 text-xs text-slate-200 outline-none"
+                  style={{
+                    border: `1px solid ${workspace.accentColor || "#F45B2A"}`,
+                    boxShadow: `0 0 0 3px ${workspace.accentColor || "#F45B2A"}28`,
+                  }}
+                />
+              </div>
+            </div>
           </section>
         </div>
       )}
@@ -535,6 +581,27 @@ export function SettingsClient() {
       {/* Tab 2: Unified Role + Slot API Keys & Failover */}
       {tab === "keys" && (
         <div className="space-y-5">
+          <div className="saas-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-xs">
+            <div className="font-semibold text-white">Runtime Failover Order</div>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <span className="accent-border accent-bg-soft accent-text rounded-md border px-2 py-0.5 font-semibold">
+                PRIMARY
+              </span>
+              <span className="text-slate-500">→</span>
+              <span className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-sky-300">
+                SECONDARY
+              </span>
+              <span className="text-slate-500">→</span>
+              <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-amber-300">
+                TERTIARY
+              </span>
+              <span className="text-slate-500">→</span>
+              <span className="rounded-md border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-slate-400">
+                .env fallback
+              </span>
+            </div>
+          </div>
+
           {embeddingModelChanged && (
             <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-950/35 px-4 py-3 text-xs text-amber-200">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />

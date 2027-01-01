@@ -23,12 +23,14 @@ export default async function DashboardLayout({
 
   const workspace = await ensureDefaultWorkspace().catch(() => null);
   const accentColor = workspace?.accentColor || "#F45B2A";
+  const workspaceName = workspace?.name || "OrbitAI";
 
   return (
-    <div style={{ "--orbit-accent": accentColor } as React.CSSProperties}>
+    <div data-orbit-shell style={{ "--orbit-accent": accentColor } as React.CSSProperties}>
       <DashboardLayoutClient
         userEmail={session.user.email}
         userName={session.user.name || "Owner"}
+        workspaceName={workspaceName}
       >
         {children}
       </DashboardLayoutClient>

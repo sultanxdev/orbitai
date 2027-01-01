@@ -3,16 +3,21 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarCheck,
   Clock,
+  Cpu,
   Crown,
   Flame,
+  Inbox,
   IndianRupee,
   PhoneCall,
   RefreshCw,
+  ShieldCheck,
   Timer,
   TrendingUp,
+  Webhook,
 } from "lucide-react";
 
 interface CallSummary {
@@ -52,8 +57,32 @@ interface DashboardPayload {
   leads: LeadItem[];
 }
 
+interface SystemStatusPayload {
+  workspace: {
+    name: string;
+    accentColor: string;
+    isDialingPaused: boolean;
+    maxDailyCalls: number;
+    configVersion: number;
+  };
+  counts: {
+    pendingWebhooks: number;
+    failedWebhooks: number;
+    queuedCalls: number;
+    unmappedForms: number;
+    newAccessRequests: number;
+    activeProjects: number;
+    readyDocs: number;
+  };
+  aiStack: {
+    voiceChain: string[];
+    embedding: string;
+  };
+}
+
 export function OverviewClient() {
   const [data, setData] = useState<DashboardPayload | null>(null);
+  const [sys, setSys] = useState<SystemStatusPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,9 +90,13 @@ export function OverviewClient() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/leads");
-      if (!res.ok) throw new Error("Could not load dashboard analytics");
-      setData(await res.json());
+      const [leadsRes, sysRes] = await Promise.all([
+        fetch("/api/leads"),
+        fetch("/api/dashboard/system-status"),
+      ]);
+      if (!leadsRes.ok) throw new Error("Could not load dashboard analytics");
+      setData(await leadsRes.json());
+      if (sysRes.ok) setSys(await sysRes.json());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Load failed");
     } finally {
@@ -106,6 +139,105 @@ export function OverviewClient() {
       {error && (
         <div className="rounded-xl border border-rose-500/35 bg-rose-950/40 px-4 py-3 text-sm text-rose-200">
           {error}
+        </div>
+      )}
+
+      {/* System Health Strip */}
+      {sys && (
+        <div className="saas-card grid gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="rounded-xl border border-white/[0.06] bg-[#06090f]/75 p-3">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <ShieldCheck className="h-3.5 w-3.5" /> Dialing
+            </div>
+            <div
+              className={`mt-1 text-xs font-semibold ${
+                sys.workspace.isDialingPaused ? "text-rose-300" : "text-emerald-300"
+              }`}
+            >
+              {sys.workspace.isDialingPaused ? "PAUSED" : "Active"} · {sys.workspace.maxDailyCalls}/day
+            </div>
+            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
+              config v{sys.workspace.configVersion}
+            </div>
+          </div>
+
+          <Link
+            href="/dashboard/settings"
+            className="rounded-xl border border-white/[0.06] bg-[#06090f]/75 p-3 transition hover:border-white/[0.14]"
+          >
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <Webhook className="h-3.5 w-3.5" /> Webhooks &amp; Queue
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white tabular-nums">
+              {sys.counts.pendingWebhooks} pending · {sys.counts.queuedCalls} calls
+            </div>
+            <div
+              className={`mt-0.5 text-[10px] ${
+                sys.counts.failedWebhooks > 0 ? "font-semibold text-rose-300" : "text-slate-500"
+              }`}
+            >
+              {sys.counts.failedWebhooks > 0
+                ? `${sys.counts.failedWebhooks} failed webhook${sys.counts.failedWebhooks === 1 ? "" : "s"}`
+                : "No failed webhooks"}
+            </div>
+          </Link>
+
+          <Link
+            href="/dashboard/projects"
+            className={`rounded-xl border p-3 transition ${
+              sys.counts.unmappedForms > 0
+                ? "border-amber-500/35 bg-amber-950/25 hover:border-amber-500/50"
+                : "border-white/[0.06] bg-[#06090f]/75 hover:border-white/[0.14]"
+            }`}
+          >
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <AlertTriangle className="h-3.5 w-3.5" /> Projects &amp; Forms
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white tabular-nums">
+              {sys.counts.activeProjects} active · {sys.counts.readyDocs} RAG docs
+            </div>
+            <div
+              className={`mt-0.5 text-[10px] ${
+                sys.counts.unmappedForms > 0 ? "font-semibold text-amber-300" : "text-slate-500"
+              }`}
+            >
+              {sys.counts.unmappedForms > 0
+                ? `${sys.counts.unmappedForms} unmapped Meta form${sys.counts.unmappedForms === 1 ? "" : "s"}`
+                : "All forms mapped"}
+            </div>
+          </Link>
+
+          <Link
+            href="/dashboard/requests"
+            className="rounded-xl border border-white/[0.06] bg-[#06090f]/75 p-3 transition hover:border-white/[0.14]"
+          >
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <Inbox className="h-3.5 w-3.5" /> Access Requests
+            </div>
+            <div className="mt-1 text-xs font-semibold text-white tabular-nums">
+              {sys.counts.newAccessRequests} new
+            </div>
+            <div className="mt-0.5 text-[10px] text-slate-500">
+              Private invite inbox
+            </div>
+          </Link>
+
+          <Link
+            href="/dashboard/settings"
+            className="rounded-xl border border-white/[0.06] bg-[#06090f]/75 p-3 transition hover:border-white/[0.14]"
+          >
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+              <Cpu className="h-3.5 w-3.5" /> AI Voice Stack
+            </div>
+            <div className="mt-1 truncate font-mono text-[11px] font-medium text-slate-100">
+              {sys.aiStack.voiceChain.length > 0
+                ? sys.aiStack.voiceChain.join(" → ")
+                : "Unconfigured"}
+            </div>
+            <div className="mt-0.5 truncate font-mono text-[10px] text-slate-500">
+              RAG: {sys.aiStack.embedding}
+            </div>
+          </Link>
         </div>
       )}
 
@@ -166,7 +298,7 @@ export function OverviewClient() {
         <div className="saas-card rounded-2xl p-5">
           <div className="mb-3 flex items-center justify-between text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-              <TrendingUp className="h-3.5 w-3.5 text-emerald-400" />
+              <TrendingUp className="accent-text h-3.5 w-3.5" />
               Lead Conversion Funnel
             </span>
             <span className="text-slate-500 tabular-nums">
@@ -176,7 +308,7 @@ export function OverviewClient() {
           <div className="grid gap-3 sm:grid-cols-3">
             <FunnelBar label="Captured" count={stats.totalLeads} total={stats.totalLeads} barClass="bg-slate-400" />
             <FunnelBar label="Hot Buyers" count={stats.hotLeads} total={stats.totalLeads} barClass="bg-rose-400" />
-            <FunnelBar label="Visits Booked" count={stats.visitsBooked} total={stats.totalLeads} barClass="bg-emerald-400" />
+            <FunnelBar label="Visits Booked" count={stats.visitsBooked} total={stats.totalLeads} barClass="accent-bg" />
           </div>
         </div>
       )}
@@ -252,7 +384,7 @@ export function OverviewClient() {
         ) : (
           <p className="mt-3 text-sm text-slate-400">
             No active leads yet. Run a live call in{" "}
-            <Link href="/dashboard/demo" className="font-medium text-emerald-400 hover:underline">
+            <Link href="/dashboard/demo" className="accent-text font-medium hover:underline">
               Live Voice Demo
             </Link>{" "}
             or connect your Meta / Google Ads lead webhook.
@@ -271,7 +403,7 @@ export function OverviewClient() {
           </div>
           <Link
             href="/dashboard/leads"
-            className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400 transition hover:text-emerald-300"
+            className="accent-text inline-flex items-center gap-1 text-xs font-medium transition hover:brightness-110"
           >
             View all <ArrowRight className="h-3.5 w-3.5" />
           </Link>

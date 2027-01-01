@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Flame, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Lock } from "lucide-react";
 import { OrbitLogo } from "@/components/brand/OrbitLogo";
 import { authClient } from "@/lib/auth/auth-client";
 
@@ -22,164 +22,102 @@ function AuthCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen bg-[#F7F6F2] text-[#202310] selection:bg-[#FCE9DF] selection:text-[#202310] lg:grid-cols-12">
-      {/* Left About & Brand Panel (#202310 Olive — balanced, zero empty dead space) */}
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#202310] p-10 text-[#F7F6F2] lg:col-span-6 lg:flex xl:p-14">
-        {/* Warm orbital dawn glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full opacity-25 blur-[95px]"
-          style={{ background: "radial-gradient(circle, #F45B2A 0%, transparent 70%)" }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full opacity-20 blur-[90px]"
-          style={{ background: "radial-gradient(circle, #F45B2A 0%, transparent 70%)" }}
-        />
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-[#F7F6F2] text-[#202310] selection:bg-[#FCE9DF] selection:text-[#202310]">
+      {/* Subtle architectural dots + warm orange horizon glow */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 editorial-dots opacity-60 [mask-image:radial-gradient(ellipse_65%_65%_at_50%_40%,#000_25%,transparent_100%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[-180px] left-1/2 h-[420px] w-[860px] -translate-x-1/2 rounded-full blur-[48px]"
+        style={{
+          background:
+            "radial-gradient(ellipse at center, rgba(244, 91, 42, 0.20) 0%, rgba(252, 233, 223, 0.45) 45%, rgba(247, 246, 242, 0) 76%)",
+        }}
+      />
 
-        {/* Top Bar */}
-        <div className="relative flex items-center justify-between">
-          <Link href="/" aria-label="OrbitAI home">
-            <OrbitLogo surface="dark" size="md" />
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-[#E5E3DB] transition hover:border-white/30 hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to site
-          </Link>
-        </div>
+      {/* Minimal Top Navigation */}
+      <header className="relative z-10 mx-auto flex w-full max-w-[1120px] items-center justify-between px-5 py-6 sm:px-8">
+        <Link href="/" aria-label="OrbitAI home">
+          <OrbitLogo surface="light" size="md" />
+        </Link>
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DB] bg-white/85 px-4 py-1.5 text-xs font-medium text-[#202310] backdrop-blur-sm transition hover:border-[#202310]/30 hover:bg-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to site
+        </Link>
+      </header>
 
-        {/* Center About OrbitAI Block + 2x2 Key Metrics Grid */}
-        <div className="relative my-auto py-8">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FCE9DF]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
-            About OrbitAI
-          </div>
-
-          <h2 className="mt-4 max-w-lg font-display text-3xl font-extrabold leading-[1.1] tracking-[-0.03em] text-white xl:text-[38px]">
-            A smarter first response to every{" "}
-            <span className="text-[#F45B2A]">property enquiry.</span>
-          </h2>
-          <p className="mt-3.5 max-w-lg text-[14.5px] leading-[1.65] text-[#E5E3DB]/78">
-            OrbitAI is a custom Hinglish AI calling agent built for Indian residential real estate teams. It saves Meta &amp; Google Ads enquiries first, dials automatically in ~30 seconds, scores buyer intent, and sends Digital Property Kits mid-call.
-          </p>
-
-          {/* Compact 2x2 Highlight Grid */}
-          <div className="mt-7 grid grid-cols-2 gap-3">
-            {[
-              { value: "~30s", label: "Auto-callback after form submit" },
-              { value: "09–20:45", label: "IST TRAI calling window" },
-              { value: "HOT / WARM", label: "Deterministic intent scoring" },
-              { value: "₹0 markup", label: "Direct provider API bills" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5"
-              >
-                <div className="font-display text-lg font-extrabold tracking-[-0.02em] text-white">
-                  {stat.value}
-                </div>
-                <div className="mt-0.5 text-[11.5px] text-[#E5E3DB]/65">
-                  {stat.label}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <ul className="mt-6 space-y-2 text-[13px] text-[#F7F6F2]/85">
-            {[
-              "Grounded strictly in verified property facts from your dashboard",
-              "Mid-call failover: gpt-4o-mini → sarvam-105b",
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-2.5">
-                <span className="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#F45B2A]/20 text-[#F45B2A]">
-                  <Check className="h-3 w-3" strokeWidth={2.5} />
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Bottom Compact Sample Lead Snapshot */}
-        <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.05] px-5 py-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[9.5px] uppercase tracking-wider text-[#E5E3DB]/60">
-                Sample Lead
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F45B2A] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-white tabular-nums">
-                <Flame className="h-2.5 w-2.5" /> HOT · 95
-              </span>
-            </div>
-            <div className="mt-1 font-display text-sm font-semibold text-white">
-              Aarav Mehta{" "}
-              <span className="font-mono text-[11.5px] font-normal text-[#E5E3DB]/65">
-                · 3 BHK · ₹1.2 Cr
-              </span>
-            </div>
-          </div>
-          <div className="text-right font-mono text-[11px] font-medium text-[#FCE9DF]">
-            Visit: Sat 4:00 PM
-          </div>
-        </div>
-      </aside>
-
-      {/* Right Form Column (#F7F6F2 warm paper + subtle dots + soft orange horizon glow) */}
-      <main className="relative flex flex-col items-center justify-center overflow-hidden px-5 py-12 sm:px-8 lg:col-span-6">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 editorial-dots [mask-image:radial-gradient(ellipse_70%_70%_at_50%_45%,#000_25%,transparent_100%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute bottom-[-160px] left-1/2 h-[380px] w-[760px] -translate-x-1/2 rounded-full blur-[40px]"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(244, 91, 42, 0.24) 0%, rgba(252, 233, 223, 0.42) 45%, rgba(247, 246, 242, 0) 75%)",
-          }}
-        />
-
-        <div className="relative z-10 w-full max-w-[440px]">
-          <div className="mb-6 flex items-center justify-between lg:hidden">
-            <Link href="/" aria-label="OrbitAI home">
-              <OrbitLogo surface="light" size="md" />
-            </Link>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[#73756D] transition hover:text-[#202310]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Home
-            </Link>
-          </div>
-
-          <div className="rounded-3xl border border-[#E5E3DB] bg-white p-7 shadow-[0_24px_60px_-32px_rgba(32,35,16,0.16)] sm:p-9">
-            <h1 className="font-display text-[26px] font-extrabold tracking-[-0.03em] text-[#202310]">
+      {/* Centered Auth Card */}
+      <main className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-16 pt-4 sm:px-8">
+        <div className="w-full max-w-[420px]">
+          <div className="rounded-3xl border border-[#E5E3DB] bg-white p-7 shadow-[0_28px_70px_-34px_rgba(32,35,16,0.18)] sm:p-9">
+            <h1 className="font-display text-[25px] font-extrabold tracking-[-0.03em] text-[#202310]">
               {title}
             </h1>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-[#73756D]">{subtitle}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-[#73756D]">
+              {subtitle}
+            </p>
             <div className="mt-6">{children}</div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 px-1 font-mono text-[10px] uppercase tracking-[0.08em] text-[#73756D]">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 px-2 text-[11px] text-[#73756D]">
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#F45B2A]" />
-              Better Auth · Encrypted
+              <Lock className="h-3 w-3 text-[#202310]/60" />
+              Encrypted session
             </span>
-            <span className="flex items-center gap-3">
+            <div className="flex items-center gap-4">
               <Link href="/privacy" className="transition hover:text-[#202310]">
                 Privacy
               </Link>
               <Link href="/terms" className="transition hover:text-[#202310]">
                 Terms
               </Link>
-            </span>
+            </div>
           </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+function PasswordInput({
+  value,
+  onChange,
+  placeholder = "••••••••",
+  minLength,
+  required = true,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  placeholder?: string;
+  minLength?: number;
+  required?: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="relative mt-1.5">
+      <input
+        type={visible ? "text" : "password"}
+        required={required}
+        minLength={minLength}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="orbit-input pr-10"
+        placeholder={placeholder}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        aria-label={visible ? "Hide password" : "Show password"}
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#73756D] transition hover:text-[#202310]"
+      >
+        {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
     </div>
   );
 }
@@ -273,7 +211,10 @@ export function LoginForm({
   };
 
   return (
-    <AuthCard title="Welcome back" subtitle="Sign in to manage your Hinglish voice agent and leads.">
+    <AuthCard
+      title="Sign in to OrbitAI"
+      subtitle="Access your organization's workspace and leads."
+    >
       <SocialButtons providers={socialProviders} />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -286,40 +227,40 @@ export function LoginForm({
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="orbit-input mt-1.5"
-            placeholder="owner@company.com"
+            placeholder="name@company.com"
           />
         </div>
         <div>
           <div className="flex items-center justify-between">
             <label className="text-xs font-medium text-[#202310]">Password</label>
-            <Link href="/forgot-password" className="text-xs font-medium text-[#F45B2A] hover:underline">
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-[#F45B2A] hover:underline"
+            >
               Forgot password?
             </Link>
           </div>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="orbit-input mt-1.5"
-            placeholder="••••••••"
-          />
+          <PasswordInput value={password} onChange={setPassword} />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
+          className="mt-1 w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
         >
           {loading ? "Signing in..." : "Sign In"}
         </button>
       </form>
-      <p className="mt-6 text-center text-xs text-[#73756D]">
-        Interested in a custom setup?{" "}
-        <Link href="/request-access" className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]">
-          Request access
+      <p className="mt-6 border-t border-[#E5E3DB] pt-5 text-center text-xs text-[#73756D]">
+        New to OrbitAI?{" "}
+        <Link
+          href="/request-access"
+          className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]"
+        >
+          Request a demo
         </Link>
       </p>
     </AuthCard>
@@ -358,10 +299,10 @@ export function SignupForm({
   };
 
   return (
-    <AuthCard title="Accept invite" subtitle="Invite-only access. Sign up with your pre-approved email address.">
-      <div className="mb-4 rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-[#73756D]">
-        Only emails invited by the workspace owner can create an account.
-      </div>
+    <AuthCard
+      title="Accept invite"
+      subtitle="Create your account using your invited work email."
+    >
       <SocialButtons providers={socialProviders} />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -374,10 +315,11 @@ export function SignupForm({
           <input
             type="text"
             required
+            autoComplete="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             className="orbit-input mt-1.5"
-            placeholder="Sultan Alam"
+            placeholder="Rohan Sharma"
           />
         </div>
         <div>
@@ -385,35 +327,33 @@ export function SignupForm({
           <input
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="orbit-input mt-1.5"
-            placeholder="owner@company.com"
+            placeholder="name@company.com"
           />
         </div>
         <div>
-          <label className="text-xs font-medium text-[#202310]">Password (min 8 chars)</label>
-          <input
-            type="password"
-            required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="orbit-input mt-1.5"
-            placeholder="••••••••"
-          />
+          <label className="text-xs font-medium text-[#202310]">
+            Password (min 8 chars)
+          </label>
+          <PasswordInput value={password} onChange={setPassword} minLength={8} />
         </div>
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
+          className="mt-1 w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
         >
-          {loading ? "Creating account..." : "Create Invited Account"}
+          {loading ? "Creating account..." : "Create Account"}
         </button>
       </form>
-      <p className="mt-6 text-center text-xs text-[#73756D]">
+      <p className="mt-6 border-t border-[#E5E3DB] pt-5 text-center text-xs text-[#73756D]">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]">
+        <Link
+          href="/login"
+          className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]"
+        >
           Sign in
         </Link>
       </p>
@@ -445,13 +385,19 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <AuthCard title="Reset password" subtitle="We will send a recovery link via Resend email.">
+    <AuthCard
+      title="Reset password"
+      subtitle="Enter your work email and we'll send you a reset link."
+    >
       {sent ? (
         <div className="space-y-4">
           <div className="rounded-xl border border-[#F45B2A]/30 bg-[#FCE9DF] p-4 text-sm text-[#202310]">
             Check your inbox at <strong>{email}</strong> for your password reset link.
           </div>
-          <Link href="/login" className="block text-center text-xs font-semibold text-[#202310] hover:text-[#F45B2A]">
+          <Link
+            href="/login"
+            className="block text-center text-xs font-semibold text-[#202310] hover:text-[#F45B2A]"
+          >
             Back to Sign In
           </Link>
         </div>
@@ -463,14 +409,15 @@ export function ForgotPasswordForm() {
             </div>
           )}
           <div>
-            <label className="text-xs font-medium text-[#202310]">Account email</label>
+            <label className="text-xs font-medium text-[#202310]">Work email</label>
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="orbit-input mt-1.5"
-              placeholder="owner@company.com"
+              placeholder="name@company.com"
             />
           </div>
           <button
@@ -481,7 +428,10 @@ export function ForgotPasswordForm() {
             {loading ? "Sending link..." : "Send Reset Link"}
           </button>
           <p className="text-center text-xs text-[#73756D]">
-            <Link href="/login" className="font-medium text-[#202310] hover:text-[#F45B2A]">
+            <Link
+              href="/login"
+              className="font-medium text-[#202310] hover:text-[#F45B2A]"
+            >
               Back to Sign In
             </Link>
           </p>
@@ -523,7 +473,10 @@ export function ResetPasswordForm() {
   };
 
   return (
-    <AuthCard title="Choose a new password" subtitle="Enter a strong password for your OrbitAI account.">
+    <AuthCard
+      title="Choose a new password"
+      subtitle="Enter a strong password for your OrbitAI account."
+    >
       {done ? (
         <div className="rounded-xl border border-[#F45B2A]/30 bg-[#FCE9DF] p-4 text-sm text-[#202310]">
           Password updated. Redirecting to Sign In...
@@ -536,16 +489,10 @@ export function ResetPasswordForm() {
             </div>
           )}
           <div>
-            <label className="text-xs font-medium text-[#202310]">New password (min 8 chars)</label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="orbit-input mt-1.5"
-              placeholder="••••••••"
-            />
+            <label className="text-xs font-medium text-[#202310]">
+              New password (min 8 chars)
+            </label>
+            <PasswordInput value={password} onChange={setPassword} minLength={8} />
           </div>
           <button
             type="submit"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { OrbitMark } from "@/components/brand/OrbitLogo";
@@ -19,14 +19,43 @@ import {
   Users,
 } from "lucide-react";
 
-const WORKSPACE_NAV = [
+type BadgeKey = "unmappedForms" | "newAccessRequests";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeKey?: BadgeKey;
+  badgeTone?: "amber" | "accent";
+}
+
+const PIPELINE_NAV: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/leads", label: "Enquiries", icon: Users },
-  { href: "/dashboard/projects", label: "Projects", icon: Layers },
-  { href: "/dashboard/requests", label: "Requests", icon: Inbox },
+  {
+    href: "/dashboard/projects",
+    label: "Projects",
+    icon: Layers,
+    badgeKey: "unmappedForms",
+    badgeTone: "amber",
+  },
+  {
+    href: "/dashboard/requests",
+    label: "Requests",
+    icon: Inbox,
+    badgeKey: "newAccessRequests",
+    badgeTone: "accent",
+  },
+];
+
+const OPERATIONS_NAV: NavItem[] = [
   { href: "/dashboard/billing", label: "Usage & Costs", icon: CreditCard },
-  { href: "/dashboard/property", label: "Property Data", icon: Building2 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
+];
+
+const SANDBOX_NAV: NavItem[] = [
+  { href: "/dashboard/property", label: "Property Data", icon: Building2 },
+  { href: "/dashboard/demo", label: "Live Voice Demo", icon: Phone },
 ];
 
 function getPageLabel(pathname: string): string {
@@ -72,11 +101,13 @@ function getIstStatus(): { open: boolean; label: string } {
 export function DashboardShell({
   userEmail,
   userName,
+  workspaceName = "OrbitAI",
   onSignOut,
   children,
 }: {
   userEmail: string;
   userName: string;
+  workspaceName?: string;
   onSignOut: () => Promise<void>;
   children: React.ReactNode;
 }) {
@@ -85,6 +116,10 @@ export function DashboardShell({
   const [ist, setIst] = useState<{ open: boolean; label: string } | null>(null);
   const [dialingPaused, setDialingPaused] = useState<boolean | null>(null);
   const [togglingDial, setTogglingDial] = useState(false);
+  const [badges, setBadges] = useState<Record<BadgeKey, number>>({
+    unmappedForms: 0,
+    newAccessRequests: 0,
+  });
 
   useEffect(() => {
     setIst(getIstStatus());
@@ -92,18 +127,24 @@ export function DashboardShell({
     return () => clearInterval(id);
   }, []);
 
-  useEffect(() => {
-    void (async () => {
-      try {
-        const res = await fetch("/api/workspace/dialing");
-        if (!res.ok) return;
-        const json = await res.json();
-        setDialingPaused(Boolean(json.isDialingPaused));
-      } catch {
-        // leave unknown silently
-      }
-    })();
+  const loadShellStatus = useCallback(async () => {
+    try {
+      const res = await fetch("/api/dashboard/system-status");
+      if (!res.ok) return;
+      const json = await res.json();
+      setDialingPaused(Boolean(json.workspace?.isDialingPaused));
+      setBadges({
+        unmappedForms: Number(json.counts?.unmappedForms ?? 0),
+        newAccessRequests: Number(json.counts?.newAccessRequests ?? 0),
+      });
+    } catch {
+      // leave unknown silently
+    }
   }, []);
+
+  useEffect(() => {
+    void loadShellStatus();
+  }, [loadShellStatus, pathname]);
 
   const toggleKillSwitch = async () => {
     if (dialingPaused === null || togglingDial) return;
@@ -127,16 +168,58 @@ export function DashboardShell({
     router.refresh();
   };
 
+  const renderNavLink = (item: NavItem) => {
+    const active =
+      item.href === "/dashboard"
+        ? pathname === "/dashboard"
+        : pathname.startsWith(item.href);
+    const badgeCount = item.badgeKey ? badges[item.badgeKey] : 0;
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={`group flex shrink-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] font-medium transition ${
+          active
+            ? "accent-border accent-bg-soft text-white"
+            : "border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
+        }`}
+      >
+        <span className="flex items-center gap-2.5">
+          <item.icon
+            className={`h-4 w-4 ${active ? "accent-text" : "text-slate-500 group-hover:text-slate-300"}`}
+          />
+          {item.label}
+        </span>
+        {badgeCount > 0 && (
+          <span
+            className={`inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
+              item.badgeTone === "amber"
+                ? "border border-amber-500/35 bg-amber-500/15 text-amber-300"
+                : "accent-border accent-bg-soft accent-text border"
+            }`}
+          >
+            {badgeCount}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
   return (
     <div className="flex min-h-screen flex-col bg-[#06090f] text-slate-100 md:flex-row">
       {/* Sidebar */}
       <aside className="flex w-full shrink-0 flex-col border-b border-white/[0.06] bg-[#080d16] md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
         <div className="flex h-16 items-center justify-between border-b border-white/[0.06] px-5">
-          <Link href="/" className="flex items-center gap-2.5">
-            <OrbitMark className="h-8 w-8 rounded-[9px]" bordered />
-            <div>
-              <div className="font-display text-sm font-bold tracking-[-0.02em] text-white">OrbitAI</div>
-              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">Console</div>
+          <Link href="/" className="flex min-w-0 items-center gap-2.5">
+            <OrbitMark className="h-8 w-8 shrink-0 rounded-[9px]" bordered />
+            <div className="min-w-0">
+              <div className="truncate font-display text-sm font-bold tracking-[-0.02em] text-white">
+                {workspaceName}
+              </div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                Console
+              </div>
             </div>
           </Link>
           <button
@@ -151,46 +234,24 @@ export function DashboardShell({
 
         <nav className="flex gap-1 overflow-x-auto p-3 md:flex-1 md:flex-col md:overflow-visible md:p-3.5">
           <div className="mb-1.5 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 md:block">
-            Workspace
+            Pipeline
           </div>
-          {WORKSPACE_NAV.map((item) => {
-            const active =
-              item.href === "/dashboard"
-                ? pathname === "/dashboard"
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`group flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition ${
-                  active
-                    ? "border border-emerald-500/20 bg-emerald-500/10 text-emerald-300"
-                    : "border border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100"
-                }`}
-              >
-                <item.icon
-                  className={`h-4 w-4 ${active ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300"}`}
-                />
-                {item.label}
-              </Link>
-            );
-          })}
+          {PIPELINE_NAV.map(renderNavLink)}
 
-          <div className="mb-1.5 mt-5 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 md:block">
-            Sandbox
+          <div className="mb-1.5 mt-4 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 md:block">
+            Operations
           </div>
-          <Link
-            href="/dashboard/demo"
-            className="flex shrink-0 items-center gap-2.5 rounded-xl border border-transparent px-3 py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/[0.04] hover:text-slate-100"
-          >
-            <Phone className="h-4 w-4 text-slate-500" />
-            Live Voice Demo
-          </Link>
+          {OPERATIONS_NAV.map(renderNavLink)}
+
+          <div className="mb-1.5 mt-4 hidden px-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 md:block">
+            Legacy &amp; Sandbox
+          </div>
+          {SANDBOX_NAV.map(renderNavLink)}
         </nav>
 
         <div className="hidden border-t border-white/[0.06] p-4 md:block">
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-emerald-500/25 bg-emerald-500/15 text-xs font-semibold text-emerald-300">
+            <span className="accent-border accent-bg-soft accent-text inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold">
               {getInitials(userName)}
             </span>
             <div className="min-w-0">
@@ -213,10 +274,10 @@ export function DashboardShell({
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Top Header */}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-white/[0.06] bg-[#06090f]/80 px-4 backdrop-blur-xl sm:px-8">
-          <div className="flex items-center gap-2 text-sm">
-            <span className="hidden text-slate-500 sm:inline">OrbitAI</span>
+          <div className="flex min-w-0 items-center gap-2 text-sm">
+            <span className="hidden truncate text-slate-500 sm:inline">{workspaceName}</span>
             <span className="hidden text-slate-600 sm:inline">/</span>
-            <span className="font-semibold text-white">{getPageLabel(pathname)}</span>
+            <span className="truncate font-semibold text-white">{getPageLabel(pathname)}</span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -265,7 +326,7 @@ export function DashboardShell({
               href="/dashboard/demo"
               className="hidden items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-white/[0.2] hover:bg-white/[0.06] sm:inline-flex"
             >
-              <Phone className="h-3.5 w-3.5 text-emerald-400" />
+              <Phone className="accent-text h-3.5 w-3.5" />
               Test Demo
             </Link>
           </div>

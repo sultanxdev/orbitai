@@ -7,6 +7,7 @@ import {
   Building2,
   CheckCircle2,
   Plus,
+  RefreshCw,
   Star,
   Trash2,
   Upload,
@@ -85,6 +86,7 @@ export function ProjectsClient() {
     openingHook: "",
   });
   const [notice, setNotice] = useState<string | null>(null);
+  const [reindexingProjectId, setReindexingProjectId] = useState<string | null>(null);
   const [kbProjectId, setKbProjectId] = useState<string | null>(null);
   const [kbDocs, setKbDocs] = useState<KnowledgeDocItem[]>([]);
   const [kbStorageUrl, setKbStorageUrl] = useState("");
@@ -161,6 +163,31 @@ export function ProjectsClient() {
       { method: "DELETE" }
     );
     await loadKnowledgeDocs(projectId);
+  };
+
+  const reindexProject = async (project: ProjectItem) => {
+    setReindexingProjectId(project.id);
+    setNotice(null);
+    try {
+      const res = await fetch(
+        `/api/projects/${encodeURIComponent(project.id)}/knowledge/reindex`,
+        { method: "POST" }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setNotice(json.error || `Could not queue re-index for "${project.name}".`);
+        return;
+      }
+      setNotice(
+        json.message ||
+          `Re-index queued for "${project.name}" (${json.queuedForReindex ?? 0} document(s)).`
+      );
+      if (kbProjectId === project.id) await loadKnowledgeDocs(project.id);
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "Re-index request failed.");
+    } finally {
+      setReindexingProjectId(null);
+    }
   };
 
   const load = useCallback(async () => {
@@ -278,7 +305,7 @@ export function ProjectsClient() {
         <button
           type="button"
           onClick={() => setShowNewProject((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+          className="accent-bg inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
         >
           <Plus className="h-4 w-4" /> New Project
         </button>
@@ -399,7 +426,7 @@ export function ProjectsClient() {
           </label>
           <button
             type="submit"
-            className="rounded-xl bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+            className="accent-bg rounded-xl px-5 py-2 text-sm font-semibold text-white transition hover:brightness-110"
           >
             Save Project
           </button>
@@ -476,7 +503,7 @@ export function ProjectsClient() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Building2 className="h-4 w-4 text-emerald-400" />
+                  <Building2 className="accent-text h-4 w-4" />
                   <h2 className="text-base font-semibold text-white">{p.name}</h2>
                   {p.isDefaultFallback && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
@@ -496,6 +523,18 @@ export function ProjectsClient() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
+                  disabled={reindexingProjectId === p.id}
+                  onClick={() => void reindexProject(p)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.08] disabled:opacity-60"
+                  title="Re-embed all approved documents for this project using the active 1024-dim embedding model"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${reindexingProjectId === p.id ? "animate-spin" : ""}`}
+                  />
+                  {reindexingProjectId === p.id ? "Re-indexing..." : "Re-index Project"}
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     if (kbProjectId === p.id) {
                       setKbProjectId(null);
@@ -504,7 +543,7 @@ export function ProjectsClient() {
                       void loadKnowledgeDocs(p.id);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20"
+                  className="accent-border accent-bg-soft accent-text inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition hover:brightness-110"
                 >
                   <BookOpen className="h-3.5 w-3.5" /> Knowledge Base
                 </button>
