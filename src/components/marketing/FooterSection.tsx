@@ -379,9 +379,9 @@ export function FooterSection() {
                     </Link>
                   </li>
                   <li>
-                    <Link href="/llms-full.txt" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
+                    <Link href="/request-access" className="inline-flex items-center gap-2 transition hover:text-[#F45B2A] sm:gap-2.5">
                       <FileText className="h-4 w-4 shrink-0 text-[#73756D]" />
-                      Technical Ref
+                      Request a Demo
                     </Link>
                   </li>
                   <li>

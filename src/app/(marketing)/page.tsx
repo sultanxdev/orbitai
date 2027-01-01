@@ -39,88 +39,88 @@ const CAPABILITIES = [
   {
     icon: Webhook,
     code: "01",
-    title: "Meta & Google Ads Intake",
-    desc: "Receives Meta Lead Ads, Google Ads Lead Form Extension (user_column_data), and website forms on a single verified webhook.",
+    title: "Meta & Google Ads Capture",
+    desc: "Automatically pulls in new enquiries from Facebook, Instagram, Google Ads, and your website forms the moment someone fills them out.",
   },
   {
     icon: PhoneCall,
     code: "02",
     title: "30-Second Auto-Callback",
-    desc: "Persists every enquiry to PostgreSQL first, checks TRAI rules, and triggers an outbound Hinglish call immediately inside calling hours.",
+    desc: "Saves every buyer enquiry safely first, checks Indian calling hours, and calls them back in natural Hinglish within about 30 seconds.",
   },
   {
     icon: Flame,
     code: "03",
-    title: "Deterministic Lead Scoring",
-    desc: "Scores buyers 0–100 from structured intent signals (BHK, budget, purpose, site-visit slot) and surfaces the best lead on top.",
+    title: "Smart Buyer Scoring",
+    desc: "Scores every caller from 0 to 100 based on BHK preference, budget, timeline, and visit interest so your team calls hot buyers first.",
   },
   {
     icon: MessageSquareText,
     code: "04",
     title: "Digital Property Kit & Maps",
-    desc: "Sends a tracked Digital Property Kit link (/p/[slug]) via DLT SMS or email mid-call with PDF brochure, RERA ID, EMI estimator, and Maps pin.",
+    desc: "Sends a clean mobile link during the call via SMS or email with the brochure PDF, RERA number, EMI calculator, and Google Maps pin.",
   },
   {
     icon: Server,
     code: "05",
-    title: "Cloud Testing, VPS Production",
-    desc: "Iterate rapidly on LiveKit Cloud free tier, then switch LIVEKIT_URL to your self-hosted LiveKit VPS with zero code changes.",
+    title: "Scales With Your Campaigns",
+    desc: "Manage one residential project or ten ad campaigns from a single dashboard—each with its own brochure, greeting, and assigned sales rep.",
   },
   {
     icon: Gauge,
     code: "06",
-    title: "Local Call Cost Tracking",
-    desc: "Logs every connected minute in 30-second pulses and estimates INR spend locally—no payment gateway or card charging required.",
+    title: "Clear Call Cost Tracking",
+    desc: "Tracks every connected call minute right inside your dashboard so you always know your exact monthly calling spend—with zero hidden markups.",
   },
 ];
 
 const RELIABILITY_ITEMS = [
   {
     icon: CalendarClock,
-    title: "TRAI Calling Hours & Opt-Out",
-    desc: "Strictly dials between 09:00 and 20:45 IST for enquiries ≤ 7 days old. Saying 'not interested' marks score 5 (COLD) and blocks re-dials.",
+    title: "TRAI Calling Hours & Instant Opt-Out",
+    desc: "Calls only between 09:00 and 20:45 IST for enquiries up to 7 days old. If a buyer says they are not interested, we stop calling them immediately.",
   },
   {
     icon: Bot,
-    title: "Mid-Call LLM Failover",
-    desc: "Runs gpt-4o-mini with automatic @livekit/agents FallbackAdapter failover to sarvam-105b on timeouts—plus a hard 180-second cap.",
+    title: "Uninterrupted Backup Voice",
+    desc: "Built-in backup ensures calls keep flowing smoothly even if a provider slows down—plus a polite 3-minute limit so no conversation drags on.",
   },
   {
     icon: ShieldCheck,
-    title: "Encrypted Secrets & Webhook Auth",
-    desc: "AES-256-GCM encryption for stored API keys and Meta tokens, HMAC-SHA256 signature verification, google_key validation, and Better Auth login.",
+    title: "Private & Secure Workspace",
+    desc: "Your lead list, project details, and team access stay locked inside a private, encrypted workspace that only authorized staff can view.",
   },
   {
     icon: Server,
-    title: "After-Hours Queue & Recording",
-    desc: "Late-night leads auto-queue for 09:00 IST with capped exponential retry backoff. Optional LiveKit Egress records .ogg audio to R2/S3.",
+    title: "After-Hours Queue & Recordings",
+    desc: "Late-night enquiries are safely queued for 09:00 IST the next morning, missed calls retry automatically, and optional recordings stay saved for review.",
   },
 ];
 
 const FAQS = [
   {
-    q: "How do Meta Ads and Google Ads forms connect to OrbitAI?",
-    a: "Point your Meta Lead Ads webhook, Google Ads Lead Form Extension webhook (user_column_data), or website form to /api/webhooks/leads (or /api/webhooks/meta). Requests are verified with your rotating x-api-key, google_key, or Meta HMAC-SHA256 signature.",
+    q: "How do Facebook, Instagram, and Google Ads connect to OrbitAI?",
+    a: "During onboarding, we connect your Meta Lead Ads, Google Ads forms, and website enquiry forms directly to your OrbitAI workspace. You do not need to touch spreadsheets or export leads manually.",
   },
   {
     q: "What happens in the first 30 seconds after a buyer submits a form?",
-    a: "OrbitAI saves the lead to Neon PostgreSQL first so no enquiry is ever lost. It then checks duplicate IDs, prior opt-out status, the 7-day enquiry age guard, and the 09:00–20:45 IST window, before dispatching the LiveKit SIP outbound call right away.",
+    a: "OrbitAI saves the buyer's details safely first so no enquiry is ever lost. It checks for duplicates, opt-outs, and Indian calling hours (09:00–20:45 IST), then calls the buyer automatically in natural Hinglish.",
   },
   {
-    q: "Why LiveKit Cloud for testing and self-hosted LiveKit for production?",
-    a: "LiveKit Cloud lets you run browser /demo tests and early SIP calls immediately with zero VPS setup. For real high-volume conversations, swap LIVEKIT_URL to your self-hosted LiveKit VPS for lower operating cost and full control.",
+    q: "Can we run multiple projects and ad campaigns at the same time?",
+    a: "Yes. You can add multiple properties, each with its own pricing, BHK configurations, brochure, RERA details, and sales rep. Every ad form greets buyers about the exact project they clicked on.",
   },
   {
-    q: "Does OrbitAI use a payment gateway?",
-    a: "No. OrbitAI is built as a custom Hinglish AI calling agent for one real estate team—not a multi-tenant billing SaaS. Usage and estimated INR cost are tracked locally in PostgreSQL, and multi-tenant billing can be added later if you expand to 10–15+ clients.",
+    q: "Do we need to pay extra software markups on every call?",
+    a: "No. You connect your own calling and messaging accounts directly and track your estimated monthly spend inside the dashboard—with zero hidden platform markup.",
   },
   {
-    q: "How do you prevent the AI from inventing prices or fake discounts?",
-    a: "Every call hydrates verified project data directly from your CompanyProfile table edited in /dashboard/property. The prompt restricts replies strictly to those facts, forbids markdown/emojis/hidden discounts/fixed EMIs, and routes payment plans to a human advisor.",
+    q: "How do you prevent the agent from quoting wrong prices or fake discounts?",
+    a: "The agent answers strictly from the verified project details and brochure you approve inside your dashboard. It never invents offers, hidden discounts, or unverified payment plans—and offers a human callback when needed.",
   },
   {
     q: "What happens to leads that arrive late at night or go unanswered?",
-    a: "Enquiries submitted outside 09:00–20:45 IST are saved immediately and auto-queued for the next morning window. Unanswered calls retry with capped exponential backoff (15m → 30m → 60m → 240m), while opt-out requests block future dials permanently.",
+    a: "Enquiries received outside 09:00–20:45 IST are saved immediately and queued for the next morning window. Unanswered calls retry politely later, while anyone who asks not to be called is blocked permanently.",
   },
 ];
 
@@ -154,15 +154,15 @@ const JSON_LD = {
       operatingSystem: "Web",
       url: SITE_URL,
       description:
-        "Custom Hinglish AI calling agent that receives Meta Lead Ads and Google Ads form submissions, saves them to PostgreSQL, dials within 30 seconds, scores HOT/WARM/COLD leads, and delivers tracked Digital Property Kits via DLT SMS or email.",
+        "Hinglish AI calling assistant that captures Meta and Google Ads property enquiries, calls buyers back within 30 seconds, scores intent, books site visits, and sends Digital Property Kits via SMS or email.",
       areaServed: "IN",
       featureList: [
-        "Meta Lead Ads and Google Ads Lead Form webhooks",
-        "30-second outbound Hinglish AI callback",
-        "TRAI 09:00–20:45 IST calling window and opt-out protection",
-        "Deterministic 0–100 HOT/WARM/COLD lead scoring",
-        "Tracked Digital Property Kit delivery via DLT SMS and email",
-        "LiveKit Cloud testing and self-hosted VPS production support",
+        "Meta Lead Ads and Google Ads form capture",
+        "30-second outbound Hinglish callback",
+        "TRAI 09:00–20:45 IST calling hours and opt-out protection",
+        "Smart HOT/WARM/COLD buyer scoring",
+        "Digital Property Kit delivery via SMS and email",
+        "Multi-project campaign management",
       ],
     },
     {
@@ -374,7 +374,7 @@ export default async function HomePage() {
             </span>
             <span className="absolute left-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <PhoneCall className="h-3 w-3 text-[#F45B2A]" />
-              30s SIP Callback
+              30s Callback
             </span>
             <span className="absolute right-10 top-[188px] inline-flex items-center gap-2 rounded-full border border-[#E5E3DB] bg-white px-3.5 py-1.5 font-mono text-[10.5px] font-medium text-[#202310] shadow-[0_6px_18px_-10px_rgba(32,35,16,0.16)]">
               <MessageSquareText className="h-3 w-3 text-[#202310]" />
@@ -527,7 +527,7 @@ export default async function HomePage() {
                           Owner Console
                         </div>
                         <div className="truncate font-mono text-[9px] text-[#73756D]">
-                          {dash.isLive ? "Live PostgreSQL" : "Demo snapshot"}
+                          {dash.isLive ? "Live workspace" : "Sample preview"}
                         </div>
                       </div>
                     </div>
@@ -567,7 +567,7 @@ export default async function HomePage() {
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#73756D]">
                           {dash.isLive
-                            ? "Live metrics synced directly from Neon PostgreSQL."
+                            ? "Live metrics updated from your team workspace."
                             : "Real-time overview of Hinglish AI calls, hot buyers, and site visits."}
                         </div>
                       </div>
@@ -586,7 +586,7 @@ export default async function HomePage() {
                         {
                           label: "Total Calls",
                           value: String(dash.totalCalls),
-                          sub: `${dash.aiCalls} AI SIP · ${dash.demoCalls} web demos`,
+                          sub: `${dash.aiCalls} phone calls · ${dash.demoCalls} browser tests`,
                           icon: PhoneCall,
                         },
                         {
@@ -604,7 +604,7 @@ export default async function HomePage() {
                         {
                           label: "Avg Call Duration",
                           value: `${dash.avgDurationSec}s`,
-                          sub: "180s hard safety cap",
+                          sub: "3-min polite call limit",
                           icon: Timer,
                         },
                         {
@@ -616,7 +616,7 @@ export default async function HomePage() {
                         {
                           label: "Estimated Call Cost",
                           value: `₹${dash.estimatedCostInr}`,
-                          sub: "Local cost tracker",
+                          sub: "Built-in spend tracker",
                           icon: IndianRupee,
                         },
                       ].map((kpi) => (
@@ -736,15 +736,15 @@ export default async function HomePage() {
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-                  02 // Capabilities
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F45B2A]">
+                  Capabilities
                 </div>
-                <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
+                <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
                   Built for the whole ad-to-visit flow.
                 </h2>
               </div>
               <p className="max-w-sm text-sm text-[#73756D]">
-                Focused on one real estate team&apos;s inbound enquiry pipeline—zero SaaS bloat.
+                Everything your sales team needs to reply faster and book more site visits.
               </p>
             </div>
 
@@ -785,8 +785,8 @@ export default async function HomePage() {
         {/* 03 // HOW IT WORKS — dense, zero-empty-space Bento Grid */}
         <section id="how-it-works" className="relative scroll-mt-24 bg-[#F7F6F2]">
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-              03 // How it works
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F45B2A]">
+              How it works
             </div>
             <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
               From ad click to booked visit in four steps<span className="text-[#F45B2A]">.</span>
@@ -823,13 +823,12 @@ export default async function HomePage() {
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-3.5 py-2 font-mono text-[11px]">
-                    <span className="text-[#73756D]">
-                      <span className="mr-1.5 font-semibold text-[#F45B2A]">POST</span>
-                      /api/webhooks/leads
+                  <div className="flex items-center justify-between rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-3.5 py-2 text-[11.5px]">
+                    <span className="font-medium text-[#73756D]">
+                      New lead received
                     </span>
-                    <span className="rounded bg-[#FCE9DF] px-1.5 py-0.5 text-[9.5px] font-semibold text-[#F45B2A]">
-                      200 OK
+                    <span className="rounded-full bg-[#FCE9DF] px-2.5 py-0.5 text-[10px] font-semibold text-[#F45B2A]">
+                      Instant
                     </span>
                   </div>
                 </div>
@@ -847,19 +846,19 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <h3 className="mt-4 font-display text-lg font-bold tracking-[-0.015em] text-[#202310]">
-                    Saved &amp; guard-checked
+                    Saved &amp; verified
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#73756D]">
-                    Stores the lead in PostgreSQL first so nothing is lost, then validates signature, format, dedup, and TRAI window before dialing.
+                    Saves the buyer&apos;s details safely first so no enquiry is lost, then checks phone validity, duplicates, opt-outs, and calling hours.
                   </p>
                 </div>
 
                 <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                   {[
-                    { label: "Format", value: "+91 E.164" },
-                    { label: "Auth", value: "HMAC / Key" },
-                    { label: "Safety", value: "Dedup + DND" },
-                    { label: "Window", value: "09–20:45 IST" },
+                    { label: "Phone", value: "India +91" },
+                    { label: "Verified", value: "Protected" },
+                    { label: "Duplicates", value: "Auto-skipped" },
+                    { label: "Hours", value: "09–20:45 IST" },
                   ].map((check) => (
                     <div
                       key={check.label}
@@ -896,15 +895,15 @@ export default async function HomePage() {
                     Called within 30 seconds
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#E5E3DB]/80">
-                    The Hinglish voice agent places an outbound LiveKit SIP call instantly—or auto-queues late-night enquiries for 09:00 IST with retry backoff.
+                    The Hinglish voice assistant calls the buyer automatically within 30 seconds—or queues late-night enquiries for 09:00 IST the next morning.
                   </p>
                 </div>
 
                 <div className="relative z-10 mt-6 grid grid-cols-3 gap-2.5">
                   {[
-                    { time: "T + 0s", label: "DB Saved" },
-                    { time: "T + 12s", label: "Checks OK" },
-                    { time: "T + 30s", label: "SIP Dialed", highlight: true },
+                    { time: "0 sec", label: "Lead Saved" },
+                    { time: "12 sec", label: "Checks Done" },
+                    { time: "30 sec", label: "Buyer Called", highlight: true },
                   ].map((stage) => (
                     <div
                       key={stage.time}
@@ -942,7 +941,7 @@ export default async function HomePage() {
                     Qualified &amp; handed off
                   </h3>
                   <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#73756D]">
-                    Scores buyer intent, sends the Digital Property Kit via DLT SMS/email mid-call, logs transcript, and alerts your sales team on Telegram.
+                    Scores buyer interest, sends the brochure link via SMS or email during the call, saves notes, and alerts your assigned sales rep instantly.
                   </p>
                 </div>
 
@@ -987,11 +986,11 @@ export default async function HomePage() {
         <section id="reliability" className="relative bg-white/60">
 
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20 lg:px-10">
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#73756D]">
-              05 // Reliability &amp; Guardrails
+            <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F45B2A]">
+              Safety &amp; Compliance
             </div>
-            <h2 className="mt-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
-              Compliant by default. Safe in production.
+            <h2 className="mt-2 font-display text-3xl font-bold tracking-[-0.03em] text-[#202310] sm:text-4xl">
+              Respectful to buyers. Safe for your brand.
             </h2>
 
             <div className="mt-10 grid gap-4 md:grid-cols-2">
@@ -1021,8 +1020,8 @@ export default async function HomePage() {
         <section id="speed-to-lead" className="relative scroll-mt-24 bg-[#F7F6F2]">
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
             <div className="mx-auto max-w-2xl text-center">
-              <div className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#73756D]">
-                06 // Speed to Lead
+              <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F45B2A]">
+                Why Speed Matters
               </div>
               <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.035em] text-[#202310] sm:text-4xl">
                 Every hour you wait, a buyer cools off<span className="text-[#F45B2A]">.</span>
@@ -1090,12 +1089,12 @@ export default async function HomePage() {
 
                 <ul className="relative z-10 mt-6 space-y-3.5 text-[14px] leading-relaxed text-[#E5E3DB]/90">
                   {[
-                    "Enquiry saved to PostgreSQL first, then dialed automatically in ~30s",
+                    "Every enquiry is saved safely first and called automatically in ~30s",
                     "Natural Hinglish call verifies budget, 2/3 BHK fit, and timeline",
                     "Scores every buyer HOT, WARM, or COLD—sales talks only to serious leads",
-                    "Sends the tracked Digital Property Kit via DLT SMS or email during the call",
-                    "After-hours leads auto-queue cleanly for 09:00 IST with retry backoff",
-                    "Full transcript, site-visit slot, and optional recording logged live",
+                    "Sends the brochure, RERA details & map pin via SMS or email mid-call",
+                    "After-hours leads wait quietly until 09:00 IST with polite retries",
+                    "Full call summary, site-visit slot, and optional recording logged live",
                   ].map((point) => (
                     <li key={point} className="flex items-start gap-3">
                       <span

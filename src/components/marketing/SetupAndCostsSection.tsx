@@ -7,22 +7,22 @@ const LAUNCH_STEPS = [
   {
     day: "Day 1",
     title: "Connect your ad forms",
-    desc: "Point Meta Lead Ads, Google Ads, or website forms to your verified webhook.",
+    desc: "Link your Facebook, Instagram, Google Ads, or website enquiry forms directly to OrbitAI.",
   },
   {
     day: "Day 2",
     title: "Add project facts & brochure",
-    desc: "Configure BHK pricing, location pin, and Digital Property Kit details inside the dashboard.",
+    desc: "Add BHK pricing, RERA number, location pin, and brochure PDF for each property.",
   },
   {
     day: "Day 3",
-    title: "Link SIP, LiveKit & AI keys",
-    desc: "Plug in your India phone number, Sarvam/OpenAI keys, and LiveKit Cloud or VPS.",
+    title: "Set up your business phone line",
+    desc: "Connect your dedicated Indian calling number, SMS/email sender, and team alerts.",
   },
   {
     day: "Day 4–5",
-    title: "Test Hinglish calls & go live",
-    desc: "Review call quality, tune objections, and switch on 30-second auto-callbacks.",
+    title: "Test calls & go live",
+    desc: "Listen to test Hinglish conversations with your team, refine replies, and turn on 30-second callbacks.",
   },
 ];
 
@@ -48,7 +48,7 @@ const VOLUME_PRESETS: VolumePreset[] = [
     sip: [120, 240],
     livekit: [0, 0],
     infra: [0, 0],
-    note: "Runs free on LiveKit Cloud & DB starter tiers",
+    note: "Great for pilot projects & starter campaigns",
   },
   {
     id: "500",
@@ -59,7 +59,7 @@ const VOLUME_PRESETS: VolumePreset[] = [
     sip: [600, 1200],
     livekit: [800, 1200],
     infra: [0, 1000],
-    note: "Single VPS comfortably runs concurrent calls",
+    note: "Smoothly handles active residential launches",
   },
   {
     id: "1500",
@@ -70,7 +70,7 @@ const VOLUME_PRESETS: VolumePreset[] = [
     sip: [1800, 3600],
     livekit: [1200, 2500],
     infra: [1500, 3000],
-    note: "Dedicated LiveKit VPS + scaled Postgres",
+    note: "Built for multi-project brokerages & developers",
   },
   {
     id: "3000",
@@ -81,7 +81,7 @@ const VOLUME_PRESETS: VolumePreset[] = [
     sip: [3600, 7200],
     livekit: [2500, 4500],
     infra: [2500, 5000],
-    note: "Full-scale residential project sales team",
+    note: "Full-scale city sales teams",
   },
 ];
 
@@ -112,29 +112,29 @@ export function SetupAndCostsSection() {
 
   const costRows = [
     {
-      label: "Voice AI (STT · LLM · TTS)",
-      sub: "Sarvam saaras:v3 · gpt-4o-mini / sarvam-105b · bulbul:v3",
+      label: "Voice AI Calling",
+      sub: "Speech understanding, natural Hinglish voice & replies",
       range: preset.ai,
       pct: (aiMid / sumMid) * 100,
       color: "#F45B2A",
     },
     {
-      label: "India SIP & DID Number",
-      sub: "Outbound carrier minutes (~₹0.6–₹1.2/min)",
+      label: "India Phone Line & Minutes",
+      sub: "Local outbound calling minutes (~₹0.6–₹1.2/min)",
       range: preset.sip,
       pct: (sipMid / sumMid) * 100,
       color: "#FF9B71",
     },
     {
-      label: "LiveKit Voice Server",
-      sub: "Cloud free tier → self-hosted VPS",
+      label: "Live Audio Capacity",
+      sub: "Dedicated real-time calling capacity as volume grows",
       range: preset.livekit,
       pct: (lkMid / sumMid) * 100,
       color: "#FCE9DF",
     },
     {
-      label: "Database & Web Hosting",
-      sub: "Neon Postgres + Next.js + optional Redis/R2",
+      label: "Workspace & Hosting",
+      sub: "Dashboard, lead history & brochure storage",
       range: preset.infra,
       pct: (infraMid / sumMid) * 100,
       color: "#8D9085",
@@ -146,8 +146,8 @@ export function SetupAndCostsSection() {
       <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
         {/* Clean Centered Header */}
         <div className="mx-auto max-w-2xl text-center">
-          <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#73756D]">
-            07 // Setup &amp; Running Costs
+          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F45B2A]">
+            Setup &amp; Running Costs
           </div>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.035em] text-[#202310] sm:text-4xl lg:text-[42px]">
             Clear setup. Direct provider costs<span className="text-[#F45B2A]">.</span>
@@ -161,7 +161,7 @@ export function SetupAndCostsSection() {
         <div className="mt-10 grid divide-y divide-[#E5E3DB] overflow-hidden rounded-2xl border border-[#E5E3DB] bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {[
             { value: "3–5 days", label: "Custom setup & go-live" },
-            { value: "₹3.1 – ₹6.2", label: "Typical voice + SIP cost per min" },
+            { value: "₹3.1 – ₹6.2", label: "Typical calling cost per min" },
             { value: "₹0 markup", label: "Billed directly by providers" },
           ].map((stat) => (
             <div key={stat.label} className="px-6 py-5 text-center">
@@ -322,8 +322,8 @@ export function SetupAndCostsSection() {
             </div>
 
             {/* Quiet inline footnote of extra items */}
-            <p className="relative z-10 mt-5 font-mono text-[10.5px] leading-relaxed text-[#E5E3DB]/58">
-              Also factor: Domain ~₹800/yr &middot; DLT SMS ~₹0.15–0.25/msg &middot; Telegram alerts (₹0) &middot; Call audio R2 (off by default, ₹0) &middot; Carrier DLT/SIP KYC.
+            <p className="relative z-10 mt-5 text-[11px] leading-relaxed text-[#E5E3DB]/60">
+              Also consider: Custom domain ~₹800/yr &middot; SMS ~₹0.15–0.25/msg &middot; Instant team alerts (₹0) &middot; Optional call recordings &middot; Standard Indian telecom KYC.
             </p>
           </div>
         </div>
@@ -336,10 +336,10 @@ export function SetupAndCostsSection() {
             </span>
             <div>
               <div className="font-display text-[15px] font-bold text-[#202310]">
-                100% your own API keys, database &amp; phone number.
+                100% your own accounts, buyer data &amp; phone number.
               </div>
               <div className="text-[13px] text-[#73756D]">
-                No payment gateway, no lock-in, and full INR cost tracking inside your dashboard.
+                No lock-in, no hidden markups, and clear monthly spend tracking in your dashboard.
               </div>
             </div>
           </div>

@@ -19,7 +19,7 @@ const ONBOARDING_STEPS = [
   {
     step: "02",
     title: "Isolated workspace setup",
-    desc: "Dedicated workspace, project knowledge base, Meta Lead Form routing, and Indian SIP telephony.",
+    desc: "Dedicated workspace, project brochure & details, Meta Lead Form routing, and Indian business calling line.",
   },
   {
     step: "03",

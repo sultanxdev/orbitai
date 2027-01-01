@@ -19,8 +19,8 @@ const PILLARS = [
   },
   {
     icon: Sparkles,
-    title: "Zero SaaS bloat",
-    desc: "Custom single-team deployment on your own keys and database—expandable later when you scale.",
+    title: "Built for real teams",
+    desc: "A clean, focused workspace tailored to your projects—easy for sales teams to use from day one.",
   },
 ];
 
@@ -44,7 +44,7 @@ export function AboutSection() {
               Most Meta and Google Ads property leads go cold simply because nobody calls back in time. Sales teams spend hours chasing stale numbers instead of talking to serious buyers.
             </p>
             <p className="mt-3 text-[14.5px] leading-[1.7] text-[#73756D] sm:text-[15px]">
-              OrbitAI was built to solve that first 30 seconds for residential developers, brokers, and sales teams—combining real-time Hinglish voice AI, tracked Digital Property Kits, Telegram alerts, and clean lead scoring.
+              OrbitAI was built to solve that first 30 seconds for residential developers, brokers, and sales teams—combining natural Hinglish calls, mobile property brochures, instant team alerts, and clear buyer scoring.
             </p>
 
             {/* Compact Builder Signature Row */}
@@ -53,10 +53,10 @@ export function AboutSection() {
                 <OrbitMark className="h-9 w-9 rounded-lg" />
                 <div>
                   <div className="font-display text-sm font-bold text-[#202310]">
-                    Built by Sultan Alam
+                    OrbitAI · India
                   </div>
                   <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#73756D]">
-                    Full-Stack &amp; Voice AI Engineer &middot; India
+                    Built for Residential Real Estate Teams
                   </div>
                 </div>
               </div>

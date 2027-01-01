@@ -222,8 +222,8 @@ export function RibbedCtaSection() {
           </Link>
         </div>
 
-        <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-[#73756D]">
-          Meta &amp; Google Ads &middot; 09:00&ndash;20:45 IST &middot; 180s safety cap
+        <p className="mt-4 text-[11.5px] font-medium tracking-[0.04em] text-[#73756D]">
+          Meta &amp; Google Ads &middot; 09:00&ndash;20:45 IST &middot; 3-minute polite call limit
         </p>
       </div>
 

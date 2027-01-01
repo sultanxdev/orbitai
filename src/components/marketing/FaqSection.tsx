@@ -20,7 +20,7 @@ export function FaqSection({ items }: { items: FaqItem[] }) {
             Frequently asked<span className="text-[#F45B2A]">.</span>
           </h2>
           <p className="mt-3 text-[14px] leading-relaxed text-[#73756D] sm:text-[15px]">
-            Quick answers on ad webhooks, 30-second callbacks, self-hosting, and TRAI guardrails.
+            Quick answers on connecting your ads, 30-second callbacks, multi-project setup, and calling rules.
           </p>
         </div>
 
