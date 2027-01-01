@@ -30,7 +30,14 @@ import {
   recordCredentialHealth,
   selectHealthySarvamKey,
 } from "../lib/voice/failover";
-import { startCallRecording, stopCallRecording } from "../lib/voice/recording";
+import { computeRetryDelayMinutes } from "../lib/voice/call-queue";
+import { detectIndianCarrierIvr } from "../lib/voice/ivr-detector";
+import {
+  getRecordingConfig,
+  startCallRecording,
+  stopCallRecording,
+} from "../lib/voice/recording";
+import { startDurableWorkerLoops } from "./webhook-worker";
 import {
   buildHinglishPrompt,
   buildProjectPrompt,
@@ -319,6 +326,34 @@ export default defineAgent({
           };
           transcript.push(line);
           void publishUpdate({ type: "transcript", role: line.role, text: line.text });
+
+          if (ev.item.role === "user" && rawMeta.mode === "sip") {
+            const elapsedSec = (Date.now() - startedAtMs) / 1000;
+            const ivr = detectIndianCarrierIvr(ev.item.textContent, elapsedSec);
+            if (ivr.detected) {
+              logger.info("Indian carrier IVR detected; hanging up and scheduling retry", {
+                roomName,
+                enquiryId: runtime.enquiry.id,
+                reason: ivr.reason,
+                elapsedSec: Number(elapsedSec.toFixed(1)),
+              });
+              void prisma.scheduledCall
+                .create({
+                  data: {
+                    enquiryId: runtime.enquiry.id,
+                    reason: ivr.reason === "BUSY" ? "BUSY" : "NO_ANSWER",
+                    status: "PENDING",
+                    scheduledFor: new Date(
+                      Date.now() + computeRetryDelayMinutes(1) * 60_000
+                    ),
+                    roomName,
+                    lastError: `IVR detected: ${ivr.reason}`,
+                  },
+                })
+                .catch(() => null);
+              ctx.shutdown(`IVR detected: ${ivr.reason}`);
+            }
+          }
         }
       });
 
@@ -436,9 +471,14 @@ export default defineAgent({
         }
       });
 
+      const recordingActive = Boolean(getRecordingConfig());
       await session.start({ agent, room: ctx.room });
       await session.generateReply({
-        instructions: `Greet ${runtime.contact.name} warmly as ${runtime.effectiveAgentName} from ${runtime.workspace.name}. Naturally mention: "${runtime.openingHook}", state briefly that this call is recorded for quality, and ask what configuration or location they are looking for.`,
+        instructions: `Greet ${runtime.contact.name} warmly as ${runtime.effectiveAgentName} from ${runtime.workspace.name}. Naturally mention: "${runtime.openingHook}", ${
+          recordingActive
+            ? "explicitly disclose right away that this call is being recorded for quality and training purposes,"
+            : "mention briefly that this call may be recorded for quality,"
+        } and ask what configuration or location they are looking for.`,
       });
       return;
     }
@@ -640,6 +680,8 @@ export default defineAgent({
     });
   },
 });
+
+startDurableWorkerLoops();
 
 cli.runApp(
   new ServerOptions({

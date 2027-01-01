@@ -280,15 +280,20 @@ model WebhookEvent {
   id                 String    @id @default(cuid())
   workspaceId        String
   workspace          Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  source             String    @default("meta_lead_ad") // meta_lead_ad | google_ads | website
+  source             String    @default("meta_lead_ad") // meta_lead_ad | google_ads | website | test
+  metaLeadgenId      String?   @unique
+  metaFormId         String?
   externalEventId    String?   @unique
-  status             String    @default("RECEIVED") // RECEIVED | PROCESSED | QUEUED | FAILED | IGNORED
+  status             String    @default("PENDING") // PENDING | PROCESSING | PROCESSED | QUEUED | IGNORED | FAILED
   callbackLatencySec Float?
-  errorMessage       String?
+  attempts           Int       @default(0)
+  error              String?
+  errorMessage       String?   // Legacy alias kept for compatibility
   payloadJson        Json?
   createdAt          DateTime  @default(now())
   processedAt        DateTime?
 
+  @@index([status, createdAt(sort: Asc)])
   @@index([workspaceId, createdAt(sort: Desc)])
 }
 

@@ -107,13 +107,37 @@ export async function processDueScheduledCalls(options?: {
     };
   }
 
+  const claimedRows = await prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT "id"
+      FROM "ScheduledCall"
+      WHERE "status" = 'PENDING' AND "scheduledFor" <= ${now}
+      ORDER BY "scheduledFor" ASC
+      LIMIT ${limit}
+      FOR UPDATE SKIP LOCKED
+    `;
+    if (rows.length === 0) return [];
+    const ids = rows.map((r) => r.id);
+    await tx.scheduledCall.updateMany({
+      where: { id: { in: ids } },
+      data: { status: "PROCESSING" },
+    });
+    return ids;
+  });
+
+  if (claimedRows.length === 0) {
+    return {
+      processed: 0,
+      dispatched: 0,
+      rescheduled: 0,
+      cancelled: 0,
+      failed: 0,
+    };
+  }
+
   const dueJobs = await prisma.scheduledCall.findMany({
-    where: {
-      status: "PENDING",
-      scheduledFor: { lte: now },
-    },
+    where: { id: { in: claimedRows } },
     orderBy: { scheduledFor: "asc" },
-    take: limit,
     include: {
       lead: true,
       enquiry: { include: { contact: true } },
@@ -126,11 +150,6 @@ export async function processDueScheduledCalls(options?: {
   let failed = 0;
 
   for (const job of dueJobs) {
-    const claimed = await prisma.scheduledCall.updateMany({
-      where: { id: job.id, status: "PENDING" },
-      data: { status: "PROCESSING" },
-    });
-    if (claimed.count === 0) continue;
 
     // Branch A: New 3-layer Enquiry scheduled call (ID-only metadata)
     if (job.enquiry) {

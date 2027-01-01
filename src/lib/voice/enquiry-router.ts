@@ -267,6 +267,67 @@ export async function routeAndProcessEnquiry(params: {
     };
   }
 
+  // Enforce workspace daily call cap & active concurrent call cap
+  const startOfDayIst = new Date(
+    Date.now() - ((Date.now() + 5.5 * 3600_000) % 86_400_000)
+  );
+  const [callsToday, activeRecentCalls] = await Promise.all([
+    prisma.call.count({
+      where: {
+        direction: "OUTBOUND_SIP",
+        createdAt: { gte: startOfDayIst },
+      },
+    }),
+    prisma.contact.count({
+      where: {
+        workspaceId,
+        lastDialedAt: { gte: new Date(Date.now() - 3 * 60_000) },
+      },
+    }),
+  ]);
+
+  if (callsToday >= workspace.maxDailyCalls) {
+    await prisma.scheduledCall.create({
+      data: {
+        enquiryId: enquiry.id,
+        reason: "AFTER_HOURS",
+        status: "PENDING",
+        scheduledFor: getNextIstWindowStart(new Date(Date.now() + 12 * 3600_000)),
+        lastError: `Daily call cap (${workspace.maxDailyCalls}) reached.`,
+      },
+    });
+    return {
+      enquiryId: enquiry.id,
+      contactId: contact.id,
+      projectId: project.id,
+      usedFallbackProject,
+      dialed: false,
+      queued: true,
+      reason: `Daily call cap (${workspace.maxDailyCalls}) reached; queued for next window.`,
+    };
+  }
+
+  if (activeRecentCalls >= workspace.maxConcurrentCalls) {
+    await prisma.scheduledCall.create({
+      data: {
+        enquiryId: enquiry.id,
+        reason: "BUSY",
+        status: "PENDING",
+        scheduledFor: new Date(Date.now() + 2 * 60_000),
+        lastError: `Concurrent call cap (${workspace.maxConcurrentCalls}) reached.`,
+      },
+    });
+    return {
+      enquiryId: enquiry.id,
+      contactId: contact.id,
+      projectId: project.id,
+      usedFallbackProject,
+      dialed: false,
+      queued: true,
+      reason: `Concurrent call cap (${workspace.maxConcurrentCalls}) active; queued for retry.`,
+    };
+  }
+
   // Atomic 15-minute anti-double-dial cooldown
   const cooldownCutoff = new Date(Date.now() - COOLDOWN_MS);
   const claimed = await prisma.contact.updateMany({

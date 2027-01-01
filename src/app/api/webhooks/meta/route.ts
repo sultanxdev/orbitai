@@ -8,20 +8,19 @@ import {
 } from "@/lib/config/runtime-config";
 import { prisma } from "@/lib/db/prisma";
 import {
-  fetchMetaLeadDetails,
   parseLeadWebhookPayload,
   parseMetaLeadgenEvents,
 } from "@/lib/domain/lead-webhook";
 import { normalizeIndianPhone } from "@/lib/domain/time-guard";
-import { routeAndProcessEnquiry } from "@/lib/voice/enquiry-router";
+import { logger } from "@/lib/observability/logger";
 
-function timingSafeEquals(aValue: string, bValue: string): boolean {
+export function timingSafeEquals(aValue: string, bValue: string): boolean {
   const a = Buffer.from(aValue);
   const b = Buffer.from(bValue);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function verifyMetaSignature(
+export function verifyMetaSignature(
   rawBody: string,
   signatureHeader: string | null,
   secret: string | null
@@ -48,11 +47,26 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({ error: "Invalid verify token" }, { status: 403 });
 }
 
+/**
+ * Thin Cloudflare Edge Webhook Handler:
+ * 1. Verify X-Hub-Signature-256 (or x-api-key / google_key).
+ * 2. Persist WebhookEvent(status='PENDING') idempotently.
+ * 3. Return 200 OK immediately — NO Graph API fetches, NO SIP dispatch, NO ctx.waitUntil.
+ *    The persistent Node.js 22 worker polls PENDING rows via SELECT ... FOR UPDATE SKIP LOCKED.
+ */
 export async function POST(req: NextRequest) {
-  const receivedAt = Date.now();
+  const requestId = req.headers.get("cf-ray") || crypto.randomUUID();
+  const log = logger.child({ requestId });
+
   try {
     const rawBody = await req.text();
-    const rawJson = JSON.parse(rawBody) as unknown;
+    let rawJson: unknown;
+    try {
+      rawJson = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+    }
+
     const apiKey = req.headers.get("x-api-key")?.trim();
     const metaSig = req.headers.get("x-hub-signature-256");
 
@@ -73,6 +87,7 @@ export async function POST(req: NextRequest) {
     const authorizedByMeta = verifyMetaSignature(rawBody, metaSig, metaSecrets.appSecret);
 
     if (!authorizedByKey && !authorizedByGoogleKey && !authorizedByMeta) {
+      log.warn("Unauthorized webhook request rejected");
       return NextResponse.json(
         { error: "Unauthorized: valid x-api-key, google_key, or Meta signature required" },
         { status: 401 }
@@ -81,111 +96,39 @@ export async function POST(req: NextRequest) {
 
     // Branch 1: Native Meta Lead Ads webhook ({ object: "page", entry: [{ changes: [{ value: { leadgen_id } }] }] })
     if (metaEvents.length > 0) {
-      const results = [];
-      for (const ev of metaEvents) {
-        const eventRow = await prisma.webhookEvent
-          .upsert({
-            where: { externalEventId: `meta_${ev.leadgenId}` },
-            update: {},
-            create: {
-              workspaceId: DEFAULT_WORKSPACE_ID,
-              source: "meta_lead_ad",
-              externalEventId: `meta_${ev.leadgenId}`,
-              status: "RECEIVED",
-              payloadJson: ev as unknown as Prisma.InputJsonValue,
-            },
-          })
-          .catch(() => null);
+      let enqueued = 0;
+      let deduplicated = 0;
 
-        if (!metaSecrets.pageAccessToken) {
-          if (eventRow) {
-            await prisma.webhookEvent.update({
-              where: { id: eventRow.id },
-              data: {
-                status: "FAILED",
-                errorMessage: "META_PAGE_ACCESS_TOKEN not configured in Settings → Meta Configuration.",
-                processedAt: new Date(),
-              },
-            });
-          }
-          results.push({ leadgenId: ev.leadgenId, ok: false, reason: "Missing Meta Page Access Token" });
+      for (const ev of metaEvents) {
+        const existing = await prisma.webhookEvent.findUnique({
+          where: { metaLeadgenId: ev.leadgenId },
+          select: { id: true },
+        });
+        if (existing) {
+          deduplicated += 1;
           continue;
         }
 
-        try {
-          const adForm = await prisma.adFormMapping.findUnique({
-            where: { metaFormId: ev.formId },
-            select: { fieldMapJson: true },
-          });
-          const fieldMap =
-            adForm?.fieldMapJson && typeof adForm.fieldMapJson === "object"
-              ? (adForm.fieldMapJson as Record<string, string>)
-              : null;
-
-          const details = await fetchMetaLeadDetails({
-            leadgenId: ev.leadgenId,
-            pageAccessToken: metaSecrets.pageAccessToken,
-            fieldMap,
-          });
-
-          const phoneE164 = details ? normalizeIndianPhone(details.phone) : null;
-          if (!details || !phoneE164) {
-            if (eventRow) {
-              await prisma.webhookEvent.update({
-                where: { id: eventRow.id },
-                data: {
-                  status: "IGNORED",
-                  errorMessage: "No valid Indian phone number found in Meta lead fields.",
-                  processedAt: new Date(),
-                },
-              });
-            }
-            results.push({ leadgenId: ev.leadgenId, ok: false, reason: "Invalid or missing phone" });
-            continue;
-          }
-
-          const routed = await routeAndProcessEnquiry({
+        await prisma.webhookEvent.create({
+          data: {
             workspaceId: DEFAULT_WORKSPACE_ID,
-            metaFormId: ev.formId,
-            metaPageId: ev.pageId,
-            metaLeadgenId: ev.leadgenId,
-            name: details.name,
-            phoneE164,
-            email: details.email,
-            bhk: details.bhk,
-            budget: details.budget,
             source: "meta_lead_ad",
-            enquiryCreatedAt: ev.createdAt ? new Date(ev.createdAt) : new Date(),
-            triggerCall: metaSecrets.autoDialEnabled,
-            samplePayload: details.rawFields,
-          });
-
-          const latencySec = Number(((Date.now() - receivedAt) / 1000).toFixed(2));
-          if (eventRow) {
-            await prisma.webhookEvent.update({
-              where: { id: eventRow.id },
-              data: {
-                status: routed.dialed ? "PROCESSED" : routed.queued ? "QUEUED" : "IGNORED",
-                callbackLatencySec: latencySec,
-                errorMessage: routed.dialed ? null : routed.reason,
-                processedAt: new Date(),
-              },
-            });
-          }
-          results.push({ leadgenId: ev.leadgenId, ok: true, ...routed });
-        } catch (err) {
-          const msg = err instanceof Error ? err.message : "Meta lead processing error";
-          if (eventRow) {
-            await prisma.webhookEvent.update({
-              where: { id: eventRow.id },
-              data: { status: "FAILED", errorMessage: msg, processedAt: new Date() },
-            });
-          }
-          results.push({ leadgenId: ev.leadgenId, ok: false, reason: msg });
-        }
+            metaLeadgenId: ev.leadgenId,
+            metaFormId: ev.formId,
+            externalEventId: `meta_${ev.leadgenId}`,
+            status: "PENDING",
+            payloadJson: ev as unknown as Prisma.InputJsonValue,
+          },
+        });
+        enqueued += 1;
       }
 
-      return NextResponse.json({ ok: true, eventsProcessed: results.length, results });
+      log.info("Meta webhook events enqueued for durable worker", {
+        enqueued,
+        deduplicated,
+      });
+
+      return NextResponse.json({ ok: true, queued: enqueued, deduplicated }, { status: 200 });
     }
 
     // Branch 2: Direct JSON / Google Ads Lead Form Extension webhook
@@ -199,60 +142,59 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const phone = normalizeIndianPhone(parsedLead.phone);
-    if (!phone) {
+    const phoneE164 = normalizeIndianPhone(parsedLead.phone);
+    if (!phoneE164) {
       return NextResponse.json(
         { error: "Phone must be a valid Indian 10-digit or +91 number" },
         { status: 400 }
       );
     }
 
-    const routed = await routeAndProcessEnquiry({
-      workspaceId: DEFAULT_WORKSPACE_ID,
-      metaFormId: parsedLead.metaFormId,
-      metaPageId: parsedLead.metaPageId,
-      externalLeadId: parsedLead.externalLeadId,
-      name: parsedLead.name,
-      phoneE164: phone,
+    const externalEventId = parsedLead.externalLeadId
+      ? `${parsedLead.source}_${parsedLead.externalLeadId}`
+      : undefined;
+
+    if (externalEventId) {
+      const existing = await prisma.webhookEvent.findUnique({
+        where: { externalEventId },
+        select: { id: true },
+      });
+      if (existing) {
+        return NextResponse.json(
+          { ok: true, queued: 0, deduplicated: 1, eventId: existing.id },
+          { status: 200 }
+        );
+      }
+    }
+
+    const eventRow = await prisma.webhookEvent.create({
+      data: {
+        workspaceId: DEFAULT_WORKSPACE_ID,
+        source: parsedLead.source,
+        metaFormId: parsedLead.metaFormId ?? null,
+        externalEventId,
+        status: "PENDING",
+        payloadJson: {
+          ...parsedLead,
+          phone: phoneE164,
+        } as unknown as Prisma.InputJsonValue,
+      },
+      select: { id: true },
+    });
+
+    log.info("Direct/Google Ads lead event enqueued for durable worker", {
+      eventId: eventRow.id,
       source: parsedLead.source,
-      enquiryCreatedAt: parsedLead.enquiryCreatedAt
-        ? new Date(parsedLead.enquiryCreatedAt)
-        : new Date(),
-      triggerCall: parsedLead.triggerCall && metaSecrets.autoDialEnabled,
-      samplePayload: rawJson,
     });
 
-    await prisma.webhookEvent
-      .create({
-        data: {
-          workspaceId: DEFAULT_WORKSPACE_ID,
-          source: parsedLead.source,
-          externalEventId: parsedLead.externalLeadId
-            ? `${parsedLead.source}_${parsedLead.externalLeadId}`
-            : undefined,
-          status: routed.dialed ? "PROCESSED" : routed.queued ? "QUEUED" : "IGNORED",
-          callbackLatencySec: Number(((Date.now() - receivedAt) / 1000).toFixed(2)),
-          errorMessage: routed.dialed ? null : routed.reason,
-          payloadJson: rawJson as Prisma.InputJsonValue,
-          processedAt: new Date(),
-        },
-      })
-      .catch(() => null);
-
-    return NextResponse.json({
-      ok: true,
-      leadId: routed.enquiryId,
-      enquiryId: routed.enquiryId,
-      projectId: routed.projectId,
-      usedFallbackProject: routed.usedFallbackProject,
-      deduplicated: routed.deduplicated ?? false,
-      dialed: routed.dialed,
-      queued: routed.queued,
-      roomName: routed.roomName,
-      reason: routed.reason,
-    });
+    return NextResponse.json(
+      { ok: true, queued: 1, deduplicated: 0, eventId: eventRow.id },
+      { status: 200 }
+    );
   } catch (err) {
-    console.error("[POST /api/webhooks/meta] Error:", err);
+    log.error("Webhook enqueue failed", {
+      error: err instanceof Error ? err.message : "unknown",
+    });
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
 }
