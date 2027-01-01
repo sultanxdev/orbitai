@@ -8,6 +8,10 @@ import { normalizeIndianPhone } from "../lib/domain/time-guard";
 import { logger } from "../lib/observability/logger";
 import { processDueScheduledCalls } from "../lib/voice/call-queue";
 import { routeAndProcessEnquiry } from "../lib/voice/enquiry-router";
+import {
+  indexApprovedKnowledgeDocs,
+  processUploadedKnowledgeDocs,
+} from "./rag-worker";
 
 interface ClaimedWebhookEvent {
   id: string;
@@ -24,8 +28,10 @@ const MAX_WEBHOOK_ATTEMPTS = 3;
 let loopsStarted = false;
 let webhookTimer: ReturnType<typeof setInterval> | null = null;
 let queueTimer: ReturnType<typeof setInterval> | null = null;
+let ragTimer: ReturnType<typeof setInterval> | null = null;
 let webhookRunning = false;
 let queueRunning = false;
+let ragRunning = false;
 
 /**
  * Atomically claims PENDING WebhookEvent rows using PostgreSQL
@@ -263,6 +269,22 @@ export function startDurableWorkerLoops() {
       });
   }, 60_000);
 
+  ragTimer = setInterval(() => {
+    if (ragRunning) return;
+    ragRunning = true;
+    void processUploadedKnowledgeDocs(3)
+      .then(() => indexApprovedKnowledgeDocs(3))
+      .catch((err) =>
+        logger.warn("RAG ingestion poll cycle failed", {
+          error: err instanceof Error ? err.message : "unknown",
+        })
+      )
+      .finally(() => {
+        ragRunning = false;
+      });
+  }, 15_000);
+
   webhookTimer.unref?.();
   queueTimer.unref?.();
+  ragTimer.unref?.();
 }
