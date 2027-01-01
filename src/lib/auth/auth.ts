@@ -1,7 +1,9 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "../db/prisma";
 import { sendPasswordResetEmail, sendWelcomeEmail } from "../email/resend";
+import { isEmailAllowedForSignup } from "./allowlist";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
@@ -59,6 +61,15 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        before: async (user) => {
+          if (!isEmailAllowedForSignup(user.email)) {
+            throw new APIError("FORBIDDEN", {
+              message:
+                "This OrbitAI workspace is invite-only. Contact the workspace owner to request access.",
+            });
+          }
+          return { data: user };
+        },
         after: async (user) => {
           try {
             await sendWelcomeEmail({ to: user.email, name: user.name });

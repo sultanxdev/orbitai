@@ -317,9 +317,9 @@ export function LoginForm({
         </button>
       </form>
       <p className="mt-6 text-center text-xs text-[#73756D]">
-        No account yet?{" "}
+        Invited to this workspace?{" "}
         <Link href="/signup" className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]">
-          Create account
+          Accept invite
         </Link>
       </p>
     </AuthCard>
@@ -358,7 +358,10 @@ export function SignupForm({
   };
 
   return (
-    <AuthCard title="Create owner account" subtitle="Sign up to manage your real estate Hinglish voice AI agent.">
+    <AuthCard title="Accept invite" subtitle="Invite-only access. Sign up with your pre-approved email address.">
+      <div className="mb-4 rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] px-3.5 py-2.5 text-xs text-[#73756D]">
+        Only emails invited by the workspace owner can create an account.
+      </div>
       <SocialButtons providers={socialProviders} />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -405,7 +408,7 @@ export function SignupForm({
           disabled={loading}
           className="w-full rounded-xl bg-[#F45B2A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e04c1d] disabled:opacity-60"
         >
-          {loading ? "Creating account..." : "Create Account"}
+          {loading ? "Creating account..." : "Create Invited Account"}
         </button>
       </form>
       <p className="mt-6 text-center text-xs text-[#73756D]">
