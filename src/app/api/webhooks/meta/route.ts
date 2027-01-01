@@ -1,16 +1,19 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
-import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
-import { enqueueScheduledCall } from "@/lib/voice/call-queue";
-import { parseLeadWebhookPayload } from "@/lib/domain/lead-webhook";
+import { Prisma } from "@prisma/client";
 import {
-  getNextIstWindowStart,
-  isLeadWithinSevenDays,
-  isWithinIstCallingWindow,
-  normalizeIndianPhone,
-} from "@/lib/domain/time-guard";
-import { decryptSecret } from "@/lib/security/crypto";
+  DEFAULT_WORKSPACE_ID,
+  ensureDefaultWorkspace,
+  loadMetaSecrets,
+} from "@/lib/config/runtime-config";
+import { prisma } from "@/lib/db/prisma";
+import {
+  fetchMetaLeadDetails,
+  parseLeadWebhookPayload,
+  parseMetaLeadgenEvents,
+} from "@/lib/domain/lead-webhook";
+import { normalizeIndianPhone } from "@/lib/domain/time-guard";
+import { routeAndProcessEnquiry } from "@/lib/voice/enquiry-router";
 
 function timingSafeEquals(aValue: string, bValue: string): boolean {
   const a = Buffer.from(aValue);
@@ -18,45 +21,56 @@ function timingSafeEquals(aValue: string, bValue: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function verifyMetaSignature(rawBody: string, signatureHeader: string | null): boolean {
-  const secret = process.env.META_APP_SECRET?.trim();
+function verifyMetaSignature(
+  rawBody: string,
+  signatureHeader: string | null,
+  secret: string | null
+): boolean {
   if (!secret || !signatureHeader) return false;
   const expected = `sha256=${createHmac("sha256", secret).update(rawBody).digest("hex")}`;
-  const a = Buffer.from(expected);
-  const b = Buffer.from(signatureHeader);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return timingSafeEquals(expected, signatureHeader);
 }
 
 export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get("hub.mode");
   const token = req.nextUrl.searchParams.get("hub.verify_token");
   const challenge = req.nextUrl.searchParams.get("hub.challenge");
-  const expected = process.env.META_WEBHOOK_VERIFY_TOKEN?.trim();
+  const metaSecrets = await loadMetaSecrets(DEFAULT_WORKSPACE_ID);
 
-  if (mode === "subscribe" && token && expected && timingSafeEquals(token, expected)) {
+  if (
+    mode === "subscribe" &&
+    token &&
+    metaSecrets.verifyToken &&
+    timingSafeEquals(token, metaSecrets.verifyToken)
+  ) {
     return new NextResponse(challenge ?? "", { status: 200 });
   }
   return NextResponse.json({ error: "Invalid verify token" }, { status: 403 });
 }
 
 export async function POST(req: NextRequest) {
+  const receivedAt = Date.now();
   try {
     const rawBody = await req.text();
     const rawJson = JSON.parse(rawBody) as unknown;
     const apiKey = req.headers.get("x-api-key")?.trim();
     const metaSig = req.headers.get("x-hub-signature-256");
 
-    const profile = await prisma.companyProfile.findUnique({ where: { id: "default" } });
-    if (!profile) {
-      return NextResponse.json({ error: "Company profile not seeded" }, { status: 500 });
-    }
+    await ensureDefaultWorkspace();
+    const metaSecrets = await loadMetaSecrets(DEFAULT_WORKSPACE_ID);
 
     const parsedLead = parseLeadWebhookPayload(rawJson);
-    const authorizedByKey = Boolean(apiKey && timingSafeEquals(apiKey, profile.webhookApiKey));
-    const authorizedByGoogleKey = Boolean(
-      parsedLead?.googleKey && timingSafeEquals(parsedLead.googleKey, profile.webhookApiKey)
+    const metaEvents = parseMetaLeadgenEvents(rawJson);
+
+    const authorizedByKey = Boolean(
+      apiKey && metaSecrets.webhookApiKey && timingSafeEquals(apiKey, metaSecrets.webhookApiKey)
     );
-    const authorizedByMeta = verifyMetaSignature(rawBody, metaSig);
+    const authorizedByGoogleKey = Boolean(
+      parsedLead?.googleKey &&
+        metaSecrets.webhookApiKey &&
+        timingSafeEquals(parsedLead.googleKey, metaSecrets.webhookApiKey)
+    );
+    const authorizedByMeta = verifyMetaSignature(rawBody, metaSig, metaSecrets.appSecret);
 
     if (!authorizedByKey && !authorizedByGoogleKey && !authorizedByMeta) {
       return NextResponse.json(
@@ -65,11 +79,121 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Branch 1: Native Meta Lead Ads webhook ({ object: "page", entry: [{ changes: [{ value: { leadgen_id } }] }] })
+    if (metaEvents.length > 0) {
+      const results = [];
+      for (const ev of metaEvents) {
+        const eventRow = await prisma.webhookEvent
+          .upsert({
+            where: { externalEventId: `meta_${ev.leadgenId}` },
+            update: {},
+            create: {
+              workspaceId: DEFAULT_WORKSPACE_ID,
+              source: "meta_lead_ad",
+              externalEventId: `meta_${ev.leadgenId}`,
+              status: "RECEIVED",
+              payloadJson: ev as unknown as Prisma.InputJsonValue,
+            },
+          })
+          .catch(() => null);
+
+        if (!metaSecrets.pageAccessToken) {
+          if (eventRow) {
+            await prisma.webhookEvent.update({
+              where: { id: eventRow.id },
+              data: {
+                status: "FAILED",
+                errorMessage: "META_PAGE_ACCESS_TOKEN not configured in Settings → Meta Configuration.",
+                processedAt: new Date(),
+              },
+            });
+          }
+          results.push({ leadgenId: ev.leadgenId, ok: false, reason: "Missing Meta Page Access Token" });
+          continue;
+        }
+
+        try {
+          const adForm = await prisma.adFormMapping.findUnique({
+            where: { metaFormId: ev.formId },
+            select: { fieldMapJson: true },
+          });
+          const fieldMap =
+            adForm?.fieldMapJson && typeof adForm.fieldMapJson === "object"
+              ? (adForm.fieldMapJson as Record<string, string>)
+              : null;
+
+          const details = await fetchMetaLeadDetails({
+            leadgenId: ev.leadgenId,
+            pageAccessToken: metaSecrets.pageAccessToken,
+            fieldMap,
+          });
+
+          const phoneE164 = details ? normalizeIndianPhone(details.phone) : null;
+          if (!details || !phoneE164) {
+            if (eventRow) {
+              await prisma.webhookEvent.update({
+                where: { id: eventRow.id },
+                data: {
+                  status: "IGNORED",
+                  errorMessage: "No valid Indian phone number found in Meta lead fields.",
+                  processedAt: new Date(),
+                },
+              });
+            }
+            results.push({ leadgenId: ev.leadgenId, ok: false, reason: "Invalid or missing phone" });
+            continue;
+          }
+
+          const routed = await routeAndProcessEnquiry({
+            workspaceId: DEFAULT_WORKSPACE_ID,
+            metaFormId: ev.formId,
+            metaPageId: ev.pageId,
+            metaLeadgenId: ev.leadgenId,
+            name: details.name,
+            phoneE164,
+            email: details.email,
+            bhk: details.bhk,
+            budget: details.budget,
+            source: "meta_lead_ad",
+            enquiryCreatedAt: ev.createdAt ? new Date(ev.createdAt) : new Date(),
+            triggerCall: metaSecrets.autoDialEnabled,
+            samplePayload: details.rawFields,
+          });
+
+          const latencySec = Number(((Date.now() - receivedAt) / 1000).toFixed(2));
+          if (eventRow) {
+            await prisma.webhookEvent.update({
+              where: { id: eventRow.id },
+              data: {
+                status: routed.dialed ? "PROCESSED" : routed.queued ? "QUEUED" : "IGNORED",
+                callbackLatencySec: latencySec,
+                errorMessage: routed.dialed ? null : routed.reason,
+                processedAt: new Date(),
+              },
+            });
+          }
+          results.push({ leadgenId: ev.leadgenId, ok: true, ...routed });
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "Meta lead processing error";
+          if (eventRow) {
+            await prisma.webhookEvent.update({
+              where: { id: eventRow.id },
+              data: { status: "FAILED", errorMessage: msg, processedAt: new Date() },
+            });
+          }
+          results.push({ leadgenId: ev.leadgenId, ok: false, reason: msg });
+        }
+      }
+
+      return NextResponse.json({ ok: true, eventsProcessed: results.length, results });
+    }
+
+    // Branch 2: Direct JSON / Google Ads Lead Form Extension webhook
     if (!parsedLead) {
       return NextResponse.json(
         {
           error:
-            "Invalid lead payload. Send { name, phone } or a Google Ads user_column_data webhook payload.",
+            "Invalid lead payload. Send Meta leadgen event, { name, phone }, or Google Ads user_column_data.",
         },
         { status: 400 }
       );
@@ -83,116 +207,49 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (parsedLead.externalLeadId) {
-      const existing = await prisma.lead.findUnique({
-        where: { externalLeadId: parsedLead.externalLeadId },
-      });
-      if (existing) {
-        return NextResponse.json({ ok: true, deduplicated: true, leadId: existing.id });
-      }
-    }
-
-    const enquiryDate = parsedLead.enquiryCreatedAt
-      ? new Date(parsedLead.enquiryCreatedAt)
-      : new Date();
-    const withinSevenDays = isLeadWithinSevenDays(enquiryDate);
-
-    const optedOutExisting = await prisma.lead.findFirst({
-      where: { phone, status: "NOT_INTERESTED" },
-      select: { id: true },
+    const routed = await routeAndProcessEnquiry({
+      workspaceId: DEFAULT_WORKSPACE_ID,
+      metaFormId: parsedLead.metaFormId,
+      metaPageId: parsedLead.metaPageId,
+      externalLeadId: parsedLead.externalLeadId,
+      name: parsedLead.name,
+      phoneE164: phone,
+      source: parsedLead.source,
+      enquiryCreatedAt: parsedLead.enquiryCreatedAt
+        ? new Date(parsedLead.enquiryCreatedAt)
+        : new Date(),
+      triggerCall: parsedLead.triggerCall && metaSecrets.autoDialEnabled,
+      samplePayload: rawJson,
     });
 
-    // Step 1: Always persist the enquiry to PostgreSQL first.
-    const lead = await prisma.lead.create({
-      data: {
-        externalLeadId: parsedLead.externalLeadId,
-        name: parsedLead.name,
-        phone,
-        source: parsedLead.source,
-        score: 10,
-        heat: "COLD",
-      },
-    });
-
-    const shouldDial = parsedLead.triggerCall;
-    const insideIstWindow = isWithinIstCallingWindow();
-
-    if (
-      shouldDial &&
-      profile.sipTrunkId &&
-      withinSevenDays &&
-      !optedOutExisting &&
-      !insideIstWindow
-    ) {
-      const scheduledFor = getNextIstWindowStart();
-      const { job } = await enqueueScheduledCall({
-        leadId: lead.id,
-        reason: "AFTER_HOURS",
-        scheduledFor,
-      });
-
-      return NextResponse.json({
-        ok: true,
-        leadId: lead.id,
-        source: lead.source,
-        dialed: false,
-        queued: true,
-        scheduledCallId: job.id,
-        scheduledFor: job.scheduledFor.toISOString(),
-        reason: "Lead saved and queued for the next 09:00 IST calling window.",
-      });
-    }
-
-    if (!shouldDial || !profile.sipTrunkId || !withinSevenDays || Boolean(optedOutExisting)) {
-      return NextResponse.json({
-        ok: true,
-        leadId: lead.id,
-        source: lead.source,
-        dialed: false,
-        queued: false,
-        reason: optedOutExisting
-          ? "Lead saved; phone previously opted out (NOT_INTERESTED)."
-          : !withinSevenDays
-            ? "Lead saved; TRAI guard blocked auto-dial (>7 days old)."
-            : !profile.sipTrunkId
-              ? "Lead saved; configure LiveKit SIP trunk ID in Property Data settings."
-              : "Lead saved without dialing.",
-      });
-    }
-
-    // Step 2: Immediately trigger outbound AI call after DB save (targets <30s connection).
-    const result = await dispatchOutboundSipCall({
-      sipTrunkId: profile.sipTrunkId,
-      leadId: lead.id,
-      leadName: lead.name,
-      phone: lead.phone,
-      metadata: {
-        leadId: lead.id,
-        leadName: lead.name,
-        leadPhone: lead.phone,
-        companyName: profile.companyName,
-        projectName: profile.projectName,
-        location: profile.location,
-        priceRange: profile.priceRange,
-        configurations: profile.configurations,
-        amenities: profile.amenities,
-        brochureUrl: profile.brochureUrl,
-        mapsUrl: profile.mapsUrl,
-        agentName: profile.agentName,
-        ownerAlertEmail: profile.ownerAlertEmail,
-        waPhoneId: profile.waPhoneId,
-        waToken: decryptSecret(profile.waToken),
-        ratePerMinuteInr: profile.ratePerMinuteInr,
-        mode: "sip",
-      },
-    });
+    await prisma.webhookEvent
+      .create({
+        data: {
+          workspaceId: DEFAULT_WORKSPACE_ID,
+          source: parsedLead.source,
+          externalEventId: parsedLead.externalLeadId
+            ? `${parsedLead.source}_${parsedLead.externalLeadId}`
+            : undefined,
+          status: routed.dialed ? "PROCESSED" : routed.queued ? "QUEUED" : "IGNORED",
+          callbackLatencySec: Number(((Date.now() - receivedAt) / 1000).toFixed(2)),
+          errorMessage: routed.dialed ? null : routed.reason,
+          payloadJson: rawJson as Prisma.InputJsonValue,
+          processedAt: new Date(),
+        },
+      })
+      .catch(() => null);
 
     return NextResponse.json({
       ok: true,
-      leadId: lead.id,
-      source: lead.source,
-      dialed: true,
-      roomName: result.roomName,
+      leadId: routed.enquiryId,
+      enquiryId: routed.enquiryId,
+      projectId: routed.projectId,
+      usedFallbackProject: routed.usedFallbackProject,
+      deduplicated: routed.deduplicated ?? false,
+      dialed: routed.dialed,
+      queued: routed.queued,
+      roomName: routed.roomName,
+      reason: routed.reason,
     });
   } catch (err) {
     console.error("[POST /api/webhooks/meta] Error:", err);

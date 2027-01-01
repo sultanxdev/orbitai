@@ -1,17 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { getServerSession } from "@/lib/auth/session";
+import { DEFAULT_WORKSPACE_ID, ensureDefaultWorkspace } from "@/lib/config/runtime-config";
 import { prisma } from "@/lib/db/prisma";
-import { dispatchAgentAndCreateBrowserToken } from "@/lib/voice/livekit";
-
 import { checkDemoRateLimit } from "@/lib/security/rate-limit";
-import { decryptSecret } from "@/lib/security/crypto";
+import { dispatchScopedBrowserDemoToken } from "@/lib/voice/livekit";
 
 const schema = z.object({
   callerName: z.string().trim().max(80).optional(),
+  projectId: z.string().trim().optional(),
 });
 
 export async function POST(req: NextRequest) {
   try {
+    const publicDemoEnabled =
+      process.env.ENABLE_PUBLIC_LIVE_DEMO?.trim().toLowerCase() === "true";
+
+    if (!publicDemoEnabled) {
+      const session = await getServerSession();
+      if (!session) {
+        return NextResponse.json(
+          {
+            error:
+              "Live browser voice demo is restricted to workspace owners. Please submit a request via /request-access.",
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     const ip =
       req.headers.get("cf-connecting-ip")?.trim() ||
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -31,29 +48,64 @@ export async function POST(req: NextRequest) {
     }
 
     const parsed = schema.safeParse(await req.json().catch(() => ({})));
-    const callerName = parsed.success && parsed.data.callerName
-      ? parsed.data.callerName
-      : "Property Buyer";
+    const callerName =
+      parsed.success && parsed.data.callerName ? parsed.data.callerName : "Demo Buyer";
 
-    const profile = await prisma.companyProfile.findUnique({ where: { id: "default" } });
+    const workspace = await ensureDefaultWorkspace();
+    let project = parsed.success && parsed.data.projectId
+      ? await prisma.project.findFirst({
+          where: { id: parsed.data.projectId, workspaceId: workspace.id },
+        })
+      : await prisma.project.findFirst({
+          where: { workspaceId: workspace.id, isActive: true, isDefaultFallback: true },
+        });
 
-    const session = await dispatchAgentAndCreateBrowserToken({
+    if (!project) {
+      project = await prisma.project.create({
+        data: {
+          workspaceId: workspace.id,
+          name: "Emerald Enclave Phase 2",
+          slug: "emerald-enclave-phase-2",
+          isActive: true,
+          isDefaultFallback: true,
+          location: "Sohna Road, Gurgaon",
+          bhkConfigs: ["2 BHK", "3 BHK"],
+          priceDisplayText: "2 BHK starting 92 Lakh, 3 BHK starting 1.15 Cr",
+        },
+      });
+    }
+
+    const contact = await prisma.contact.upsert({
+      where: {
+        workspaceId_phoneE164: { workspaceId: workspace.id, phoneE164: "+910000000000" },
+      },
+      update: { name: callerName },
+      create: {
+        workspaceId: workspace.id,
+        phoneE164: "+910000000000",
+        name: callerName,
+      },
+    });
+
+    const enquiry = await prisma.enquiry.create({
+      data: {
+        workspaceId: workspace.id,
+        contactId: contact.id,
+        projectId: project.id,
+        source: "demo",
+        status: "NEW",
+        score: 10,
+        heat: "COLD",
+      },
+    });
+
+    const session = await dispatchScopedBrowserDemoToken({
+      callerName,
       metadata: {
-        leadName: callerName,
-        leadPhone: "+910000000000",
-        companyName: profile?.companyName || "Skyline Properties",
-        projectName: profile?.projectName || "Emerald Enclave Phase 2",
-        location: profile?.location || "Sohna Road, Gurgaon",
-        priceRange: profile?.priceRange || "2 BHK starting 92 Lakh, 3 BHK starting 1.15 Cr",
-        configurations: profile?.configurations || "2 BHK, 3 BHK",
-        amenities: profile?.amenities || "RERA approved, clubhouse, covered parking",
-        brochureUrl: profile?.brochureUrl || "https://orbitai.sultanx.dev/meta/twitter-card.jpg",
-        mapsUrl: profile?.mapsUrl || "https://maps.google.com/?q=Sohna+Road+Gurgaon",
-        agentName: profile?.agentName || "Riya",
-        ownerAlertEmail: profile?.ownerAlertEmail,
-        waPhoneId: profile?.waPhoneId,
-        waToken: decryptSecret(profile?.waToken),
-        ratePerMinuteInr: profile?.ratePerMinuteInr ?? Number(process.env.PRICE_PER_MINUTE_INR || 4),
+        workspaceId: workspace.id,
+        projectId: project.id,
+        enquiryId: enquiry.id,
+        contactId: contact.id,
         mode: "web_demo",
       },
     });
