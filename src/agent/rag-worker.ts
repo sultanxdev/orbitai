@@ -1,17 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { loadWorkspaceKeys } from "../lib/config/runtime-config";
+import { embedTexts } from "../lib/ai/embedding-client";
+import { extractBrochurePageWithVision } from "../lib/ai/vision-ocr";
 import { prisma } from "../lib/db/prisma";
 import { logger } from "../lib/observability/logger";
 import { chunkKnowledgeText, isLowTextDensity } from "../lib/rag/chunking";
-import { formatVectorLiteral, generateEmbedding768 } from "../lib/rag/embeddings";
+import { formatVectorLiteral } from "../lib/rag/embeddings";
 import { invalidateRagCache } from "../lib/rag/search";
-import { runVisionOcrFallback } from "../lib/rag/vision-ocr";
 
-/**
- * Lightweight pure-JS text extraction for TXT/MD and basic readable PDF streams.
- * If text density per page is low (e.g. image-heavy Canva/builder PDFs),
- * falls back automatically to Vision-LLM OCR.
- */
 function extractBasicText(buffer: Buffer, mimeType: string): {
   text: string;
   estimatedPages: number;
@@ -21,7 +16,6 @@ function extractBasicText(buffer: Buffer, mimeType: string): {
     return { text, estimatedPages: Math.max(1, Math.ceil(text.length / 2200)) };
   }
 
-  // Extract printable ASCII/UTF-8 text sequences from PDF content streams
   const raw = buffer.toString("latin1");
   const pageMatches = raw.match(/\/Type\s*\/Page\b/g);
   const estimatedPages = Math.max(1, pageMatches?.length ?? 1);
@@ -34,24 +28,21 @@ function extractBasicText(buffer: Buffer, mimeType: string): {
     if (cleaned.length >= 2) textMatches.push(cleaned);
   }
 
-  return {
-    text: textMatches.join(" "),
-    estimatedPages,
-  };
+  return { text: textMatches.join(" "), estimatedPages };
 }
 
 /**
  * Stage 1: Claims UPLOADED KnowledgeDocuments via FOR UPDATE SKIP LOCKED,
- * extracts text (with Vision-OCR fallback on low-density PDFs), and pauses at
- * EXTRACTED_PREVIEW so an admin can inspect/edit before clicking "Approve & Index".
+ * extracts text (falling back to Vision-LLM OCR via `LLM_VISION` chain on low-density PDFs),
+ * and pauses at EXTRACTED_PREVIEW for admin review.
  */
 export async function processUploadedKnowledgeDocs(limit = 3): Promise<{
   claimed: number;
   previewReady: number;
   failed: number;
 }> {
-  const docs = await prisma.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<
+  const docs = await prisma.$transaction(async (tx) =>
+    tx.$queryRaw<
       Array<{
         id: string;
         projectId: string;
@@ -66,9 +57,8 @@ export async function processUploadedKnowledgeDocs(limit = 3): Promise<{
       ORDER BY "createdAt" ASC
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
-    `;
-    return rows;
-  });
+    `
+  );
 
   let previewReady = 0;
   let failed = 0;
@@ -81,9 +71,6 @@ export async function processUploadedKnowledgeDocs(limit = 3): Promise<{
       });
       if (!project) continue;
 
-      const keys = await loadWorkspaceKeys(project.workspaceId);
-
-      // Download file bytes (supports https:// R2/S3 URLs and data: URLs for direct uploads)
       let fileBytes: Buffer;
       if (doc.storageUrl.startsWith("data:")) {
         const b64 = doc.storageUrl.split(",")[1] || "";
@@ -99,26 +86,22 @@ export async function processUploadedKnowledgeDocs(limit = 3): Promise<{
       let usedVisionOcr = false;
 
       if (isLowTextDensity(finalText, extracted.estimatedPages)) {
-        logger.info("Low PDF text density detected; invoking Vision-LLM OCR fallback", {
+        logger.info("Low PDF text density detected; running Vision OCR chain", {
           documentId: doc.id,
           projectId: doc.projectId,
-          estimatedPages: extracted.estimatedPages,
         });
-
-        const ocr = await runVisionOcrFallback({
-          fileBytes,
-          mimeType: doc.mimeType,
-          filename: doc.filename,
-          keys,
-        });
-
-        if (ocr.used && ocr.text) {
-          finalText = ocr.text;
+        const visionText = await extractBrochurePageWithVision(
+          project.workspaceId,
+          fileBytes.toString("base64"),
+          doc.mimeType
+        );
+        if (visionText) {
+          finalText = visionText;
           usedVisionOcr = true;
-        } else if (!finalText) {
-          throw new Error(ocr.error || "No readable text could be extracted.");
         }
       }
+
+      if (!finalText) throw new Error("No readable text extracted.");
 
       await prisma.knowledgeDocument.update({
         where: { id: doc.id },
@@ -145,18 +128,17 @@ export async function processUploadedKnowledgeDocs(limit = 3): Promise<{
 }
 
 /**
- * Stage 2: Claims INDEXING KnowledgeDocuments (after admin approves preview),
- * chunks at 350–500 tokens with 60-token overlap, embeds via Google AI Studio /
- * OpenAI-compatible 768-dim model, upserts KnowledgeChunk rows, and bumps
- * Project.knowledgeVersion to invalidate RAG caches.
+ * Stage 2: Claims INDEXING KnowledgeDocuments, chunks at 350–500 tokens (60 overlap),
+ * embeds in batches using unified 1024-dim embedTexts(), records embeddingProvider +
+ * embeddingModel on KnowledgeDocument for vector-space integrity, and bumps knowledgeVersion.
  */
 export async function indexApprovedKnowledgeDocs(limit = 3): Promise<{
   claimed: number;
   indexed: number;
   failed: number;
 }> {
-  const docs = await prisma.$transaction(async (tx) => {
-    const rows = await tx.$queryRaw<
+  const docs = await prisma.$transaction(async (tx) =>
+    tx.$queryRaw<
       Array<{
         id: string;
         projectId: string;
@@ -171,9 +153,8 @@ export async function indexApprovedKnowledgeDocs(limit = 3): Promise<{
       ORDER BY "updatedAt" ASC
       LIMIT ${limit}
       FOR UPDATE SKIP LOCKED
-    `;
-    return rows;
-  });
+    `
+  );
 
   let indexed = 0;
   let failed = 0;
@@ -189,24 +170,27 @@ export async function indexApprovedKnowledgeDocs(limit = 3): Promise<{
       });
       if (!project) continue;
 
-      const keys = await loadWorkspaceKeys(project.workspaceId);
       const chunks = chunkKnowledgeText(textToIndex, {
         targetTokens: 420,
         maxTokens: 500,
         overlapTokens: 60,
       });
 
-      // Replace previous chunks atomically before inserting fresh ones
+      const embedded = await embedTexts(
+        project.workspaceId,
+        chunks.map((c) => c.content),
+        { inputType: "document" }
+      ).catch(() => null);
+
       await prisma.knowledgeChunk.deleteMany({ where: { documentId: doc.id } });
 
-      for (const chunk of chunks) {
-        const embedding = await generateEmbedding768(chunk.content, { keys }).catch(
-          () => null
-        );
+      for (let i = 0; i < chunks.length; i += 1) {
+        const chunk = chunks[i];
+        const vec = embedded?.vectors?.[i];
         const chunkId = `chk_${randomUUID().replace(/-/g, "").slice(0, 20)}`;
 
-        if (embedding) {
-          const vecLiteral = formatVectorLiteral(embedding);
+        if (vec) {
+          const vecLiteral = formatVectorLiteral(vec);
           await prisma.$executeRaw`
             INSERT INTO "KnowledgeChunk" ("id", "documentId", "projectId", "chunkIndex", "content", "tokenCount", "embedding", "contentTsv", "createdAt")
             VALUES (
@@ -241,7 +225,13 @@ export async function indexApprovedKnowledgeDocs(limit = 3): Promise<{
       await prisma.$transaction([
         prisma.knowledgeDocument.update({
           where: { id: doc.id },
-          data: { status: "READY", chunkCount: chunks.length, errorMessage: null },
+          data: {
+            status: "READY",
+            chunkCount: chunks.length,
+            embeddingProvider: embedded?.provider ?? null,
+            embeddingModel: embedded?.model ?? null,
+            errorMessage: null,
+          },
         }),
         prisma.project.update({
           where: { id: doc.projectId },
@@ -251,10 +241,12 @@ export async function indexApprovedKnowledgeDocs(limit = 3): Promise<{
 
       invalidateRagCache(doc.projectId);
       indexed += 1;
-      logger.info("KnowledgeDocument indexed successfully", {
+      logger.info("KnowledgeDocument indexed", {
         documentId: doc.id,
         projectId: doc.projectId,
         chunkCount: chunks.length,
+        embeddingProvider: embedded?.provider ?? "keyword_only",
+        embeddingModel: embedded?.model ?? "none",
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Indexing failed";

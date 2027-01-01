@@ -4,28 +4,18 @@ import { getServerSession } from "@/lib/auth/session";
 import { DEFAULT_WORKSPACE_ID } from "@/lib/config/runtime-config";
 import { prisma } from "@/lib/db/prisma";
 import { decryptSecret } from "@/lib/security/crypto";
-import { recordCredentialHealth, testProviderConnection } from "@/lib/voice/failover";
+import { testProviderConnection } from "@/lib/voice/failover";
 
 const testSchema = z.object({
-  provider: z.enum([
-    "google_ai",
-    "openrouter",
-    "groq",
-    "openai",
-    "custom_llm",
-    "sarvam",
-    "msg91",
-    "fast2sms",
-    "resend",
-    "telegram",
-  ]),
-  slot: z.enum(["primary", "secondary", "tertiary"]),
+  provider: z.string().trim().min(1),
+  slot: z.enum(["primary", "secondary", "tertiary", "PRIMARY", "SECONDARY", "TERTIARY"]),
   apiKey: z.string().trim().optional(),
   baseUrl: z.string().trim().optional(),
   model: z.string().trim().optional(),
   extraConfig: z.record(z.unknown()).optional(),
 });
 
+/** Legacy compatibility route kept for Notifications tab probes */
 export async function POST(req: NextRequest) {
   const session = await getServerSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -39,13 +29,13 @@ export async function POST(req: NextRequest) {
   }
 
   const d = parsed.data;
-  const stored = await prisma.providerCredential.findUnique({
+  const normalizedSlot = d.slot.toUpperCase() as "PRIMARY" | "SECONDARY" | "TERTIARY";
+
+  const stored = await prisma.providerCredential.findFirst({
     where: {
-      workspaceId_provider_slot: {
-        workspaceId: DEFAULT_WORKSPACE_ID,
-        provider: d.provider,
-        slot: d.slot,
-      },
+      workspaceId: DEFAULT_WORKSPACE_ID,
+      provider: d.provider,
+      slot: normalizedSlot,
     },
   });
 
@@ -86,11 +76,16 @@ export async function POST(req: NextRequest) {
   });
 
   if (stored?.id) {
-    await recordCredentialHealth({
-      credentialId: stored.id,
-      status: result.ok ? "ok" : "error",
-      error: result.ok ? null : result.message,
-    });
+    await prisma.providerCredential
+      .update({
+        where: { id: stored.id },
+        data: {
+          lastHealthStatus: result.ok ? "OK" : "ERROR",
+          lastError: result.ok ? null : result.message.slice(0, 300),
+          lastCheckedAt: new Date(),
+        },
+      })
+      .catch(() => null);
   }
 
   return NextResponse.json(result);

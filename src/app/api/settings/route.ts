@@ -12,24 +12,13 @@ import { prisma } from "@/lib/db/prisma";
 import { encryptSecret, isEncryptionEnabled } from "@/lib/security/crypto";
 
 const credentialItemSchema = z.object({
-  provider: z.enum([
-    "google_ai",
-    "openrouter",
-    "groq",
-    "openai",
-    "custom_llm",
-    "sarvam",
-    "livekit",
-    "msg91",
-    "fast2sms",
-    "resend",
-    "telegram",
-  ]),
-  slot: z.enum(["primary", "secondary", "tertiary"]),
+  role: z.enum(["LLM_VOICE", "LLM_VISION", "EMBEDDING", "RERANKER", "STT", "TTS"]),
+  slot: z.enum(["PRIMARY", "SECONDARY", "TERTIARY"]),
+  provider: z.string().trim().min(1).max(80),
   apiKey: z.string().trim().max(600).optional(),
   clearKey: z.boolean().optional(),
   baseUrl: z.string().trim().max(300).optional().or(z.literal("")),
-  model: z.string().trim().max(120).optional().or(z.literal("")),
+  model: z.string().trim().max(160).optional().or(z.literal("")),
   extraConfigJson: z.record(z.unknown()).optional(),
   isActive: z.boolean().optional(),
 });
@@ -71,10 +60,10 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const workspace = await ensureDefaultWorkspace();
-  const [credentials, metaConfig, recentWebhooks] = await Promise.all([
+  const [credentials, metaConfig, recentWebhooks, knowledgeDocCount] = await Promise.all([
     prisma.providerCredential.findMany({
       where: { workspaceId: workspace.id },
-      orderBy: [{ provider: "asc" }, { slot: "asc" }],
+      orderBy: [{ role: "asc" }, { slot: "asc" }],
     }),
     prisma.metaConfig.findUnique({ where: { workspaceId: workspace.id } }),
     prisma.webhookEvent.findMany({
@@ -95,6 +84,9 @@ export async function GET() {
         createdAt: true,
       },
     }),
+    prisma.knowledgeDocument.count({
+      where: { project: { workspaceId: workspace.id } },
+    }),
   ]);
 
   const baseUrl =
@@ -104,11 +96,13 @@ export async function GET() {
   return NextResponse.json({
     encryptionEnabled: isEncryptionEnabled(),
     webhookUrl: `${baseUrl}/api/webhooks/meta`,
+    knowledgeDocCount,
     workspace,
     credentials: credentials.map((c) => ({
       id: c.id,
-      provider: c.provider,
+      role: c.role,
       slot: c.slot,
+      provider: c.provider,
       hasKey: Boolean(c.apiKeyEncrypted),
       baseUrl: c.baseUrl ?? "",
       model: c.model ?? "",
@@ -173,9 +167,9 @@ export async function PUT(req: NextRequest) {
       for (const cred of parsed.data.credentials) {
         const existing = await prisma.providerCredential.findUnique({
           where: {
-            workspaceId_provider_slot: {
+            workspaceId_role_slot: {
               workspaceId: DEFAULT_WORKSPACE_ID,
-              provider: cred.provider,
+              role: cred.role,
               slot: cred.slot,
             },
           },
@@ -189,16 +183,17 @@ export async function PUT(req: NextRequest) {
 
         await prisma.providerCredential.upsert({
           where: {
-            workspaceId_provider_slot: {
+            workspaceId_role_slot: {
               workspaceId: DEFAULT_WORKSPACE_ID,
-              provider: cred.provider,
+              role: cred.role,
               slot: cred.slot,
             },
           },
           update: {
+            provider: cred.provider,
             apiKeyEncrypted: nextEncrypted,
             baseUrl: cred.baseUrl === "" ? null : cred.baseUrl ?? existing?.baseUrl,
-            model: cred.model === "" ? null : cred.model ?? existing?.model,
+            model: cred.model ?? existing?.model ?? "",
             extraConfigJson:
               cred.extraConfigJson !== undefined
                 ? (cred.extraConfigJson as Prisma.InputJsonValue)
@@ -207,11 +202,12 @@ export async function PUT(req: NextRequest) {
           },
           create: {
             workspaceId: DEFAULT_WORKSPACE_ID,
-            provider: cred.provider,
+            role: cred.role,
             slot: cred.slot,
+            provider: cred.provider,
             apiKeyEncrypted: nextEncrypted,
             baseUrl: cred.baseUrl || null,
-            model: cred.model || null,
+            model: cred.model || "",
             extraConfigJson:
               cred.extraConfigJson !== undefined
                 ? (cred.extraConfigJson as Prisma.InputJsonValue)

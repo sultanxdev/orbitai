@@ -343,11 +343,21 @@ export async function loadWorkspaceKeys(
     }
   };
 
-  const pick = (provider: ProviderId, envFallback?: string): ResolvedKeySet => {
+  const pick = (
+    provider: ProviderId,
+    envFallback?: string,
+    roleFilter?: "LLM_VOICE" | "LLM_VISION" | "EMBEDDING" | "RERANKER" | "STT" | "TTS"
+  ): ResolvedKeySet => {
     const orderedSlots: ResolvedCredentialSlot[] = [];
 
     for (const slot of SLOT_ORDER) {
-      const row = creds.find((c) => c.provider === provider && c.slot === slot);
+      const upperSlot = slot.toUpperCase();
+      const row = creds.find(
+        (c) =>
+          c.provider === provider &&
+          c.slot === upperSlot &&
+          (!roleFilter || c.role === roleFilter)
+      );
       if (!row) continue;
       orderedSlots.push({
         id: row.id,
@@ -383,15 +393,16 @@ export async function loadWorkspaceKeys(
   };
 
   const keys: ResolvedWorkspaceKeys = {
-    google_ai: pick("google_ai", process.env.GOOGLE_AI_API_KEY),
-    openrouter: pick("openrouter", process.env.OPENROUTER_API_KEY),
-    groq: pick("groq", process.env.GROQ_API_KEY),
-    openai: pick("openai", process.env.OPENAI_API_KEY),
+    google_ai: pick("google_ai_studio", process.env.GOOGLE_AI_API_KEY, "LLM_VOICE"),
+    openrouter: pick("openrouter", process.env.OPENROUTER_API_KEY, "LLM_VOICE"),
+    groq: pick("groq", process.env.GROQ_API_KEY, "LLM_VOICE"),
+    openai: pick("openai_compatible", process.env.OPENAI_API_KEY, "LLM_VOICE"),
     custom_llm: pick(
-      "custom_llm",
-      process.env.LLM_BASE_URL ? process.env.OPENAI_API_KEY || process.env.SARVAM_API_KEY : undefined
+      "openai_compatible",
+      process.env.LLM_BASE_URL ? process.env.OPENAI_API_KEY || process.env.SARVAM_API_KEY : undefined,
+      "LLM_VOICE"
     ),
-    sarvam: pick("sarvam", process.env.SARVAM_API_KEY),
+    sarvam: pick("sarvam", process.env.SARVAM_API_KEY, "STT"),
     livekit: pick("livekit", process.env.LIVEKIT_API_SECRET),
     msg91: pick("msg91", process.env.MSG91_AUTH_KEY),
     fast2sms: pick("fast2sms", process.env.FAST2SMS_API_KEY),

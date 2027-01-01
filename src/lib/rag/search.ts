@@ -1,13 +1,16 @@
+import {
+  embedTexts,
+  rerankSnippets,
+  resolveActiveEmbeddingIdentity,
+} from "@/lib/ai/embedding-client";
 import type { ResolvedWorkspaceKeys } from "@/lib/config/runtime-config";
 import { prisma } from "@/lib/db/prisma";
+import { logger } from "@/lib/observability/logger";
 import {
   sanitizeSnippetForVoice,
   wrapRagSnippetsSafely,
 } from "@/lib/rag/chunking";
-import {
-  formatVectorLiteral,
-  generateEmbedding768,
-} from "@/lib/rag/embeddings";
+import { formatVectorLiteral } from "@/lib/rag/embeddings";
 
 export interface RagSearchSnippet {
   chunkId: string;
@@ -33,11 +36,26 @@ export function invalidateRagCache(projectId?: string) {
 }
 
 /**
- * Strictly project-scoped hybrid pgvector + tsvector RAG retrieval.
- * Returns top 3 concise, TTS-ready snippets wrapped inside prompt-injection-safe
- * `<knowledge_facts>` data delimiters.
+ * Checks whether stored KnowledgeDocument embeddings match the workspace's active
+ * embedding provider + model. Protects against garbage cosine scores across incompatible spaces.
+ */
+export function isVectorSpaceCompatible(
+  active: { provider: string; model: string } | null,
+  docs: Array<{ embeddingProvider: string | null; embeddingModel: string | null }>
+): boolean {
+  if (!active || docs.length === 0) return false;
+  return docs.every(
+    (d) =>
+      d.embeddingProvider === active.provider && d.embeddingModel === active.model
+  );
+}
+
+/**
+ * Strictly project-scoped hybrid pgvector(1024) + tsvector RAG retrieval
+ * with optional Voyage reranking (top-10 -> top-3).
  */
 export async function searchProjectKnowledge(params: {
+  workspaceId?: string;
   projectId: string;
   knowledgeVersion: number;
   query: string;
@@ -45,13 +63,15 @@ export async function searchProjectKnowledge(params: {
   limit?: number;
 }): Promise<{
   cached: boolean;
-  mode: "hybrid" | "keyword";
+  mode: "hybrid" | "hybrid_reranked" | "keyword";
+  vectorSpaceMismatch?: boolean;
   snippets: RagSearchSnippet[];
   formattedContext: string;
 }> {
   const limit = Math.min(3, Math.max(1, params.limit ?? 3));
   const cleanQuery = params.query.trim().toLowerCase().slice(0, 240);
   const cacheKey = `${params.projectId}:${params.knowledgeVersion}:${cleanQuery}`;
+  const workspaceId = params.workspaceId ?? "default";
 
   const cached = ragQueryCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
@@ -64,49 +84,86 @@ export async function searchProjectKnowledge(params: {
   }
 
   let snippets: RagSearchSnippet[] = [];
-  let mode: "hybrid" | "keyword" = "keyword";
+  let mode: "hybrid" | "hybrid_reranked" | "keyword" = "keyword";
+  let vectorSpaceMismatch = false;
 
-  const queryVec = await generateEmbedding768(cleanQuery, {
-    keys: params.keys,
-  }).catch(() => null);
+  const [activeEmbed, readyDocs] = await Promise.all([
+    resolveActiveEmbeddingIdentity(workspaceId),
+    prisma.knowledgeDocument
+      .findMany({
+        where: { projectId: params.projectId, status: "READY" },
+        select: { embeddingProvider: true, embeddingModel: true },
+      })
+      .catch(() => []),
+  ]);
 
-  if (queryVec) {
-    mode = "hybrid";
-    const vecLiteral = formatVectorLiteral(queryVec);
-    try {
-      const rows = await prisma.$queryRaw<
-        Array<{
-          id: string;
-          content: string;
-          filename: string;
-          score: number;
-        }>
-      >`
-        SELECT
-          c."id",
-          c."content",
-          d."filename",
-          (
-            COALESCE(1 - (c."embedding" <=> ${vecLiteral}::vector), 0) * 0.72 +
-            LEAST(1.0, COALESCE(ts_rank_cd(c."contentTsv", plainto_tsquery('english', ${cleanQuery})), 0)) * 0.28
-          ) AS score
-        FROM "KnowledgeChunk" c
-        INNER JOIN "KnowledgeDocument" d ON d."id" = c."documentId"
-        WHERE c."projectId" = ${params.projectId}
-          AND d."status" = 'READY'
-        ORDER BY score DESC
-        LIMIT ${limit}
-      `;
+  if (activeEmbed && readyDocs.length > 0 && !isVectorSpaceCompatible(activeEmbed, readyDocs)) {
+    vectorSpaceMismatch = true;
+    logger.warn(
+      "Embedding model mismatch detected for project; falling back to keyword tsvector search until re-indexed",
+      {
+        projectId: params.projectId,
+        activeProvider: activeEmbed.provider,
+        activeModel: activeEmbed.model,
+      }
+    );
+  } else if (activeEmbed) {
+    const embedded = await embedTexts(workspaceId, [cleanQuery], {
+      inputType: "query",
+    }).catch(() => null);
 
-      snippets = rows.map((r) => ({
-        chunkId: r.id,
-        source: r.filename,
-        content: sanitizeSnippetForVoice(r.content),
-        score: Number((r.score ?? 0).toFixed(4)),
-      }));
-    } catch {
-      // Fallback to keyword search if pgvector extension isn't enabled yet
-      mode = "keyword";
+    if (embedded?.vectors?.[0]) {
+      mode = "hybrid";
+      const vecLiteral = formatVectorLiteral(embedded.vectors[0]);
+      try {
+        const rows = await prisma.$queryRaw<
+          Array<{
+            id: string;
+            content: string;
+            filename: string;
+            score: number;
+          }>
+        >`
+          SELECT
+            c."id",
+            c."content",
+            d."filename",
+            (
+              COALESCE(1 - (c."embedding" <=> ${vecLiteral}::vector), 0) * 0.72 +
+              LEAST(1.0, COALESCE(ts_rank_cd(c."contentTsv", plainto_tsquery('english', ${cleanQuery})), 0)) * 0.28
+            ) AS score
+          FROM "KnowledgeChunk" c
+          INNER JOIN "KnowledgeDocument" d ON d."id" = c."documentId"
+          WHERE c."projectId" = ${params.projectId}
+            AND d."status" = 'READY'
+            AND d."embeddingProvider" = ${activeEmbed.provider}
+            AND d."embeddingModel" = ${activeEmbed.model}
+          ORDER BY score DESC
+          LIMIT 10
+        `;
+
+        if (rows.length > 0) {
+          const ranked = await rerankSnippets(
+            workspaceId,
+            cleanQuery,
+            rows.map((r) => r.content),
+            limit
+          );
+          if (rows.length > limit) mode = "hybrid_reranked";
+
+          snippets = ranked.map((r) => {
+            const hit = rows[r.index];
+            return {
+              chunkId: hit.id,
+              source: hit.filename,
+              content: sanitizeSnippetForVoice(hit.content),
+              score: Number((r.score ?? hit.score ?? 0).toFixed(4)),
+            };
+          });
+        }
+      } catch {
+        mode = "keyword";
+      }
     }
   }
 
@@ -131,7 +188,7 @@ export async function searchProjectKnowledge(params: {
           AND d."status" = 'READY'
           AND (
             c."contentTsv" @@ plainto_tsquery('english', ${cleanQuery})
-            OR c."content" ILIKE ${"%" + cleanQuery.split(/\s+/)[0] + "%"}
+            OR c."content" ILIKE ${"%" + (cleanQuery.split(/\s+/)[0] || cleanQuery) + "%"}
           )
         ORDER BY score DESC
         LIMIT ${limit}
@@ -160,5 +217,5 @@ export async function searchProjectKnowledge(params: {
     expiresAt: Date.now() + 5 * 60_000,
   });
 
-  return { cached: false, mode, snippets, formattedContext };
+  return { cached: false, mode, vectorSpaceMismatch, snippets, formattedContext };
 }

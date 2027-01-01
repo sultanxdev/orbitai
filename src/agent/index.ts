@@ -14,6 +14,14 @@ import * as openai from "@livekit/agents-plugin-openai";
 import * as sarvam from "@livekit/agents-plugin-sarvam";
 import * as silero from "@livekit/agents-plugin-silero";
 import {
+  buildVoiceRequestBody,
+  classifyHealthStatus,
+  resolveVoiceLLMChain,
+  shouldSendDebouncedAlert,
+  updateCredentialHealthAsync,
+  type ResolvedVoiceLLM,
+} from "../lib/ai/llm-client";
+import {
   loadCallRuntimeConfig,
   type ResolvedWorkspaceKeys,
 } from "../lib/config/runtime-config";
@@ -49,31 +57,36 @@ import { createAgentTools, createScopedAgentTools, type SessionState } from "./t
 const DEFAULT_MAX_CALL_DURATION_MS = 180_000;
 
 /**
- * Builds an OpenAI-compatible client that strips thinking/reasoning tokens on live
- * voice calls (`reasoning_effort: "none"` and OpenRouter `reasoning: { enabled: false }`),
- * classifies HTTP 401/403/429/timeout failures, updates ProviderCredential health,
- * and fires a Telegram alert when failing over.
+ * Builds an OpenAI-compatible client that disables reasoning/thinking tokens on live
+ * voice calls, attaches preset headers (e.g. OpenRouter Referer/X-Title),
+ * classifies health (`OK | RATE_LIMITED | AUTH_ERROR | ERROR`), updates DB async,
+ * and triggers a debounced Telegram admin alert on failover.
  */
 function createVoiceLlmClient(params: {
-  credentialId?: string;
-  provider: string;
-  slot: string;
-  apiKey: string;
-  baseURL: string;
-  model: string;
-  useOpenRouterReasoningObject: boolean;
+  workspaceId: string;
+  candidate: ResolvedVoiceLLM;
+  nextCandidate?: ResolvedVoiceLLM;
   alertTelegramChatId?: string | null;
   telegramBotToken?: string | null;
 }): OpenAI {
+  const { candidate } = params;
   const healthTrackingFetch: typeof fetch = async (input, init) => {
-    let nextInit = init;
+    let nextInit: RequestInit = {
+      ...init,
+      headers: {
+        ...(init?.headers as Record<string, string> | undefined),
+        ...candidate.headers,
+      },
+    };
+
     if (init?.body && typeof init.body === "string") {
       try {
         const parsed = JSON.parse(init.body) as Record<string, unknown>;
-        const patched = buildVoiceNoReasoningBody(parsed, {
-          useOpenRouterReasoningObject: params.useOpenRouterReasoningObject,
+        const patched = buildVoiceRequestBody(candidate.provider, parsed, {
+          disableReasoning: candidate.disableReasoning,
+          baseUrl: candidate.baseUrl,
         });
-        nextInit = { ...init, body: JSON.stringify(patched) };
+        nextInit = { ...nextInit, body: JSON.stringify(patched) };
       } catch {
         // Leave non-JSON bodies unchanged
       }
@@ -81,31 +94,43 @@ function createVoiceLlmClient(params: {
 
     try {
       const response = await fetch(input, nextInit);
+      const status = classifyHealthStatus({ statusCode: response.status });
       if (response.ok) {
-        void recordCredentialHealth({ credentialId: params.credentialId, status: "ok" });
+        updateCredentialHealthAsync({ credentialId: candidate.credentialId, status: "OK" });
       } else if ([401, 403, 429, 500, 502, 503, 504].includes(response.status)) {
         const errMsg = `HTTP ${response.status}`;
-        void recordCredentialHealth({
-          credentialId: params.credentialId,
-          status: "error",
+        updateCredentialHealthAsync({
+          credentialId: candidate.credentialId,
+          status,
           error: errMsg,
         });
-        void sendTelegramAlert(
-          `LLM failover triggered: ${params.provider} (${params.slot}, ${params.model}) returned ${errMsg}. Falling back to next configured slot.`,
-          { chatId: params.alertTelegramChatId, botToken: params.telegramBotToken }
-        );
+        if (
+          candidate.slot === "PRIMARY" &&
+          params.nextCandidate &&
+          shouldSendDebouncedAlert(`${params.workspaceId}:${candidate.provider}:${status}`)
+        ) {
+          void sendTelegramAlert(
+            `LLM_VOICE failover triggered: ${candidate.provider} (${candidate.slot}, ${candidate.model}) hit ${status}. Falling back to ${params.nextCandidate.provider} (${params.nextCandidate.slot}).`,
+            { chatId: params.alertTelegramChatId, botToken: params.telegramBotToken }
+          );
+        }
       }
       return response;
     } catch (err) {
-      const info = classifyFailoverError(err);
-      if (info.failoverEligible) {
-        void recordCredentialHealth({
-          credentialId: params.credentialId,
-          status: "error",
-          error: info.reason,
-        });
+      const status = classifyHealthStatus({ error: err });
+      const errMsg = err instanceof Error ? err.message : "timeout";
+      updateCredentialHealthAsync({
+        credentialId: candidate.credentialId,
+        status,
+        error: errMsg,
+      });
+      if (
+        candidate.slot === "PRIMARY" &&
+        params.nextCandidate &&
+        shouldSendDebouncedAlert(`${params.workspaceId}:${candidate.provider}:${status}`)
+      ) {
         void sendTelegramAlert(
-          `LLM failover triggered: ${params.provider} (${params.slot}, ${params.model}) failed (${info.reason}). Falling back to next configured slot.`,
+          `LLM_VOICE failover triggered: ${candidate.provider} (${candidate.slot}, ${candidate.model}) failed (${errMsg.slice(0, 80)}). Falling back to ${params.nextCandidate.provider} (${params.nextCandidate.slot}).`,
           { chatId: params.alertTelegramChatId, botToken: params.telegramBotToken }
         );
       }
@@ -114,39 +139,32 @@ function createVoiceLlmClient(params: {
   };
 
   return new OpenAI({
-    apiKey: params.apiKey,
-    baseURL: params.baseURL,
+    apiKey: candidate.apiKey,
+    baseURL: candidate.baseUrl,
     fetch: healthTrackingFetch,
+    timeout: 4_000,
     maxRetries: 0,
   });
 }
 
-/**
- * Multi-provider + multi-key (primary -> secondary -> tertiary) LLM failover chain
- * across Google AI Studio, OpenRouter, Groq, OpenAI, Custom LLM, and Sarvam AI.
- */
-function createFailoverLlm(
-  keys?: ResolvedWorkspaceKeys,
+async function createFailoverLlm(
+  workspaceId: string,
   alertOptions?: { chatId?: string | null; botToken?: string | null }
-): llm.LLM {
-  const candidates = buildLlmCandidateChain(keys);
-  const providers: llm.LLM[] = candidates.map((c) => {
+): Promise<llm.LLM> {
+  const candidates = await resolveVoiceLLMChain(workspaceId);
+  const providers: llm.LLM[] = candidates.map((candidate, idx) => {
     const client = createVoiceLlmClient({
-      credentialId: c.credentialId,
-      provider: c.provider,
-      slot: c.slot,
-      apiKey: c.apiKey,
-      baseURL: c.baseUrl,
-      model: c.model,
-      useOpenRouterReasoningObject: c.useOpenRouterReasoningObject,
+      workspaceId,
+      candidate,
+      nextCandidate: candidates[idx + 1],
       alertTelegramChatId: alertOptions?.chatId,
       telegramBotToken: alertOptions?.botToken,
     });
 
     return new openai.LLM({
-      model: c.model,
-      apiKey: c.apiKey,
-      baseURL: c.baseUrl,
+      model: candidate.model,
+      apiKey: candidate.apiKey,
+      baseURL: candidate.baseUrl,
       client: client as unknown as openai.LLMOptions["client"],
       temperature: 0.3,
       reasoningEffort: "none",
@@ -165,16 +183,17 @@ function createFailoverLlm(
 
   if (providers.length === 1) return providers[0];
 
-  logger.info("Initialized LLM failover chain", {
+  logger.info("Initialized unified LLM_VOICE failover chain", {
+    workspaceId,
     count: candidates.length,
-    chain: candidates.map((c) => `${c.provider}:${c.slot}:${c.model}`).join(" -> "),
+    chain: candidates.map((c) => `${c.slot}:${c.provider}:${c.model}`).join(" -> "),
   });
 
   return new llm.FallbackAdapter({
     llms: providers,
-    attemptTimeout: 8.0,
+    attemptTimeout: 4.5,
     maxRetryPerLLM: 1,
-    retryInterval: 0.4,
+    retryInterval: 0.3,
   });
 }
 
@@ -308,7 +327,7 @@ export default defineAgent({
           mode: runtime.effectiveLanguage === "english" ? "transcribe" : "codemix",
           prompt: sttPrompt,
         }),
-        llm: createFailoverLlm(runtime.keys, {
+        llm: await createFailoverLlm(runtime.workspace.id, {
           chatId: runtime.alertTelegramChatId,
           botToken: runtime.keys.telegram.primary,
         }),
@@ -561,7 +580,7 @@ export default defineAgent({
         languageCode: "hi-IN",
         mode: "codemix",
       }),
-      llm: createFailoverLlm(),
+      llm: await createFailoverLlm("default"),
       tts: new sarvam.TTS({
         model: "bulbul:v3",
         speaker: "priya",
