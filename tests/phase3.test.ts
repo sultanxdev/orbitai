@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import test from "node:test";
-import { verifyMetaSignature } from "../src/app/api/webhooks/meta/route";
+import { verifyMetaSignature } from "../src/lib/security/meta-signature";
 import { parseMetaLeadgenEvents } from "../src/lib/domain/lead-webhook";
 import {
   classifyLiveKitDisconnectReason,

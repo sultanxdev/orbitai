@@ -1,4 +1,3 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import {
@@ -13,22 +12,7 @@ import {
 } from "@/lib/domain/lead-webhook";
 import { normalizeIndianPhone } from "@/lib/domain/time-guard";
 import { logger } from "@/lib/observability/logger";
-
-export function timingSafeEquals(aValue: string, bValue: string): boolean {
-  const a = Buffer.from(aValue);
-  const b = Buffer.from(bValue);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-export function verifyMetaSignature(
-  rawBody: string,
-  signatureHeader: string | null,
-  secret: string | null
-): boolean {
-  if (!secret || !signatureHeader) return false;
-  const expected = `sha256=${createHmac("sha256", secret).update(rawBody).digest("hex")}`;
-  return timingSafeEquals(expected, signatureHeader);
-}
+import { timingSafeEquals, verifyMetaSignature } from "@/lib/security/meta-signature";
 
 export async function GET(req: NextRequest) {
   const mode = req.nextUrl.searchParams.get("hub.mode");
