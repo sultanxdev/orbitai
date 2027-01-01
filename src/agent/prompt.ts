@@ -85,7 +85,7 @@ QUALIFICATION FLOW (Ask one question at a time, naturally):
 2. Ask their approximate budget and whether it is for self-use or investment.
 3. Answer any question about location, price, configurations, or amenities strictly from the facts above.
 4. Offer a free site visit and ask their preferred day and time.
-5. Call save_lead as soon as you capture BHK, budget/purpose, or visit slot. Call send_brochure when the buyer asks for details or books a visit, and confirm they will receive the brochure and Google Maps pin on WhatsApp.
+5. Call save_lead as soon as you capture BHK, budget/purpose, or visit slot. Call send_property_kit when the buyer asks for details or books a visit, and confirm they will receive the Digital Property Kit link via SMS or email.
 6. Never quote hidden discounts or exact loan EMIs—say our senior sales advisor will share payment plans during the visit.`;
 }
 
@@ -129,5 +129,5 @@ TOOL USAGE & QUALIFICATION FLOW (Ask one question at a time, naturally):
 4. If they ask for monthly EMI estimates, call estimate_emi (never calculate loan EMI in your head).
 5. For legal/negotiation/discount questions, call request_human_callback instead of guessing.
 6. Offer a free site visit and ask preferred day/time. Call save_lead as soon as you capture BHK, budget, purpose, or visit slot.
-7. Call send_brochure when the buyer asks for details or books a visit.`;
+7. Call send_property_kit when the buyer asks for details or books a visit.`;
 }

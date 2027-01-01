@@ -50,6 +50,18 @@ export async function GET(req: NextRequest) {
           calls: {
             orderBy: { createdAt: "desc" },
             take: 1,
+            include: {
+              toolLogs: {
+                orderBy: { createdAt: "asc" },
+                select: {
+                  id: true,
+                  toolName: true,
+                  durationMs: true,
+                  ok: true,
+                  errorText: true,
+                },
+              },
+            },
           },
         },
       }),
@@ -60,6 +72,18 @@ export async function GET(req: NextRequest) {
           calls: {
             orderBy: { createdAt: "desc" },
             take: 1,
+            include: {
+              toolLogs: {
+                orderBy: { createdAt: "asc" },
+                select: {
+                  id: true,
+                  toolName: true,
+                  durationMs: true,
+                  ok: true,
+                  errorText: true,
+                },
+              },
+            },
           },
         },
       }),

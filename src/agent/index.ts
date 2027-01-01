@@ -275,6 +275,7 @@ export default defineAgent({
         sarvamSelection.apiKey || process.env.SARVAM_API_KEY?.trim();
       const sttPrompt = `${runtime.project.name}, ${runtime.project.location}, ${runtime.project.bhkConfigs.join(", ")}, RERA, Lakh, Crore`;
 
+      let sessionRef: voice.AgentSession | null = null;
       const agent = new voice.Agent({
         instructions: buildProjectPrompt({
           agentName: runtime.effectiveAgentName,
@@ -290,6 +291,11 @@ export default defineAgent({
           state,
           publishUpdate,
           hangupFn: (reason) => ctx.shutdown(`Agent ended call: ${reason}`),
+          speakFiller: (text) => {
+            if (sessionRef) {
+              void sessionRef.say(text, { allowInterruptions: true });
+            }
+          },
         }),
       });
 
@@ -472,6 +478,7 @@ export default defineAgent({
       });
 
       const recordingActive = Boolean(getRecordingConfig());
+      sessionRef = session;
       await session.start({ agent, room: ctx.room });
       await session.generateReply({
         instructions: `Greet ${runtime.contact.name} warmly as ${runtime.effectiveAgentName} from ${runtime.workspace.name}. Naturally mention: "${runtime.openingHook}", ${

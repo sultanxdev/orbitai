@@ -154,3 +154,36 @@ export async function sendAccessRequestEmail(params: {
 
   return { sent: true };
 }
+
+export async function sendPropertyKitEmail(params: {
+  to: string;
+  leadName?: string | null;
+  projectName: string;
+  kitUrl: string;
+  apiKey?: string | null;
+}): Promise<{ sent: boolean; skipped?: boolean }> {
+  const resend = getResendClient(params.apiKey);
+  if (!resend) return { sent: false, skipped: true };
+
+  const safeName = escapeHtml(params.leadName || "there");
+  const safeProject = escapeHtml(params.projectName);
+  const safeUrl = escapeHtml(params.kitUrl);
+
+  await resend.emails.send({
+    from: getFromAddress(),
+    to: params.to,
+    subject: `${params.projectName} — Brochure, Floor Plans & Location Pin`,
+    html: `
+      <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#F7F6F2;color:#202310;border-radius:12px;border:1px solid #E5E3DB;">
+        <h2 style="margin:0 0 12px;color:#F45B2A;">Your Digital Property Kit is ready</h2>
+        <p style="line-height:1.6;">Hi ${safeName},</p>
+        <p style="line-height:1.6;">Open your personalized property kit for <strong>${safeProject}</strong> to view the brochure PDF, RERA details, Google Maps pin, and interactive EMI calculator:</p>
+        <p style="margin:24px 0;">
+          <a href="${safeUrl}" style="display:inline-block;padding:12px 22px;background:#F45B2A;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;">Open Property Kit</a>
+        </p>
+      </div>
+    `,
+  });
+
+  return { sent: true };
+}

@@ -173,12 +173,31 @@ model Project {
   salesRepTelegramId  String?
 
   adForms             AdFormMapping[]
+  visitSlots          SiteVisitSlot[]
   enquiries           Enquiry[]
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
   @@unique([workspaceId, slug])
   @@index([workspaceId, isActive])
+}
+
+model SiteVisitSlot {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  projectId    String
+  project      Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  slotStart    DateTime
+  label        String    // e.g. "Saturday 4:00 PM"
+  capacity     Int       @default(1)
+  bookedCount  Int       @default(0)
+  isActive     Boolean   @default(true)
+  bookedByEnq  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([projectId, slotStart])
+  @@index([projectId, isActive, slotStart])
 }
 
 // --- Layer 3: Ad Form Mapping (Many Meta Forms -> 1 Project) ---
@@ -264,8 +283,11 @@ model Enquiry {
   score           Int            @default(0)
   tier            String         @default("COLD") // HOT | WARM | COLD
   heat            String         @default("COLD") // Legacy alias kept in sync with tier
-  brochureSent    Boolean        @default(false)
-  notes           String?
+  brochureSent      Boolean        @default(false)
+  brochureOpenedAt  DateTime?
+  propertyKitSentAt DateTime?
+  deliveryChannel   String?        // sms_msg91 | sms_fast2sms | email_resend | manual_queue
+  notes             String?
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildHinglishPrompt } from "../src/agent/prompt";
-import { sendWhatsAppBrochure } from "../src/agent/whatsapp";
 import { parseLeadWebhookPayload } from "../src/lib/domain/lead-webhook";
 import {
   getNextIstWindowStart,
@@ -141,39 +140,6 @@ test("buildHinglishPrompt embeds verified property facts and compliance rules", 
   assert.match(prompt, /recorded for quality/i);
   assert.match(prompt, /NOT_INTERESTED/);
   assert.match(prompt, /NEVER output markdown/i);
-});
-
-test("sendWhatsAppBrochure skips cleanly when unconfigured or using dummy phone", async () => {
-  const prevId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-  const prevToken = process.env.WHATSAPP_ACCESS_TOKEN;
-  delete process.env.WHATSAPP_PHONE_NUMBER_ID;
-  delete process.env.WHATSAPP_ACCESS_TOKEN;
-  try {
-    const missing = await sendWhatsAppBrochure({
-      toPhone: "+919811000101",
-      leadName: "Aarav",
-      projectName: "Emerald",
-      brochureUrl: "https://example.com/b.pdf",
-      mapsUrl: "https://maps.google.com/?q=x",
-    });
-    assert.equal(missing.sent, false);
-    assert.equal(missing.skipped, true);
-
-    const dummy = await sendWhatsAppBrochure({
-      toPhone: "+910000000000",
-      leadName: "Demo",
-      projectName: "Emerald",
-      brochureUrl: "https://example.com/b.pdf",
-      mapsUrl: "https://maps.google.com/?q=x",
-      waPhoneId: "12345",
-      waToken: "token",
-    });
-    assert.equal(dummy.sent, false);
-    assert.equal(dummy.skipped, true);
-  } finally {
-    if (prevId !== undefined) process.env.WHATSAPP_PHONE_NUMBER_ID = prevId;
-    if (prevToken !== undefined) process.env.WHATSAPP_ACCESS_TOKEN = prevToken;
-  }
 });
 
 test("parseLeadWebhookPayload parses standard Meta/web and Google Ads lead payloads", () => {

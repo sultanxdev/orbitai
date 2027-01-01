@@ -39,6 +39,13 @@ interface LeadRow {
     summary: string | null;
     transcript: TranscriptEntry[] | null;
     recordingUrl?: string | null;
+    toolLogs?: Array<{
+      id: string;
+      toolName: string;
+      durationMs: number;
+      ok: boolean;
+      errorText: string | null;
+    }>;
   }>;
 }
 
@@ -645,6 +652,28 @@ export function LeadsClient() {
                   </a>
                 </div>
                 <audio controls src={selected.calls[0].recordingUrl} className="w-full" />
+              </div>
+            )}
+            {selected.calls[0]?.toolLogs && selected.calls[0].toolLogs.length > 0 && (
+              <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#06090f]/80 p-3.5">
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  Tool Calls Executed ({selected.calls[0].toolLogs.length})
+                </div>
+                <div className="space-y-1.5">
+                  {selected.calls[0].toolLogs.map((tl) => (
+                    <div
+                      key={tl.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.05] bg-white/[0.02] px-2.5 py-1.5 font-mono text-[11px]"
+                    >
+                      <span className={tl.ok ? "text-emerald-300" : "text-rose-300"}>
+                        {tl.toolName}
+                      </span>
+                      <span className="text-slate-500 tabular-nums">
+                        {tl.durationMs}ms{!tl.ok && tl.errorText ? ` · ${tl.errorText}` : ""}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
             <div className="mt-4 max-h-80 space-y-2 overflow-y-auto pr-1 text-[13px]">

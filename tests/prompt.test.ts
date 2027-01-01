@@ -25,6 +25,6 @@ test("buildHinglishPrompt embeds company & building facts with compliance rules"
   assert.match(prompt, /recorded for quality/i);
   assert.match(prompt, /Hinglish/);
   assert.match(prompt, /save_lead/);
-  assert.match(prompt, /send_brochure/);
+  assert.match(prompt, /send_property_kit/);
   assert.match(prompt, /end_call/);
 });
