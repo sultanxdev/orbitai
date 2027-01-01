@@ -18,7 +18,6 @@ import {
   Phone,
   PhoneCall,
   Play,
-  RefreshCw,
   Server,
   ShieldCheck,
   Timer,
@@ -490,6 +489,34 @@ export default async function HomePage() {
                     </Link>
                   </div>
 
+                  <div className="mt-auto px-3 pb-3">
+                    <div className="rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] p-3">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-[#73756D]">
+                          Guardrails
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[9px] font-semibold text-[#202310]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#F45B2A]" />
+                          Active
+                        </span>
+                      </div>
+                      <div className="mt-2 space-y-1.5 text-[10px]">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#73756D]">Callback</span>
+                          <span className="font-mono font-medium text-[#202310]">~30s</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#73756D]">Safety cap</span>
+                          <span className="font-mono font-medium text-[#202310]">180s</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-[#73756D]">Retry queue</span>
+                          <span className="font-mono font-medium text-[#202310]">09:00 IST</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="border-t border-[#E5E3DB] p-3">
                     <div className="flex items-center gap-2">
                       <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FCE9DF] text-[10px] font-bold text-[#F45B2A]">
@@ -517,13 +544,13 @@ export default async function HomePage() {
                       <span className="font-display font-semibold text-[#202310]">Overview</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E3DB] bg-[#FCE9DF] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#202310]">
+                      <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#F45B2A]/20 bg-[#FCE9DF] px-2.5 font-mono text-[10px] font-medium text-[#202310]">
                         <Clock className="h-3 w-3 text-[#F45B2A]" />
                         09:00–20:45 IST
                       </span>
                       <Link
                         href="#sample-call"
-                        className="hidden items-center gap-1 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#202310] transition hover:bg-[#F7F6F2] sm:inline-flex"
+                        className="hidden h-7 items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-2.5 text-[11px] font-medium text-[#202310] transition hover:border-[#202310]/25 hover:bg-[#F7F6F2] sm:inline-flex"
                       >
                         <Phone className="h-3 w-3 text-[#F45B2A]" />
                         Test Demo
@@ -533,12 +560,12 @@ export default async function HomePage() {
 
                   {/* Overview Content matching OverviewClient */}
                   <div className="space-y-4 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-end justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <div className="font-display text-lg font-bold tracking-[-0.02em] text-[#202310]">
                           Call &amp; Lead Analytics
                         </div>
-                        <div className="text-[11px] text-[#73756D]">
+                        <div className="mt-0.5 text-[11px] text-[#73756D]">
                           {dash.isLive
                             ? "Live metrics synced directly from Neon PostgreSQL."
                             : "Real-time overview of Hinglish AI calls, hot buyers, and site visits."}
@@ -546,15 +573,15 @@ export default async function HomePage() {
                       </div>
                       <Link
                         href="/dashboard"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#202310] transition hover:border-[#202310]/30"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-3 text-[11px] font-medium text-[#202310] transition hover:border-[#202310]/30 hover:bg-[#FCE9DF]/40"
                       >
-                        <RefreshCw className="h-3 w-3 text-[#73756D]" />
                         Open live
+                        <ArrowRight className="h-3 w-3 text-[#F45B2A]" />
                       </Link>
                     </div>
 
                     {/* 6 Real KPI Cards */}
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+                    <div className="grid grid-cols-2 items-stretch gap-3 lg:grid-cols-3">
                       {[
                         {
                           label: "Total Calls",
@@ -595,52 +622,52 @@ export default async function HomePage() {
                       ].map((kpi) => (
                         <div
                           key={kpi.label}
-                          className="rounded-xl border border-[#E5E3DB] bg-white p-3.5 transition hover:border-[#202310]/20"
+                          className="flex h-full flex-col justify-between rounded-xl border border-[#E5E3DB] bg-white p-4 transition hover:border-[#202310]/20"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] font-medium text-[#73756D]">
                               {kpi.label}
                             </span>
-                            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#FCE9DF] text-[#F45B2A]">
+                            <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FCE9DF] text-[#F45B2A]">
                               <kpi.icon className="h-3.5 w-3.5" />
                             </span>
                           </div>
-                          <div className="mt-1.5 font-display text-xl font-bold tracking-tight text-[#202310] tabular-nums">
+                          <div className="mt-2 font-display text-2xl font-bold leading-none tracking-[-0.02em] text-[#202310] tabular-nums">
                             {kpi.value}
                           </div>
-                          <div className="mt-0.5 truncate text-[10px] text-[#73756D]">
+                          <div className="mt-1.5 truncate text-[10.5px] text-[#73756D]">
                             {kpi.sub}
                           </div>
                         </div>
                       ))}
                     </div>
 
-                    {/* Funnel + Best Lead Strip */}
-                    <div className="grid gap-3 lg:grid-cols-12">
-                      <div className="rounded-xl border border-[#E5E3DB] bg-white p-3.5 lg:col-span-5">
-                        <div className="mb-2.5 flex items-center justify-between text-[11px]">
+                    {/* Funnel + Best Lead Strip — equal height & balanced 50/50 split */}
+                    <div className="grid items-stretch gap-3 lg:grid-cols-2">
+                      <div className="flex h-full flex-col justify-between rounded-xl border border-[#E5E3DB] bg-white p-4">
+                        <div className="flex items-center justify-between gap-2 text-[11.5px]">
                           <span className="inline-flex items-center gap-1.5 font-semibold text-[#202310]">
                             <TrendingUp className="h-3.5 w-3.5 text-[#F45B2A]" />
                             Conversion Funnel
                           </span>
-                          <span className="font-mono text-[10px] text-[#73756D] tabular-nums">
-                            {dash.totalLeads}→{dash.hotLeads}→{dash.visitsBooked}
+                          <span className="rounded-md bg-[#F7F6F2] px-2 py-0.5 font-mono text-[10px] text-[#73756D] tabular-nums">
+                            {dash.totalLeads} → {dash.hotLeads} → {dash.visitsBooked}
                           </span>
                         </div>
-                        <div className="space-y-2 text-[10px]">
+                        <div className="mt-4 space-y-3 text-[10.5px]">
                           {[
                             { label: "Captured", count: dash.totalLeads, pct: 100, color: "bg-[#202310]" },
                             { label: "Hot Buyers", count: dash.hotLeads, pct: hotPct, color: "bg-[#F45B2A]" },
                             { label: "Visits Booked", count: dash.visitsBooked, pct: visitPct, color: "bg-[#F45B2A]/60" },
                           ].map((row) => (
                             <div key={row.label}>
-                              <div className="flex justify-between text-[#73756D]">
-                                <span>{row.label}</span>
+                              <div className="flex items-center justify-between text-[#73756D]">
+                                <span className="font-medium text-[#202310]/85">{row.label}</span>
                                 <span className="font-mono text-[#202310] tabular-nums">
                                   {row.count} ({row.pct}%)
                                 </span>
                               </div>
-                              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#F7F6F2]">
+                              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F7F6F2]">
                                 <div
                                   className={`h-full rounded-full ${row.color}`}
                                   style={{ width: `${row.pct}%` }}
@@ -651,39 +678,43 @@ export default async function HomePage() {
                         </div>
                       </div>
 
-                      <div className="rounded-xl border border-[#E5E3DB] bg-[#202310] p-3.5 text-[#F7F6F2] lg:col-span-7">
+                      <div className="flex h-full flex-col justify-between rounded-xl border border-[#202310] bg-[#202310] p-4 text-[#F7F6F2]">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#FCE9DF]">
+                          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#FCE9DF]">
                             <Crown className="h-3.5 w-3.5 text-[#F45B2A]" />
                             Best Lead Right Now
-                            <span className="font-mono text-[9px] font-normal uppercase tracking-wider text-[#E5E3DB]/60">
-                              · sample
-                            </span>
+                            {!dash.isLive && (
+                              <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[9px] font-normal uppercase tracking-wider text-[#E5E3DB]/75">
+                                Sample
+                              </span>
+                            )}
                           </span>
                           {dash.bestLead && (
-                            <span className="rounded-full bg-[#F45B2A] px-2 py-0.5 font-mono text-[9.5px] font-semibold text-white tabular-nums">
+                            <span className="rounded-full bg-[#F45B2A] px-2.5 py-0.5 font-mono text-[9.5px] font-semibold text-white tabular-nums">
                               {dash.bestLead.heat} · {dash.bestLead.score}/100
                             </span>
                           )}
                         </div>
                         {dash.bestLead && (
-                          <div className="mt-2.5">
-                            <div className="flex flex-wrap items-baseline justify-between gap-2">
-                              <div>
-                                <div className="font-display text-sm font-bold text-white">
+                          <div className="mt-3.5 flex flex-1 flex-col">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <div className="truncate font-display text-[15px] font-bold leading-snug text-white">
                                   {dash.bestLead.name}
                                 </div>
-                                <div className="font-mono text-[10px] text-[#E5E3DB]/70">
+                                <div className="mt-0.5 truncate font-mono text-[10px] text-[#E5E3DB]/70">
                                   {dash.bestLead.phone} · {dash.bestLead.bhk || "—"} · {dash.bestLead.budget || "—"}
                                 </div>
                               </div>
-                              <div className="font-mono text-[10px] font-semibold text-[#FCE9DF]">
+                              <span className="shrink-0 rounded-md border border-white/15 bg-white/10 px-2 py-1 font-mono text-[10px] font-medium text-[#FCE9DF]">
                                 {dash.bestLead.visitSlot || "Visit pending"}
-                              </div>
+                              </span>
                             </div>
                             {dash.bestLead.summary && (
-                              <p className="mt-2 line-clamp-2 rounded-lg bg-white/10 px-2.5 py-1.5 text-[10.5px] leading-snug text-[#F7F6F2]/90">
-                                {dash.bestLead.summary}
+                              <p className="mt-auto pt-3">
+                                <span className="block line-clamp-2 rounded-lg border border-white/10 bg-white/[0.07] px-3 py-2 text-[11px] leading-relaxed text-[#F7F6F2]/90">
+                                  {dash.bestLead.summary}
+                                </span>
                               </p>
                             )}
                           </div>

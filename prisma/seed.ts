@@ -23,6 +23,96 @@ async function main() {
     },
   });
 
+  // Layer 1: Workspace (single agency default; multi-tenant ready)
+  const workspace = await prisma.workspace.upsert({
+    where: { id: "default" },
+    update: {},
+    create: {
+      id: "default",
+      name: company.companyName,
+      slug: "default",
+      accentColor: "#F45B2A",
+      defaultAgentName: company.agentName,
+      defaultLanguage: "hinglish",
+      defaultVoiceId: "priya",
+      ratePerMinuteInr: company.ratePerMinuteInr,
+      ownerAlertEmail: company.ownerAlertEmail,
+    },
+  });
+
+  await prisma.metaConfig.upsert({
+    where: { workspaceId: workspace.id },
+    update: {},
+    create: {
+      id: "default",
+      workspaceId: workspace.id,
+      webhookApiKey: company.webhookApiKey,
+      autoDialEnabled: true,
+    },
+  });
+
+  // Layer 2: Default fallback Project + secondary cross-sell Project
+  const emeraldProject = await prisma.project.upsert({
+    where: {
+      workspaceId_slug: { workspaceId: workspace.id, slug: "emerald-enclave-phase-2" },
+    },
+    update: {},
+    create: {
+      workspaceId: workspace.id,
+      name: "Emerald Enclave Phase 2",
+      slug: "emerald-enclave-phase-2",
+      isActive: true,
+      isDefaultFallback: true,
+      location: "Sohna Road, Gurgaon",
+      reraId: "RC/REP/HARERA/GGM/2025/001",
+      minPriceLakhs: 92,
+      maxPriceLakhs: 145,
+      priceDisplayText: "2 BHK starting 92 Lakh, 3 BHK starting 1.15 Cr",
+      bhkConfigs: ["2 BHK", "3 BHK"],
+      amenities:
+        "RERA approved, ready to move, clubhouse, swimming pool, covered parking, 24x7 security",
+      brochureUrl: company.brochureUrl,
+      mapsUrl: company.mapsUrl,
+    },
+  });
+
+  await prisma.project.upsert({
+    where: {
+      workspaceId_slug: { workspaceId: workspace.id, slug: "green-valley-plots" },
+    },
+    update: {},
+    create: {
+      workspaceId: workspace.id,
+      name: "Green Valley Plots",
+      slug: "green-valley-plots",
+      isActive: true,
+      isDefaultFallback: false,
+      location: "Sector 95, Gurgaon",
+      minPriceLakhs: 55,
+      maxPriceLakhs: 85,
+      priceDisplayText: "Residential plots starting 55 Lakh",
+      bhkConfigs: ["Plot 120 sq yd", "Plot 180 sq yd"],
+      amenities: "Gated township, 40ft wide roads, park facing, registry ready",
+      languageOverride: "hindi",
+    },
+  });
+
+  // Layer 3: Example Meta Ad Form mapping
+  const sampleForm = await prisma.adFormMapping.upsert({
+    where: { metaFormId: "demo_meta_form_emerald_001" },
+    update: {},
+    create: {
+      projectId: emeraldProject.id,
+      metaPageId: "demo_page_001",
+      metaFormId: "demo_meta_form_emerald_001",
+      campaignName: "Emerald Enclave 2BHK/3BHK Launch",
+      openingHook:
+        "Aapne abhi Emerald Enclave Sohna Road ke launch offer ad par enquiry ki thi.",
+      autoDialEnabled: true,
+      isActive: true,
+    },
+  });
+
   const existingLeadCount = await prisma.lead.count();
   if (existingLeadCount === 0) {
     const hotLead = await prisma.lead.create({
@@ -121,9 +211,45 @@ async function main() {
     });
   }
 
+  const existingEnquiries = await prisma.enquiry.count();
+  if (existingEnquiries === 0) {
+    const contact = await prisma.contact.upsert({
+      where: {
+        workspaceId_phoneE164: { workspaceId: workspace.id, phoneE164: "+919811000101" },
+      },
+      update: {},
+      create: {
+        workspaceId: workspace.id,
+        phoneE164: "+919811000101",
+        name: "Aarav Mehta",
+      },
+    });
+
+    await prisma.enquiry.create({
+      data: {
+        workspaceId: workspace.id,
+        contactId: contact.id,
+        projectId: emeraldProject.id,
+        adFormMappingId: sampleForm.id,
+        externalLeadId: "seed_enq_001",
+        source: "meta_lead_ad",
+        bhk: "3 BHK",
+        budget: "1.2 Cr",
+        purpose: "self_use",
+        visitSlot: "Saturday 4:00 PM",
+        status: "VISIT_BOOKED",
+        score: 95,
+        heat: "HOT",
+        brochureSent: true,
+        notes: "Seeded 3-layer enquiry linked to Emerald Enclave launch ad form.",
+      },
+    });
+  }
+
   console.log("Orbit AI seed complete:", {
-    companyName: company.companyName,
-    projectName: company.projectName,
+    workspaceId: workspace.id,
+    project: emeraldProject.name,
+    adForm: sampleForm.metaFormId,
     webhookApiKey: company.webhookApiKey,
   });
 }

@@ -317,9 +317,9 @@ export function LoginForm({
         </button>
       </form>
       <p className="mt-6 text-center text-xs text-[#73756D]">
-        Invited to this workspace?{" "}
-        <Link href="/signup" className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]">
-          Accept invite
+        Interested in a custom setup?{" "}
+        <Link href="/request-access" className="font-semibold text-[#202310] underline decoration-[#F45B2A] underline-offset-4 hover:text-[#F45B2A]">
+          Request access
         </Link>
       </p>
     </AuthCard>

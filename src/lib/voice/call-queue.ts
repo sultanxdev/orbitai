@@ -5,7 +5,7 @@ import {
   isWithinIstCallingWindow,
 } from "@/lib/domain/time-guard";
 import { decryptSecret } from "@/lib/security/crypto";
-import { dispatchOutboundSipCall } from "@/lib/voice/livekit";
+import { dispatchEnquirySipCall, dispatchOutboundSipCall } from "@/lib/voice/livekit";
 
 export type ScheduledCallReason =
   | "AFTER_HOURS"
@@ -100,7 +100,10 @@ export async function processDueScheduledCalls(options?: {
     },
     orderBy: { scheduledFor: "asc" },
     take: limit,
-    include: { lead: true },
+    include: {
+      lead: true,
+      enquiry: { include: { contact: true } },
+    },
   });
 
   let dispatched = 0;
@@ -114,6 +117,109 @@ export async function processDueScheduledCalls(options?: {
       data: { status: "PROCESSING" },
     });
     if (claimed.count === 0) continue;
+
+    // Branch A: New 3-layer Enquiry scheduled call (ID-only metadata)
+    if (job.enquiry) {
+      if (
+        job.enquiry.contact.optedOut ||
+        job.enquiry.status === "NOT_INTERESTED" ||
+        job.enquiry.status === "VISIT_BOOKED"
+      ) {
+        await prisma.scheduledCall.update({
+          where: { id: job.id },
+          data: {
+            status: "CANCELLED",
+            lastError: `Enquiry/Contact inactive (${job.enquiry.status}).`,
+          },
+        });
+        cancelled += 1;
+        continue;
+      }
+
+      if (!isLeadWithinSevenDays(job.enquiry.createdAt, now)) {
+        await prisma.scheduledCall.update({
+          where: { id: job.id },
+          data: {
+            status: "CANCELLED",
+            lastError: "TRAI guard: Enquiry is older than 7 days.",
+          },
+        });
+        cancelled += 1;
+        continue;
+      }
+
+      const nextAttempts = job.attempts + 1;
+      try {
+        const result = await dispatchEnquirySipCall({
+          sipTrunkId: profile.sipTrunkId,
+          phone: job.enquiry.contact.phoneE164,
+          callerName: job.enquiry.contact.name || "Property Buyer",
+          metadata: {
+            workspaceId: job.enquiry.workspaceId,
+            projectId: job.enquiry.projectId,
+            adFormMappingId: job.enquiry.adFormMappingId,
+            enquiryId: job.enquiry.id,
+            contactId: job.enquiry.contactId,
+            mode: "sip",
+          },
+        });
+
+        await prisma.scheduledCall.update({
+          where: { id: job.id },
+          data: {
+            status: "COMPLETED",
+            attempts: nextAttempts,
+            roomName: result.roomName,
+            lastError: null,
+          },
+        });
+        dispatched += 1;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : "Failed to dispatch queued enquiry call";
+
+        if (nextAttempts < job.maxAttempts) {
+          const retryAt = new Date(
+            now.getTime() + computeRetryDelayMinutes(nextAttempts) * 60_000
+          );
+          const scheduledFor = isWithinIstCallingWindow(retryAt)
+            ? retryAt
+            : getNextIstWindowStart(retryAt);
+
+          await prisma.scheduledCall.update({
+            where: { id: job.id },
+            data: {
+              status: "PENDING",
+              attempts: nextAttempts,
+              scheduledFor,
+              lastError: errorMessage,
+            },
+          });
+          rescheduled += 1;
+        } else {
+          await prisma.scheduledCall.update({
+            where: { id: job.id },
+            data: {
+              status: "FAILED",
+              attempts: nextAttempts,
+              lastError: errorMessage,
+            },
+          });
+          failed += 1;
+        }
+      }
+      continue;
+    }
+
+    // Branch B: Legacy Lead scheduled call
+    if (!job.lead) {
+      await prisma.scheduledCall.update({
+        where: { id: job.id },
+        data: { status: "CANCELLED", lastError: "Missing lead and enquiry reference." },
+      });
+      cancelled += 1;
+      continue;
+    }
 
     if (
       job.lead.status === "NOT_INTERESTED" ||

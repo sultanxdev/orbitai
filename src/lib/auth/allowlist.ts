@@ -20,6 +20,19 @@ export function getAllowedEmailsFromEnv(
 }
 
 /**
+ * Controls whether the public /signup page and registration UI are open.
+ * Defaults to closed in production unless ALLOW_SIGNUP="true".
+ */
+export function isSignupEnabled(
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  const flag = env.ALLOW_SIGNUP?.trim().toLowerCase();
+  if (flag === "true") return true;
+  if (flag === "false") return false;
+  return env.NODE_ENV !== "production";
+}
+
+/**
  * Checks whether an email may create a new account.
  * - If ALLOWED_EMAILS is configured, only listed emails are allowed (in all environments).
  * - If ALLOWED_EMAILS is empty, production fails closed (invite-only) while local dev/test stays usable.

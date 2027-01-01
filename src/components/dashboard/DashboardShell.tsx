@@ -8,23 +8,32 @@ import {
   Building2,
   Clock,
   CreditCard,
+  Inbox,
   LayoutDashboard,
+  Layers,
   LogOut,
   Phone,
+  Settings,
   Users,
 } from "lucide-react";
 
 const WORKSPACE_NAV = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/leads", label: "Leads & Calls", icon: Users },
-  { href: "/dashboard/property", label: "Property Data", icon: Building2 },
+  { href: "/dashboard/leads", label: "Enquiries", icon: Users },
+  { href: "/dashboard/projects", label: "Projects", icon: Layers },
+  { href: "/dashboard/requests", label: "Requests", icon: Inbox },
   { href: "/dashboard/billing", label: "Usage & Costs", icon: CreditCard },
+  { href: "/dashboard/property", label: "Property Data", icon: Building2 },
+  { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 function getPageLabel(pathname: string): string {
   if (pathname === "/dashboard") return "Overview";
-  if (pathname.startsWith("/dashboard/leads")) return "Leads & Calls";
+  if (pathname.startsWith("/dashboard/leads")) return "Enquiries";
+  if (pathname.startsWith("/dashboard/projects")) return "Projects & Ad Forms";
+  if (pathname.startsWith("/dashboard/requests")) return "Access Requests";
   if (pathname.startsWith("/dashboard/property")) return "Property Data";
+  if (pathname.startsWith("/dashboard/settings")) return "Settings";
   if (pathname.startsWith("/dashboard/billing")) return "Usage & Costs";
   return "Dashboard";
 }
