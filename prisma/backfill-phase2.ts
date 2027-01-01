@@ -82,10 +82,10 @@ async function main() {
   if (legacy.sipTrunkId) {
     await prisma.providerCredential.upsert({
       where: {
-        workspaceId_provider_slot: {
+        workspaceId_role_slot: {
           workspaceId: workspace.id,
-          provider: "livekit",
-          slot: "primary",
+          role: "STT",
+          slot: "PRIMARY",
         },
       },
       update: {
@@ -93,8 +93,10 @@ async function main() {
       },
       create: {
         workspaceId: workspace.id,
-        provider: "livekit",
-        slot: "primary",
+        role: "STT",
+        slot: "PRIMARY",
+        provider: "sarvam",
+        model: "saaras:v3",
         extraConfigJson: { sipTrunkId: legacy.sipTrunkId },
         isActive: true,
       },

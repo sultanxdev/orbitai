@@ -8,11 +8,15 @@ export type CredentialSlot = "primary" | "secondary" | "tertiary";
 
 export type ProviderId =
   | "google_ai"
+  | "google_ai_studio"
   | "openrouter"
   | "groq"
   | "openai"
+  | "openai_compatible"
   | "custom_llm"
   | "sarvam"
+  | "voyage"
+  | "cloudflare_ai"
   | "livekit"
   | "msg91"
   | "fast2sms"
