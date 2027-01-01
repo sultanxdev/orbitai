@@ -151,6 +151,7 @@ model Project {
   slug                String
   isActive            Boolean  @default(true)
   isDefaultFallback   Boolean  @default(false)
+  knowledgeVersion    Int      @default(1) // Bumped whenever docs are indexed/deleted to invalidate RAG cache
 
   // Structured facts (SQL tools answer exact prices — never guessed by RAG)
   location            String
@@ -174,12 +175,53 @@ model Project {
 
   adForms             AdFormMapping[]
   visitSlots          SiteVisitSlot[]
+  knowledgeDocs       KnowledgeDocument[]
+  knowledgeChunks     KnowledgeChunk[]
   enquiries           Enquiry[]
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
   @@unique([workspaceId, slug])
   @@index([workspaceId, isActive])
+}
+
+model KnowledgeDocument {
+  id                   String           @id @default(cuid())
+  projectId            String
+  project              Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  filename             String
+  mimeType             String           @default("application/pdf")
+  storageUrl           String
+  status               String           @default("UPLOADED") // UPLOADED | EXTRACTED_PREVIEW | INDEXING | READY | FAILED
+  usedVisionOcr        Boolean          @default(false)
+  extractedTextPreview String?
+  approvedText         String?
+  chunkCount           Int              @default(0)
+  errorMessage         String?
+  chunks               KnowledgeChunk[]
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@index([projectId, status])
+  @@index([status, createdAt(sort: Asc)])
+}
+
+model KnowledgeChunk {
+  id           String                    @id @default(cuid())
+  documentId   String
+  document     KnowledgeDocument         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  projectId    String
+  project      Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  chunkIndex   Int
+  content      String
+  tokenCount   Int                       @default(0)
+  embedding    Unsupported("vector(768)")?
+  contentTsv   Unsupported("tsvector")?
+  metadataJson Json?
+  createdAt    DateTime                  @default(now())
+
+  @@index([projectId])
+  @@index([documentId, chunkIndex])
 }
 
 model SiteVisitSlot {
