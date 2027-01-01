@@ -50,6 +50,20 @@ interface CredSummary {
   lastCheckedAt: string | null;
 }
 
+interface WebhookLog {
+  id: string;
+  source: string;
+  metaLeadgenId: string | null;
+  metaFormId: string | null;
+  externalEventId: string | null;
+  status: string;
+  callbackLatencySec: number | null;
+  attempts: number;
+  error: string | null;
+  errorMessage: string | null;
+  createdAt: string;
+}
+
 const ACCENT_SWATCHES = ["#F45B2A", "#10B981", "#3B82F6", "#8B5CF6", "#F59E0B", "#EC4899"];
 
 const LLM_AND_VOICE_PROVIDERS = [
@@ -159,6 +173,14 @@ export function SettingsClient() {
   });
   const [copied, setCopied] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; tone: "ok" | "warn" } | null>(null);
+  const [recentWebhooks, setRecentWebhooks] = useState<WebhookLog[]>([]);
+  const [testLeadDraft, setTestLeadDraft] = useState({
+    name: "Test Buyer",
+    phone: "+919811000999",
+    metaFormId: "",
+    triggerCall: false,
+  });
+  const [sendingTestLead, setSendingTestLead] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -178,6 +200,7 @@ export function SettingsClient() {
         webhookApiKey: json.meta?.webhookApiKey || "",
         autoDialEnabled: json.meta?.autoDialEnabled ?? true,
       });
+      setRecentWebhooks(json.recentWebhooks || []);
     } catch (err) {
       setNotice({ text: err instanceof Error ? err.message : "Load error", tone: "warn" });
     } finally {
@@ -239,6 +262,41 @@ export function SettingsClient() {
           message: err instanceof Error ? err.message : "Test failed",
         },
       }));
+    }
+  };
+
+  const replayWebhook = async (eventId: string) => {
+    const res = await fetch("/api/webhooks/replay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventId }),
+    });
+    if (res.ok) {
+      setNotice({ text: "Webhook event re-queued as PENDING for the worker.", tone: "ok" });
+      await load();
+    }
+  };
+
+  const sendTestLead = async () => {
+    setSendingTestLead(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/webhooks/test-lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(testLeadDraft),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || "Failed to send test lead");
+      setNotice({ text: json.message || "Test lead queued.", tone: "ok" });
+      await load();
+    } catch (err) {
+      setNotice({
+        text: err instanceof Error ? err.message : "Test lead failed",
+        tone: "warn",
+      });
+    } finally {
+      setSendingTestLead(false);
     }
   };
 
@@ -765,18 +823,14 @@ export function SettingsClient() {
         </div>
       )}
 
-      {/* Tab 4: Meta Configuration (Placeholder wired in Phase 3) */}
+      {/* Tab 4: Meta Configuration */}
       {tab === "meta" && (
         <div className="space-y-5">
-          <div className="rounded-xl border border-amber-500/25 bg-amber-950/25 px-4 py-3 text-xs text-amber-200">
-            <strong>Phase 3 Wiring Pending:</strong> Async Cloudflare-to-Node durable `WebhookEvent(status=&apos;PENDING&apos;)` processing and Graph API lead hydration will be connected in Phase 3. You can store your Meta credentials here now.
-          </div>
-
           <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-950/30 via-[#0b1019] to-[#0b1019] p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-sky-300">
                 <Webhook className="h-4 w-4" />
-                Meta Lead Ads Webhook Endpoint
+                Meta Lead Ads Webhook Endpoint (Thin Edge Queue)
               </div>
               <button
                 type="button"
@@ -786,9 +840,12 @@ export function SettingsClient() {
                 <RefreshCw className="h-3 w-3" /> Rotate API Key
               </button>
             </div>
+            <p className="mt-1.5 text-xs text-slate-400">
+              Cloudflare Edge verifies <code className="font-mono">X-Hub-Signature-256</code>, saves <code className="font-mono">WebhookEvent(PENDING)</code>, and returns <code className="font-mono">200 OK</code> immediately. The Node.js 22 worker processes it via <code className="font-mono">FOR UPDATE SKIP LOCKED</code>.
+            </p>
             <div className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <CopyBox
-                label="Callback URL"
+                label="Callback URL (dynamic NEXT_PUBLIC_APP_URL)"
                 value={webhookUrl}
                 copied={copied === "url"}
                 onCopy={() => void copy(webhookUrl, "url")}
@@ -840,6 +897,134 @@ export function SettingsClient() {
                   onChange={(v) => setMetaDrafts({ ...metaDrafts, pageAccessToken: v })}
                 />
               </div>
+            </div>
+          </section>
+
+          {/* Send Test Lead Simulator */}
+          <section className="saas-card rounded-2xl p-6">
+            <h2 className="text-sm font-semibold text-white">Send Test Lead Simulator</h2>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Enqueues a synthetic <code className="font-mono">WebhookEvent(PENDING)</code> to verify project routing, unmapped form alerts, and worker processing end-to-end.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <input
+                type="text"
+                value={testLeadDraft.name}
+                onChange={(e) => setTestLeadDraft({ ...testLeadDraft, name: e.target.value })}
+                placeholder="Buyer name"
+                className="saas-input text-xs"
+              />
+              <input
+                type="text"
+                value={testLeadDraft.phone}
+                onChange={(e) => setTestLeadDraft({ ...testLeadDraft, phone: e.target.value })}
+                placeholder="+919811000999"
+                className="saas-input font-mono text-xs"
+              />
+              <input
+                type="text"
+                value={testLeadDraft.metaFormId}
+                onChange={(e) =>
+                  setTestLeadDraft({ ...testLeadDraft, metaFormId: e.target.value })
+                }
+                placeholder="Optional metaFormId (blank = fallback)"
+                className="saas-input font-mono text-xs"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <label className="flex items-center gap-2 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={testLeadDraft.triggerCall}
+                  onChange={(e) =>
+                    setTestLeadDraft({ ...testLeadDraft, triggerCall: e.target.checked })
+                  }
+                />
+                Trigger outbound SIP call (if SIP Trunk is configured)
+              </label>
+              <button
+                type="button"
+                disabled={sendingTestLead}
+                onClick={() => void sendTestLead()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 disabled:opacity-60"
+              >
+                {sendingTestLead ? "Queueing..." : "Send Test Lead"}
+              </button>
+            </div>
+          </section>
+
+          {/* Durable Webhook Event Log */}
+          <section className="saas-card overflow-hidden rounded-2xl">
+            <div className="flex items-center justify-between border-b border-white/[0.06] px-5 py-3.5">
+              <div>
+                <h2 className="text-sm font-semibold text-white">Webhook Event Log</h2>
+                <p className="text-xs text-slate-500">Latest 20 durable events with callback latency &amp; replay</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void load()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] px-2.5 py-1 text-xs text-slate-300 hover:bg-white/[0.06]"
+              >
+                <RefreshCw className="h-3 w-3" /> Refresh
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-white/[0.06] bg-white/[0.02] text-[10px] uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-4 py-3">Source / Leadgen</th>
+                    <th className="px-4 py-3">Form ID</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Latency</th>
+                    <th className="px-4 py-3">Attempts / Error</th>
+                    <th className="px-4 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.05]">
+                  {recentWebhooks.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
+                        No webhook events yet. Use &quot;Send Test Lead&quot; above to verify the pipeline.
+                      </td>
+                    </tr>
+                  ) : (
+                    recentWebhooks.map((w) => (
+                      <tr key={w.id}>
+                        <td className="px-4 py-3 font-mono text-slate-200">
+                          <div>{w.source}</div>
+                          {w.metaLeadgenId && (
+                            <div className="text-[10px] text-slate-500">{w.metaLeadgenId}</div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-slate-400">
+                          {w.metaFormId || "—"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-slate-200">
+                            {w.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-slate-400 tabular-nums">
+                          {w.callbackLatencySec !== null ? `${w.callbackLatencySec}s` : "—"}
+                        </td>
+                        <td className="max-w-xs truncate px-4 py-3 text-slate-400" title={w.error || w.errorMessage || ""}>
+                          <span className="mr-1 font-mono text-slate-500">#{w.attempts}</span>
+                          {w.error || w.errorMessage || "OK"}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <button
+                            type="button"
+                            onClick={() => void replayWebhook(w.id)}
+                            className="rounded-lg border border-white/[0.1] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/[0.08]"
+                          >
+                            Replay Webhook
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </section>
         </div>

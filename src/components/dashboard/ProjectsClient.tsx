@@ -321,6 +321,20 @@ export function ProjectsClient() {
             </button>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block sm:col-span-2">
+              <span className="text-xs font-medium text-slate-300">Target Project</span>
+              <select
+                value={formTargetProjectId}
+                onChange={(e) => setFormTargetProjectId(e.target.value)}
+                className="saas-input mt-1.5"
+              >
+                {projects.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {p.location}
+                  </option>
+                ))}
+              </select>
+            </label>
             <input
               required
               placeholder="Meta Page ID"

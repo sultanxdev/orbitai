@@ -84,9 +84,13 @@ export async function GET() {
       select: {
         id: true,
         source: true,
+        metaLeadgenId: true,
+        metaFormId: true,
         externalEventId: true,
         status: true,
         callbackLatencySec: true,
+        attempts: true,
+        error: true,
         errorMessage: true,
         createdAt: true,
       },
