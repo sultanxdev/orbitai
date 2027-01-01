@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  Activity,
   AlertTriangle,
+  Bell,
   Check,
   Copy,
   KeyRound,
@@ -14,14 +16,18 @@ import {
   Webhook,
 } from "lucide-react";
 
-type TabKey = "general" | "keys" | "meta" | "webhooks";
+type TabKey = "general" | "keys" | "notifications" | "meta";
+type SlotKey = "primary" | "secondary" | "tertiary";
 
 interface WorkspaceState {
   name: string;
+  configVersion?: number;
   accentColor: string;
   logoUrl: string | null;
   isDialingPaused: boolean;
   maxDailyCalls: number;
+  maxDailyCallMinutes: number;
+  maxConcurrentCalls: number;
   maxCallDurationSec: number;
   ratePerMinuteInr: number;
   defaultAgentName: string;
@@ -29,38 +35,100 @@ interface WorkspaceState {
   defaultVoiceId: string;
   ownerAlertEmail: string | null;
   ownerTelegramChatId: string | null;
-  ownerWhatsAppNumber: string | null;
 }
 
 interface CredSummary {
   provider: string;
-  slot: "primary" | "secondary";
+  slot: SlotKey;
   hasKey: boolean;
   baseUrl: string;
   model: string;
+  extraConfigJson: Record<string, unknown> | null;
   isActive: boolean;
   lastHealthStatus: string | null;
   lastError: string | null;
+  lastCheckedAt: string | null;
 }
 
-interface WebhookLog {
-  id: string;
-  source: string;
-  externalEventId: string | null;
-  status: string;
-  callbackLatencySec: number | null;
-  errorMessage: string | null;
-  createdAt: string;
-}
+const ACCENT_SWATCHES = ["#F45B2A", "#10B981", "#3B82F6", "#8B5CF6", "#F59E0B", "#EC4899"];
 
-const PROVIDERS = [
-  { id: "openai", label: "OpenAI LLM", modelPlaceholder: "gpt-4o-mini" },
-  { id: "sarvam", label: "Sarvam AI (STT / TTS / Fallback LLM)", modelPlaceholder: "sarvam-105b" },
-  { id: "custom_llm", label: "Custom OpenAI-Compatible LLM", modelPlaceholder: "llama-3.3-70b" },
-  { id: "whatsapp", label: "Meta WhatsApp Cloud API", modelPlaceholder: "" },
-  { id: "resend", label: "Resend Email", modelPlaceholder: "" },
-  { id: "telegram", label: "Telegram Bot Alerts", modelPlaceholder: "" },
+const LLM_AND_VOICE_PROVIDERS = [
+  {
+    id: "google_ai",
+    label: "Google AI Studio (OpenAI-Compat)",
+    defaultBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai/",
+    modelPlaceholder: "gemini-3.5-flash-lite / gemma-4-26b-a4b-it",
+    showBaseUrl: true,
+  },
+  {
+    id: "openrouter",
+    label: "OpenRouter (Free Tier Ready)",
+    defaultBaseUrl: "https://openrouter.ai/api/v1",
+    modelPlaceholder: "google/gemma-4-26b-a4b-it:free",
+    showBaseUrl: true,
+  },
+  {
+    id: "groq",
+    label: "Groq Cloud",
+    defaultBaseUrl: "https://api.groq.com/openai/v1",
+    modelPlaceholder: "qwen/qwen3.8-27b",
+    showBaseUrl: true,
+  },
+  {
+    id: "sarvam",
+    label: "Sarvam AI (STT / TTS / Fallback LLM)",
+    defaultBaseUrl: "https://api.sarvam.ai/v1",
+    modelPlaceholder: "sarvam-105b",
+    showBaseUrl: false,
+  },
+  {
+    id: "openai",
+    label: "OpenAI",
+    defaultBaseUrl: "https://api.openai.com/v1",
+    modelPlaceholder: "gpt-4o-mini",
+    showBaseUrl: false,
+  },
+  {
+    id: "custom_llm",
+    label: "Custom OpenAI-Compatible LLM",
+    defaultBaseUrl: "",
+    modelPlaceholder: "model-name",
+    showBaseUrl: true,
+  },
 ] as const;
+
+const NOTIFICATION_PROVIDERS = [
+  {
+    id: "telegram",
+    label: "Telegram Bot Alerts (Primary Owner Alert)",
+    hint: "Free & instant alerts for HOT leads, failover events, and unmapped Meta forms.",
+    extraFieldLabel: "Target Chat ID (optional override)",
+    extraFieldKey: "chatId",
+  },
+  {
+    id: "msg91",
+    label: "MSG91 DLT Transactional SMS (Buyer Delivery)",
+    hint: "Wired in Phase 4 to send Digital Property Kit links safely (replaces WhatsApp).",
+    extraFieldLabel: "DLT Template ID / Sender ID",
+    extraFieldKey: "dltTemplateId",
+  },
+  {
+    id: "fast2sms",
+    label: "Fast2SMS DLT SMS (Fallback SMS)",
+    hint: "Secondary DLT SMS gateway if MSG91 fails.",
+    extraFieldLabel: "DLT Sender ID",
+    extraFieldKey: "senderId",
+  },
+  {
+    id: "resend",
+    label: "Resend Email (Fallback Alerts & Buyer Kit Email)",
+    hint: "Fallback for owner HOT lead alerts, access requests, and Digital Property Kit delivery.",
+    extraFieldLabel: "From Email (optional)",
+    extraFieldKey: "fromEmail",
+  },
+] as const;
+
+const SLOTS: SlotKey[] = ["primary", "secondary", "tertiary"];
 
 export function SettingsClient() {
   const [tab, setTab] = useState<TabKey>("general");
@@ -70,7 +138,12 @@ export function SettingsClient() {
   const [webhookUrl, setWebhookUrl] = useState("");
   const [workspace, setWorkspace] = useState<WorkspaceState | null>(null);
   const [creds, setCreds] = useState<CredSummary[]>([]);
-  const [keyDrafts, setKeyDrafts] = useState<Record<string, { apiKey: string; model: string; baseUrl: string }>>({});
+  const [keyDrafts, setKeyDrafts] = useState<
+    Record<string, { apiKey: string; model: string; baseUrl: string; extraValue: string }>
+  >({});
+  const [testResults, setTestResults] = useState<
+    Record<string, { loading: boolean; ok?: boolean; message?: string }>
+  >({});
   const [metaInfo, setMetaInfo] = useState({
     pageId: "",
     hasVerifyToken: false,
@@ -84,7 +157,6 @@ export function SettingsClient() {
     appSecret: "",
     pageAccessToken: "",
   });
-  const [webhooks, setWebhooks] = useState<WebhookLog[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; tone: "ok" | "warn" } | null>(null);
 
@@ -106,7 +178,6 @@ export function SettingsClient() {
         webhookApiKey: json.meta?.webhookApiKey || "",
         autoDialEnabled: json.meta?.autoDialEnabled ?? true,
       });
-      setWebhooks(json.recentWebhooks || []);
     } catch (err) {
       setNotice({ text: err instanceof Error ? err.message : "Load error", tone: "warn" });
     } finally {
@@ -124,30 +195,87 @@ export function SettingsClient() {
     setTimeout(() => setCopied(null), 1500);
   };
 
-  const getCred = (provider: string, slot: "primary" | "secondary") =>
+  const getCred = (provider: string, slot: SlotKey) =>
     creds.find((c) => c.provider === provider && c.slot === slot);
+
+  const runTestConnection = async (
+    provider: string,
+    slot: SlotKey,
+    defaultBaseUrl?: string,
+    extraFieldKey?: string
+  ) => {
+    const draftKey = `${provider}:${slot}`;
+    const draft = keyDrafts[draftKey];
+    setTestResults((prev) => ({ ...prev, [draftKey]: { loading: true } }));
+
+    try {
+      const res = await fetch("/api/settings/test-connection", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          provider,
+          slot,
+          apiKey: draft?.apiKey?.trim() || undefined,
+          baseUrl: draft?.baseUrl?.trim() || defaultBaseUrl || undefined,
+          model: draft?.model?.trim() || undefined,
+          extraConfig:
+            extraFieldKey && draft?.extraValue?.trim()
+              ? { [extraFieldKey]: draft.extraValue.trim() }
+              : undefined,
+        }),
+      });
+      const json = await res.json();
+      setTestResults((prev) => ({
+        ...prev,
+        [draftKey]: { loading: false, ok: Boolean(json.ok), message: json.message },
+      }));
+      await load();
+    } catch (err) {
+      setTestResults((prev) => ({
+        ...prev,
+        [draftKey]: {
+          loading: false,
+          ok: false,
+          message: err instanceof Error ? err.message : "Test failed",
+        },
+      }));
+    }
+  };
 
   const saveAll = async (rotateWebhookKey = false) => {
     if (!workspace) return;
     setSaving(true);
     setNotice(null);
 
-    const credentialUpdates = PROVIDERS.flatMap((p) =>
-      (["primary", "secondary"] as const)
-        .map((slot) => {
-          const draft = keyDrafts[`${p.id}:${slot}`];
-          if (!draft) return null;
-          if (!draft.apiKey && !draft.model && !draft.baseUrl) return null;
-          return {
-            provider: p.id,
-            slot,
-            apiKey: draft.apiKey.trim() || undefined,
-            model: draft.model.trim() || undefined,
-            baseUrl: draft.baseUrl.trim() || undefined,
-          };
-        })
-        .filter((x): x is NonNullable<typeof x> => Boolean(x))
-    );
+    const credentialUpdates: Array<Record<string, unknown>> = [];
+    for (const p of LLM_AND_VOICE_PROVIDERS) {
+      for (const slot of SLOTS) {
+        const draft = keyDrafts[`${p.id}:${slot}`];
+        if (!draft) continue;
+        if (!draft.apiKey && !draft.model && !draft.baseUrl) continue;
+        credentialUpdates.push({
+          provider: p.id,
+          slot,
+          apiKey: draft.apiKey.trim() || undefined,
+          model: draft.model.trim() || undefined,
+          baseUrl: draft.baseUrl.trim() || p.defaultBaseUrl || undefined,
+        });
+      }
+    }
+
+    for (const p of NOTIFICATION_PROVIDERS) {
+      const draft = keyDrafts[`${p.id}:primary`];
+      if (!draft) continue;
+      if (!draft.apiKey && !draft.extraValue) continue;
+      credentialUpdates.push({
+        provider: p.id,
+        slot: "primary",
+        apiKey: draft.apiKey.trim() || undefined,
+        extraConfigJson: draft.extraValue.trim()
+          ? { [p.extraFieldKey]: draft.extraValue.trim() }
+          : undefined,
+      });
+    }
 
     try {
       const res = await fetch("/api/settings", {
@@ -160,6 +288,8 @@ export function SettingsClient() {
             logoUrl: workspace.logoUrl || "",
             isDialingPaused: workspace.isDialingPaused,
             maxDailyCalls: Number(workspace.maxDailyCalls),
+            maxDailyCallMinutes: Number(workspace.maxDailyCallMinutes),
+            maxConcurrentCalls: Number(workspace.maxConcurrentCalls),
             maxCallDurationSec: Number(workspace.maxCallDurationSec),
             ratePerMinuteInr: Number(workspace.ratePerMinuteInr),
             defaultAgentName: workspace.defaultAgentName,
@@ -167,7 +297,6 @@ export function SettingsClient() {
             defaultVoiceId: workspace.defaultVoiceId,
             ownerAlertEmail: workspace.ownerAlertEmail || "",
             ownerTelegramChatId: workspace.ownerTelegramChatId || "",
-            ownerWhatsAppNumber: workspace.ownerWhatsAppNumber || "",
           },
           credentials: credentialUpdates,
           meta: {
@@ -186,7 +315,7 @@ export function SettingsClient() {
       setKeyDrafts({});
       setMetaDrafts({ verifyToken: "", appSecret: "", pageAccessToken: "" });
       setNotice({
-        text: "Configuration saved! The single voice worker will pick up changes on the next call.",
+        text: `Saved (config v${json.configVersion ?? "?"})! Redis/version cache bumped for the LiveKit worker.`,
         tone: "ok",
       });
       await load();
@@ -210,21 +339,27 @@ export function SettingsClient() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-white">
-            Workspace Settings
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-[-0.02em] text-white">
+              Settings
+            </h1>
+            <span className="rounded-md border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] text-slate-400">
+              v{workspace.configVersion ?? 1}
+            </span>
+          </div>
           <p className="mt-1 text-sm text-slate-400">
-            Configure API keys, failover slots, Meta Lead Ads, branding, and kill switch once—shared across every project and ad.
+            Centralized workspace config, OpenAI-compatible 3-slot LLM failover, notifications, and Meta setup.
           </p>
         </div>
         <button
           type="button"
           disabled={saving}
           onClick={() => void saveAll(false)}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow transition hover:brightness-110 disabled:opacity-60"
+          style={{ backgroundColor: workspace.accentColor || "#F45B2A" }}
         >
           <Save className="h-4 w-4" />
-          {saving ? "Saving..." : "Save Configuration"}
+          {saving ? "Saving..." : "Save Settings"}
         </button>
       </div>
 
@@ -232,8 +367,7 @@ export function SettingsClient() {
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-950/30 px-4 py-3 text-xs text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <span>
-            <strong className="font-semibold">ENCRYPTION_KEY is not set.</strong> Set a 64-character hex{" "}
-            <code className="font-mono">ENCRYPTION_KEY</code> in production before saving API keys or Meta tokens in PostgreSQL.
+            <strong className="font-semibold">ENCRYPTION_KEY is not set.</strong> Production refuses to save encrypted secrets without a 64-character hex <code className="font-mono">ENCRYPTION_KEY</code>.
           </span>
         </div>
       )}
@@ -250,13 +384,13 @@ export function SettingsClient() {
         </div>
       )}
 
-      {/* Tabs */}
+      {/* 4 Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-white/[0.06] pb-3">
         {[
-          { id: "general", label: "Branding & Kill Switch", icon: Sliders },
+          { id: "general", label: "General & Branding", icon: Sliders },
           { id: "keys", label: "API Keys & Failover", icon: KeyRound },
+          { id: "notifications", label: "Notifications", icon: Bell },
           { id: "meta", label: "Meta Configuration", icon: Webhook },
-          { id: "webhooks", label: "Webhook Logs", icon: ShieldCheck },
         ].map((t) => (
           <button
             key={t.id}
@@ -274,7 +408,7 @@ export function SettingsClient() {
         ))}
       </div>
 
-      {/* Tab 1: General / Branding / Kill Switch */}
+      {/* Tab 1: General & Branding */}
       {tab === "general" && (
         <div className="space-y-5">
           <div className="saas-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-6">
@@ -289,11 +423,9 @@ export function SettingsClient() {
                 <ShieldAlert className="h-4 w-4" />
               </span>
               <div>
-                <h2 className="text-sm font-semibold text-white">
-                  Global Dialing Kill Switch
-                </h2>
+                <h2 className="text-sm font-semibold text-white">Global Dialing Kill Switch</h2>
                 <p className="text-xs text-slate-400">
-                  Instantly pauses outbound AI calling across all projects and Meta ad forms while still saving enquiries safely.
+                  Pauses outbound SIP dispatch across all projects while continuing to ingest and save incoming leads.
                 </p>
               </div>
             </div>
@@ -308,26 +440,45 @@ export function SettingsClient() {
                   : "border border-rose-500/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25"
               }`}
             >
-              {workspace.isDialingPaused ? "Resume All Calling" : "Pause All Calling"}
+              {workspace.isDialingPaused ? "Resume Calling" : "Pause All Calling"}
             </button>
           </div>
 
           <section className="saas-card rounded-2xl p-6">
-            <h2 className="text-sm font-semibold text-white">Branding &amp; Agent Defaults</h2>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Inherited by every project unless overridden inside Projects → Agent Override.
-            </p>
+            <h2 className="text-sm font-semibold text-white">Branding, Theme &amp; Defaults</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <Field
-                label="Company / Agency Name"
+                label="Workspace / Agency Name"
                 value={workspace.name}
                 onChange={(v) => setWorkspace({ ...workspace, name: v })}
               />
-              <Field
-                label="Accent Theme Color (Hex)"
-                value={workspace.accentColor}
-                onChange={(v) => setWorkspace({ ...workspace, accentColor: v })}
-              />
+              <div>
+                <span className="text-xs font-medium text-slate-300">Brand Accent Color</span>
+                <div className="mt-1.5 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={workspace.accentColor}
+                    onChange={(e) => setWorkspace({ ...workspace, accentColor: e.target.value })}
+                    className="saas-input font-mono text-xs"
+                  />
+                  <div className="flex shrink-0 gap-1.5">
+                    {ACCENT_SWATCHES.map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setWorkspace({ ...workspace, accentColor: hex })}
+                        aria-label={`Select accent ${hex}`}
+                        className={`h-6 w-6 rounded-full border ${
+                          workspace.accentColor.toLowerCase() === hex.toLowerCase()
+                            ? "border-white ring-2 ring-white/40"
+                            : "border-white/20"
+                        }`}
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
               <Field
                 label="Default Agent Name"
                 value={workspace.defaultAgentName}
@@ -356,7 +507,7 @@ export function SettingsClient() {
                 onChange={(v) => setWorkspace({ ...workspace, defaultVoiceId: v })}
               />
               <Field
-                label="Logo URL (Optional)"
+                label="Logo URL (optional)"
                 value={workspace.logoUrl ?? ""}
                 onChange={(v) => setWorkspace({ ...workspace, logoUrl: v })}
               />
@@ -364,8 +515,22 @@ export function SettingsClient() {
                 label="Max Daily Calls"
                 type="number"
                 value={String(workspace.maxDailyCalls)}
+                onChange={(v) => setWorkspace({ ...workspace, maxDailyCalls: Number(v || 200) })}
+              />
+              <Field
+                label="Max Daily Call Minutes"
+                type="number"
+                value={String(workspace.maxDailyCallMinutes)}
                 onChange={(v) =>
-                  setWorkspace({ ...workspace, maxDailyCalls: Number(v || 200) })
+                  setWorkspace({ ...workspace, maxDailyCallMinutes: Number(v || 600) })
+                }
+              />
+              <Field
+                label="Max Concurrent Calls"
+                type="number"
+                value={String(workspace.maxConcurrentCalls)}
+                onChange={(v) =>
+                  setWorkspace({ ...workspace, maxConcurrentCalls: Number(v || 5) })
                 }
               />
               <Field
@@ -385,67 +550,67 @@ export function SettingsClient() {
                 }
               />
               <Field
-                label="Owner Alert Email (Resend)"
+                label="Owner Alert Email (Resend fallback)"
                 value={workspace.ownerAlertEmail ?? ""}
                 onChange={(v) => setWorkspace({ ...workspace, ownerAlertEmail: v })}
               />
               <Field
-                label="Owner Telegram Chat ID"
+                label="Admin Telegram Chat ID (primary alert)"
                 value={workspace.ownerTelegramChatId ?? ""}
                 onChange={(v) => setWorkspace({ ...workspace, ownerTelegramChatId: v })}
-              />
-              <Field
-                label="Owner WhatsApp Number (for wa.me links)"
-                value={workspace.ownerWhatsAppNumber ?? ""}
-                onChange={(v) => setWorkspace({ ...workspace, ownerWhatsAppNumber: v })}
               />
             </div>
           </section>
         </div>
       )}
 
-      {/* Tab 2: API Keys & Failover */}
+      {/* Tab 2: API Keys & Failover (primary -> secondary -> tertiary) */}
       {tab === "keys" && (
         <div className="space-y-4">
-          {PROVIDERS.map((p) => (
+          <div className="rounded-xl border border-sky-500/20 bg-sky-950/20 px-4 py-3 text-xs text-sky-200">
+            Voice calls automatically disable reasoning/thinking tokens (<code className="font-mono">reasoning_effort: &quot;none&quot;</code> + OpenRouter <code className="font-mono">reasoning.enabled: false</code>) and fail over <strong>primary → secondary → tertiary</strong> on HTTP 401/403/429/timeout.
+          </div>
+
+          {LLM_AND_VOICE_PROVIDERS.map((p) => (
             <div key={p.id} className="saas-card rounded-2xl p-6">
-              <div className="flex items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
                 <h2 className="text-sm font-semibold text-white">{p.label}</h2>
                 <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                   {p.id}
                 </span>
               </div>
-              <div className="mt-4 grid gap-4 md:grid-cols-2">
-                {(["primary", "secondary"] as const).map((slot) => {
+
+              <div className="mt-4 grid gap-3 lg:grid-cols-3">
+                {SLOTS.map((slot) => {
                   const existing = getCred(p.id, slot);
                   const draftKey = `${p.id}:${slot}`;
-                  const draft = keyDrafts[draftKey] ?? { apiKey: "", model: "", baseUrl: "" };
+                  const draft = keyDrafts[draftKey] ?? {
+                    apiKey: "",
+                    model: "",
+                    baseUrl: "",
+                    extraValue: "",
+                  };
+                  const testState = testResults[draftKey];
+
                   return (
                     <div
                       key={slot}
-                      className="rounded-xl border border-white/[0.07] bg-[#06090f]/70 p-4"
+                      className="flex flex-col rounded-xl border border-white/[0.07] bg-[#06090f]/75 p-4"
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold capitalize text-slate-200">
-                          {slot} Key
+                          {slot}
                         </span>
-                        {existing?.hasKey ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
-                            <ShieldCheck className="h-3 w-3" /> Configured
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
-                            Env fallback / unset
-                          </span>
-                        )}
+                        <HealthBadge existing={existing} />
                       </div>
+
                       <input
                         type="password"
                         value={draft.apiKey}
                         placeholder={
                           existing?.hasKey
-                            ? "Leave blank to keep stored key"
-                            : `Paste ${slot} API key`
+                            ? "•••••••• (saved — blank keeps)"
+                            : `Paste ${slot} key`
                         }
                         onChange={(e) =>
                           setKeyDrafts({
@@ -455,33 +620,60 @@ export function SettingsClient() {
                         }
                         className="saas-input mt-2.5 font-mono text-xs"
                       />
-                      {p.modelPlaceholder && (
-                        <input
-                          type="text"
-                          value={draft.model}
-                          placeholder={existing?.model || `Model (${p.modelPlaceholder})`}
-                          onChange={(e) =>
-                            setKeyDrafts({
-                              ...keyDrafts,
-                              [draftKey]: { ...draft, model: e.target.value },
-                            })
-                          }
-                          className="saas-input mt-2 text-xs"
-                        />
-                      )}
-                      {p.id === "custom_llm" && (
+
+                      <input
+                        type="text"
+                        value={draft.model}
+                        placeholder={existing?.model || p.modelPlaceholder}
+                        onChange={(e) =>
+                          setKeyDrafts({
+                            ...keyDrafts,
+                            [draftKey]: { ...draft, model: e.target.value },
+                          })
+                        }
+                        className="saas-input mt-2 text-xs"
+                      />
+
+                      {p.showBaseUrl && (
                         <input
                           type="text"
                           value={draft.baseUrl}
-                          placeholder={existing?.baseUrl || "Base URL (e.g. https://api.groq.com/openai/v1)"}
+                          placeholder={existing?.baseUrl || p.defaultBaseUrl || "Base URL"}
                           onChange={(e) =>
                             setKeyDrafts({
                               ...keyDrafts,
                               [draftKey]: { ...draft, baseUrl: e.target.value },
                             })
                           }
-                          className="saas-input mt-2 font-mono text-xs"
+                          className="saas-input mt-2 font-mono text-[11px]"
                         />
+                      )}
+
+                      <button
+                        type="button"
+                        disabled={Boolean(testState?.loading)}
+                        onClick={() =>
+                          void runTestConnection(p.id, slot, p.defaultBaseUrl)
+                        }
+                        className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.07] disabled:opacity-60"
+                      >
+                        <Activity className="h-3 w-3" />
+                        {testState?.loading ? "Testing..." : "Test Connection"}
+                      </button>
+
+                      {testState?.message && (
+                        <p
+                          className={`mt-2 text-[11px] leading-snug ${
+                            testState.ok ? "text-emerald-300" : "text-rose-300"
+                          }`}
+                        >
+                          {testState.message}
+                        </p>
+                      )}
+                      {!testState?.message && existing?.lastError && (
+                        <p className="mt-2 truncate text-[11px] text-amber-300/90" title={existing.lastError}>
+                          Last error: {existing.lastError}
+                        </p>
                       )}
                     </div>
                   );
@@ -492,9 +684,94 @@ export function SettingsClient() {
         </div>
       )}
 
-      {/* Tab 3: Meta Configuration */}
+      {/* Tab 3: Notifications (Telegram, MSG91/Fast2SMS DLT SMS, Resend — zero WhatsApp) */}
+      {tab === "notifications" && (
+        <div className="space-y-4">
+          {NOTIFICATION_PROVIDERS.map((p) => {
+            const existing = getCred(p.id, "primary");
+            const draftKey = `${p.id}:primary`;
+            const draft = keyDrafts[draftKey] ?? {
+              apiKey: "",
+              model: "",
+              baseUrl: "",
+              extraValue: "",
+            };
+            const testState = testResults[draftKey];
+            const existingExtra =
+              typeof existing?.extraConfigJson?.[p.extraFieldKey] === "string"
+                ? (existing.extraConfigJson[p.extraFieldKey] as string)
+                : "";
+
+            return (
+              <div key={p.id} className="saas-card rounded-2xl p-6">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-semibold text-white">{p.label}</h2>
+                    <p className="mt-0.5 text-xs text-slate-400">{p.hint}</p>
+                  </div>
+                  <HealthBadge existing={existing} />
+                </div>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <input
+                    type="password"
+                    value={draft.apiKey}
+                    placeholder={
+                      existing?.hasKey
+                        ? "•••••••• (saved — blank keeps)"
+                        : "Paste API key / bot token"
+                    }
+                    onChange={(e) =>
+                      setKeyDrafts({
+                        ...keyDrafts,
+                        [draftKey]: { ...draft, apiKey: e.target.value },
+                      })
+                    }
+                    className="saas-input font-mono text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={draft.extraValue}
+                    placeholder={existingExtra || p.extraFieldLabel}
+                    onChange={(e) =>
+                      setKeyDrafts({
+                        ...keyDrafts,
+                        [draftKey]: { ...draft, extraValue: e.target.value },
+                      })
+                    }
+                    className="saas-input text-xs"
+                  />
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={Boolean(testState?.loading)}
+                    onClick={() =>
+                      void runTestConnection(p.id, "primary", undefined, p.extraFieldKey)
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/[0.07] disabled:opacity-60"
+                  >
+                    <Activity className="h-3.5 w-3.5" />
+                    {testState?.loading ? "Testing..." : "Test Connection"}
+                  </button>
+                  {testState?.message && (
+                    <span className={`text-xs ${testState.ok ? "text-emerald-300" : "text-rose-300"}`}>
+                      {testState.message}
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Tab 4: Meta Configuration (Placeholder wired in Phase 3) */}
       {tab === "meta" && (
         <div className="space-y-5">
+          <div className="rounded-xl border border-amber-500/25 bg-amber-950/25 px-4 py-3 text-xs text-amber-200">
+            <strong>Phase 3 Wiring Pending:</strong> Async Cloudflare-to-Node durable `WebhookEvent(status=&apos;PENDING&apos;)` processing and Graph API lead hydration will be connected in Phase 3. You can store your Meta credentials here now.
+          </div>
+
           <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-950/30 via-[#0b1019] to-[#0b1019] p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-sky-300">
@@ -511,7 +788,7 @@ export function SettingsClient() {
             </div>
             <div className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <CopyBox
-                label="Callback URL (paste into Meta App → Webhooks)"
+                label="Callback URL"
                 value={webhookUrl}
                 copied={copied === "url"}
                 onCopy={() => void copy(webhookUrl, "url")}
@@ -526,11 +803,7 @@ export function SettingsClient() {
           </div>
 
           <section className="saas-card rounded-2xl p-6">
-            <h2 className="text-sm font-semibold text-white">Meta Credentials (Encrypted)</h2>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Add individual Meta Lead Form IDs under <strong>Projects → Ad Forms</strong> so each ad routes to its exact property and opening hook.
-            </p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2">
               <Field
                 label="Meta Page ID"
                 value={metaInfo.pageId}
@@ -545,7 +818,7 @@ export function SettingsClient() {
                   }
                   className="h-4 w-4 accent-emerald-500"
                 />
-                Auto-dial new Meta leads within ~30s during IST hours
+                Auto-dial new Meta leads during IST hours
               </label>
               <SecretField
                 label="Webhook Verify Token"
@@ -561,7 +834,7 @@ export function SettingsClient() {
               />
               <div className="sm:col-span-2">
                 <SecretField
-                  label="Page / System User Access Token (Graph API leadgen fetch)"
+                  label="Page / System User Access Token"
                   configured={metaInfo.hasPageAccessToken}
                   value={metaDrafts.pageAccessToken}
                   onChange={(v) => setMetaDrafts({ ...metaDrafts, pageAccessToken: v })}
@@ -571,53 +844,36 @@ export function SettingsClient() {
           </section>
         </div>
       )}
-
-      {/* Tab 4: Webhook Event Logs */}
-      {tab === "webhooks" && (
-        <div className="saas-card overflow-hidden rounded-2xl">
-          <div className="border-b border-white/[0.06] px-5 py-3.5">
-            <h2 className="text-sm font-semibold text-white">Recent Webhook Events</h2>
-            <p className="text-xs text-slate-500">Latest 20 incoming Meta / Google Ads / website webhook events</p>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-white/[0.06] bg-white/[0.02] text-[10px] uppercase tracking-wider text-slate-400">
-                <tr>
-                  <th className="px-5 py-3">Source</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Latency</th>
-                  <th className="px-5 py-3">Notes / Error</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.05]">
-                {webhooks.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center text-slate-400">
-                      No webhook events received yet.
-                    </td>
-                  </tr>
-                ) : (
-                  webhooks.map((w) => (
-                    <tr key={w.id}>
-                      <td className="px-5 py-3 font-mono text-slate-200">{w.source}</td>
-                      <td className="px-5 py-3">
-                        <span className="rounded-md bg-white/[0.06] px-2 py-0.5 font-mono text-[10px] text-slate-200">
-                          {w.status}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 font-mono text-slate-400 tabular-nums">
-                        {w.callbackLatencySec !== null ? `${w.callbackLatencySec}s` : "—"}
-                      </td>
-                      <td className="px-5 py-3 text-slate-400">{w.errorMessage || "OK"}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
     </div>
+  );
+}
+
+function HealthBadge({ existing }: { existing?: CredSummary }) {
+  if (!existing?.hasKey) {
+    return (
+      <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[10px] text-slate-400">
+        Unset / env
+      </span>
+    );
+  }
+  if (existing.lastHealthStatus === "ok") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+        <ShieldCheck className="h-3 w-3" /> Healthy
+      </span>
+    );
+  }
+  if (existing.lastHealthStatus === "error") {
+    return (
+      <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-semibold text-rose-300">
+        Error
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300">
+      <ShieldCheck className="h-3 w-3" /> Saved
+    </span>
   );
 }
 

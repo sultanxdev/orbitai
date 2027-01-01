@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getServerSession } from "@/lib/auth/session";
 import {
+  bumpWorkspaceConfigVersion,
   DEFAULT_WORKSPACE_ID,
   ensureDefaultWorkspace,
-  invalidateRuntimeConfigCache,
 } from "@/lib/config/runtime-config";
 import { prisma } from "@/lib/db/prisma";
 import { logger } from "@/lib/observability/logger";
@@ -55,12 +55,13 @@ export async function PATCH(req: NextRequest) {
     },
   });
 
-  invalidateRuntimeConfigCache(DEFAULT_WORKSPACE_ID);
+  const configVersion = await bumpWorkspaceConfigVersion(DEFAULT_WORKSPACE_ID);
   logger.info("Workspace outbound dialing settings updated", {
     workspaceId: updated.id,
+    configVersion,
     isDialingPaused: updated.isDialingPaused,
     maxDailyCalls: updated.maxDailyCalls,
   });
 
-  return NextResponse.json({ ok: true, ...updated });
+  return NextResponse.json({ ok: true, configVersion, ...updated });
 }

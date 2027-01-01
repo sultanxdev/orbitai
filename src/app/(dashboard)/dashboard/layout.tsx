@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth/session";
 import { DashboardLayoutClient } from "@/components/dashboard/DashboardLayoutClient";
+import { ensureDefaultWorkspace } from "@/lib/config/runtime-config";
 
 export const metadata: Metadata = {
   title: "Owner Dashboard — Orbit AI",
@@ -20,12 +21,17 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
+  const workspace = await ensureDefaultWorkspace().catch(() => null);
+  const accentColor = workspace?.accentColor || "#F45B2A";
+
   return (
-    <DashboardLayoutClient
-      userEmail={session.user.email}
-      userName={session.user.name || "Owner"}
-    >
-      {children}
-    </DashboardLayoutClient>
+    <div style={{ "--orbit-accent": accentColor } as React.CSSProperties}>
+      <DashboardLayoutClient
+        userEmail={session.user.email}
+        userName={session.user.name || "Owner"}
+      >
+        {children}
+      </DashboardLayoutClient>
+    </div>
   );
 }
