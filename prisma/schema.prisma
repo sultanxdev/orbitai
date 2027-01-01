@@ -303,19 +303,19 @@ model ToolCallLog {
 }
 
 model AccessRequest {
-  id          String    @id @default(cuid())
-  workspaceId String    @default("default")
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  name        String
-  email       String
-  phone       String
-  company     String
-  city        String?
-  monthlyLeads String?
-  message     String?
-  status      String    @default("NEW") // NEW | CONTACTED | QUALIFIED | ARCHIVED
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id                String    @id @default(cuid())
+  workspaceId       String    @default("default")
+  workspace         Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name              String
+  phone             String
+  email             String
+  companyName       String
+  city              String?
+  monthlyLeadVolume String?
+  notes             String?
+  status            String    @default("NEW") // NEW | CONTACTED | QUALIFIED | ARCHIVED
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   @@index([workspaceId, status, createdAt(sort: Desc)])
 }
@@ -338,7 +338,6 @@ model CompanyProfile {
   sipTrunkId       String?
   waPhoneId        String?
   waToken          String?
-  dodoCustomerId   String?
   ratePerMinuteInr Float    @default(4)
   updatedAt        DateTime @updatedAt
 }
@@ -411,13 +410,12 @@ model ScheduledCall {
 }
 
 model UsageRecord {
-  id             String   @id @default(cuid())
-  callId         String   @unique
-  call           Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
-  usageEventId   String   @unique @map("dodoEventId")
-  customerId     String?
-  minutes        Float
-  amountInr      Float
-  reportedToDodo Boolean  @default(false)
-  createdAt      DateTime @default(now())
+  id           String   @id @default(cuid())
+  callId       String   @unique
+  call         Call     @relation(fields: [callId], references: [id], onDelete: Cascade)
+  usageEventId String   @unique
+  customerId   String?
+  minutes      Float
+  amountInr    Float
+  createdAt    DateTime @default(now())
 }
