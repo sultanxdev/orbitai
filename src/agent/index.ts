@@ -140,7 +140,7 @@ function createFailoverLlm(
       model: c.model,
       apiKey: c.apiKey,
       baseURL: c.baseUrl,
-      client,
+      client: client as unknown as openai.LLMOptions["client"],
       temperature: 0.3,
       reasoningEffort: "none",
     });
