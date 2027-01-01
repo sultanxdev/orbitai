@@ -74,7 +74,7 @@ export interface LlmCandidate {
   useOpenRouterReasoningObject: boolean;
 }
 
-const DEFAULT_PROVIDER_PRIORITY: readonly ProviderId[] = [
+const DEFAULT_PROVIDER_PRIORITY: readonly (keyof ResolvedWorkspaceKeys)[] = [
   "google_ai",
   "openrouter",
   "groq",
