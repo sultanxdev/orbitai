@@ -1,5 +1,6 @@
 import {
   embedTexts,
+  formatVectorLiteral,
   rerankSnippets,
   resolveActiveEmbeddingIdentity,
 } from "@/lib/ai/embedding-client";
@@ -10,7 +11,6 @@ import {
   sanitizeSnippetForVoice,
   wrapRagSnippetsSafely,
 } from "@/lib/rag/chunking";
-import { formatVectorLiteral } from "@/lib/rag/embeddings";
 
 export interface RagSearchSnippet {
   chunkId: string;

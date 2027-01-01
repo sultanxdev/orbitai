@@ -27,6 +27,10 @@ export function l2Normalize(vector: number[]): number[] {
   return vector.map((v) => v / norm);
 }
 
+export function formatVectorLiteral(values: number[]): string {
+  return `[${values.map((v) => (Number.isFinite(v) ? v.toFixed(6) : "0")).join(",")}]`;
+}
+
 export function assertEmbeddingDims1024(vector: number[], label: string): number[] {
   if (!Array.isArray(vector) || vector.length !== LOCKED_EMBEDDING_DIMENSIONS) {
     throw new Error(

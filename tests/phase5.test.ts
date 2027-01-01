@@ -11,7 +11,7 @@ import {
   sanitizeSnippetForVoice,
   wrapRagSnippetsSafely,
 } from "../src/lib/rag/chunking";
-import { formatVectorLiteral } from "../src/lib/rag/embeddings";
+import { formatVectorLiteral } from "../src/lib/ai/embedding-client";
 
 test("chunkKnowledgeText produces overlapping chunks within target token bounds", () => {
   const paragraph =

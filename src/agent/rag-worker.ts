@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { embedTexts } from "../lib/ai/embedding-client";
+import { embedTexts, formatVectorLiteral } from "../lib/ai/embedding-client";
 import { extractBrochurePageWithVision } from "../lib/ai/vision-ocr";
 import { prisma } from "../lib/db/prisma";
 import { logger } from "../lib/observability/logger";
 import { chunkKnowledgeText, isLowTextDensity } from "../lib/rag/chunking";
-import { formatVectorLiteral } from "../lib/rag/embeddings";
 import { invalidateRagCache } from "../lib/rag/search";
 
 function extractBasicText(buffer: Buffer, mimeType: string): {
