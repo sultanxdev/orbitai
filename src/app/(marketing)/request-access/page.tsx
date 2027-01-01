@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Building2, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Building2, CheckCircle2, Clock, MessageCircle, ShieldCheck } from "lucide-react";
 import { OrbitLogo } from "@/components/brand/OrbitLogo";
 import { RequestAccessForm } from "@/components/marketing/RequestAccessForm";
 
@@ -106,9 +106,18 @@ export default function RequestAccessPage() {
                 </div>
               ))}
               <div className="flex items-center gap-2.5 pt-1 text-xs text-[#73756D]">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#202310]/50" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#202310]/60" />
                 <span>Typical response time: within 1 business day</span>
               </div>
+              <a
+                href="https://wa.me/919507374902?text=Hi%2C%20I%20want%20to%20get%20OrbitAI%20for%20my%20real%20estate%20business."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 rounded-[12px] border border-[#E5E3DB] bg-white px-4 py-2 text-xs font-semibold text-[#202310] transition hover:border-[#202310]/30"
+              >
+                <MessageCircle className="h-4 w-4 text-[#202310]" />
+                Prefer WhatsApp? +91 95073 74902
+              </a>
             </div>
           </div>
 

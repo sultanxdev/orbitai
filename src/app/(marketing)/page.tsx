@@ -14,6 +14,7 @@ import {
   Gauge,
   IndianRupee,
   LayoutDashboard,
+  MessageCircle,
   MessageSquareText,
   Phone,
   PhoneCall,
@@ -1016,7 +1017,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 06 // WHY SPEED WINS — Without OrbitAI vs With OrbitAI */}
+        {/* WHY SPEED MATTERS — Without OrbitAI vs With OrbitAI */}
         <section id="speed-to-lead" className="relative scroll-mt-24 bg-[#F7F6F2]">
           <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-24 lg:px-10">
             <div className="mx-auto max-w-2xl text-center">
@@ -1027,87 +1028,114 @@ export default async function HomePage() {
                 Every hour you wait, a buyer cools off<span className="text-[#F45B2A]">.</span>
               </h2>
               <p className="mt-3 text-[14.5px] leading-relaxed text-[#73756D] sm:text-[15.5px]">
-                Built around one property team&apos;s ad enquiries — turn manual chasing into instant Hinglish qualification.
+                Stop losing paid ad enquiries to slow callbacks. Qualify every buyer while they are still interested.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6">
+            <div className="mt-10 grid items-stretch gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6">
               {/* Left: Manual Follow-Up */}
-              <div className="rounded-2xl border border-[#E5E3DB] bg-white p-7 sm:p-8">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#73756D]">
-                    Manual follow-up
-                  </span>
-                  <span className="rounded-full bg-[#F7F6F2] px-3 py-1 font-mono text-[10.5px] font-medium text-[#73756D]">
-                    4–12 hrs delay
-                  </span>
-                </div>
-                <h3 className="mt-3 font-display text-xl font-bold tracking-[-0.02em] text-[#202310]">
-                  Without OrbitAI
-                </h3>
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#E5E3DB] bg-white p-7 sm:p-8">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#73756D]">
+                      Manual follow-up
+                    </span>
+                    <span className="rounded-full bg-[#F7F6F2] px-3 py-1 font-mono text-[10.5px] font-medium text-[#73756D]">
+                      4–12 hrs delay
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-[#202310]">
+                    Without OrbitAI
+                  </h3>
 
-                <ul className="mt-6 space-y-3.5 text-[14px] leading-relaxed text-[#73756D]">
-                  {[
-                    "Leads sit in spreadsheets until a salesperson checks the sheet",
-                    "Buyers forget filling out the Meta or Google Ads form",
-                    "Team burns hours dialing low-intent and fake enquiries",
-                    "Brochures get sent manually hours later—or forgotten",
-                    "Evening and Sunday enquiries go unanswered until next day",
-                    "Zero structured notes, recordings, or intent scores",
-                  ].map((point) => (
-                    <li key={point} className="flex items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F7F6F2] text-[#73756D]"
-                      >
-                        <X className="h-3 w-3" />
-                      </span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
+                  <ul className="mt-6 space-y-3.5 border-t border-[#E5E3DB]/80 pt-6 text-[14px] leading-snug text-[#73756D]">
+                    {[
+                      "Leads sit unseen in sheets until someone checks",
+                      "Buyers forget filling out your ad form",
+                      "Team wastes hours on low-intent enquiries",
+                      "Brochures get sent late — or completely missed",
+                      "Evening & Sunday leads wait until the next day",
+                      "No call notes, recordings, or buyer scores",
+                    ].map((point) => (
+                      <li key={point} className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F7F6F2] text-[#73756D]"
+                        >
+                          <X className="h-3 w-3" />
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-7 rounded-xl border border-[#E5E3DB] bg-[#FAF9F5] px-4 py-3 text-[12.5px] text-[#73756D]">
+                  <span className="font-semibold text-[#202310]">Outcome:</span> Lower pickup rates, missed site visits, and wasted ad spend.
+                </div>
               </div>
 
               {/* Right: Automated with OrbitAI */}
-              <div className="relative overflow-hidden rounded-2xl border border-[#202310] bg-[#202310] p-7 text-[#F7F6F2] shadow-[0_24px_60px_-34px_rgba(32,35,16,0.65)] sm:p-8">
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#F45B2A]/20 blur-3xl"
-                />
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#202310] bg-[#202310] p-7 text-[#F7F6F2] shadow-[0_24px_60px_-34px_rgba(32,35,16,0.65)] sm:p-8">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#E5E3DB]/75">
+                      Instant AI calling
+                    </span>
+                    <span className="rounded-full bg-[#F45B2A] px-3 py-1 font-mono text-[10.5px] font-semibold text-white">
+                      ~30 sec call
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-display text-2xl font-bold tracking-[-0.02em] text-white">
+                    With OrbitAI<span className="text-[#F45B2A]">.</span>
+                  </h3>
 
-                <div className="relative z-10 flex items-center justify-between gap-3">
-                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#FCE9DF]">
-                    Instant AI calling
-                  </span>
-                  <span className="rounded-full bg-[#F45B2A] px-3 py-1 font-mono text-[10.5px] font-semibold text-white">
-                    ~30 sec call
-                  </span>
+                  <ul className="mt-6 space-y-3.5 border-t border-white/10 pt-6 text-[14px] leading-snug text-[#E5E3DB]/90">
+                    {[
+                      "Enquiries saved safely & called back in ~30 seconds",
+                      "Natural Hinglish call confirms budget, BHK & timeline",
+                      "Marks every buyer HOT, WARM, or COLD automatically",
+                      "Sends brochure, RERA & map pin mid-call via SMS/email",
+                      "After-hours leads queue cleanly for 09:00 IST",
+                      "Full call summary, visit slot & recordings saved live",
+                    ].map((point) => (
+                      <li key={point} className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"
+                        >
+                          <Check className="h-3 w-3 stroke-[2.5]" />
+                        </span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <h3 className="relative z-10 mt-3 font-display text-xl font-bold tracking-[-0.02em] text-white">
-                  With OrbitAI<span className="text-[#F45B2A]">.</span>
-                </h3>
 
-                <ul className="relative z-10 mt-6 space-y-3.5 text-[14px] leading-relaxed text-[#E5E3DB]/90">
-                  {[
-                    "Every enquiry is saved safely first and called automatically in ~30s",
-                    "Natural Hinglish call verifies budget, 2/3 BHK fit, and timeline",
-                    "Scores every buyer HOT, WARM, or COLD—sales talks only to serious leads",
-                    "Sends the brochure, RERA details & map pin via SMS or email mid-call",
-                    "After-hours leads wait quietly until 09:00 IST with polite retries",
-                    "Full call summary, site-visit slot, and optional recording logged live",
-                  ].map((point) => (
-                    <li key={point} className="flex items-start gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white"
-                      >
-                        <Check className="h-3 w-3 stroke-[2.5]" />
-                      </span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-7 rounded-xl border border-white/12 bg-white/[0.06] px-4 py-3 text-[12.5px] text-[#E5E3DB]/85">
+                  <span className="font-semibold text-white">Outcome:</span> Faster first contact, focused sales reps, and more booked site visits.
+                </div>
               </div>
+            </div>
+
+            {/* Direct CTA Strip with WhatsApp Contact Link */}
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:mt-10 sm:flex-row">
+              <Link
+                href="/request-access"
+                className="group inline-flex w-full max-w-[280px] items-center justify-center gap-2.5 rounded-[14px] border border-white/15 bg-[#202310] px-6 py-3 text-[13.5px] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_12px_26px_-12px_rgba(32,35,16,0.55)] transition hover:bg-[#2c3017] sm:w-auto sm:max-w-none"
+              >
+                Request early access
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <a
+                href="https://wa.me/919507374902?text=Hi%2C%20I%20want%20to%20get%20OrbitAI%20for%20my%20real%20estate%20business."
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex w-full max-w-[280px] items-center justify-center gap-2 rounded-[14px] border border-[#E5E3DB] bg-white px-6 py-3 text-[13.5px] font-semibold text-[#202310] shadow-[0_2px_8px_-4px_rgba(32,35,16,0.06)] transition hover:border-[#202310]/30 sm:w-auto sm:max-w-none"
+              >
+                <MessageCircle className="h-4 w-4 text-[#202310]" />
+                WhatsApp Us · +91 95073 74902
+              </a>
             </div>
           </div>
         </section>
