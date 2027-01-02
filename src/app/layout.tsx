@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Manrope } from "next/font/google";
+import { OrbitPreloader } from "@/components/brand/OrbitPreloader";
+import { TopRouteProgress } from "@/components/brand/TopRouteProgress";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -101,6 +103,8 @@ export default function RootLayout({
       className={`${manrope.variable} ${inter.variable} ${geistMono.variable} scroll-smooth`}
     >
       <body className="min-h-screen bg-[#06090f] font-sans text-slate-100 antialiased selection:bg-[#FCE9DF] selection:text-[#202310]">
+        <OrbitPreloader />
+        <TopRouteProgress />
         {children}
       </body>
     </html>
